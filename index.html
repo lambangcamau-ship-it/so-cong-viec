@@ -22,14 +22,27 @@ var API_URL='https://script.google.com/macros/s/AKfycbyW_yerVpOw7ggY6JNMx49rdw0q
   function layMa(s){s=String(s||'').trim();var m=s.match(/[?&]k=([A-Za-z0-9]+)/);if(m)return m[1];return /^[A-Za-z0-9]{12,}$/.test(s)?s:''}
   function oNhap(){
     var t=document.getElementById('tai');t.style.display='flex';
-    t.innerHTML='<div class="xn"><h3>🔑 Đăng nhập</h3><p>Anh/chị dán <b>link cá nhân</b> do Văn thư gửi (hoặc mã trong link) vào ô dưới. Máy này sẽ ghi nhớ, lần sau mở thẳng.</p>'+
-      '<input id="nhapK" placeholder="Dán link hoặc mã" style="width:100%"> <button class="btn" id="nhapOk" style="margin-top:10px">Vào ứng dụng</button><div class="mo" id="nhapTB" style="margin-top:10px"></div></div>';
+    t.innerHTML='<div class="xn"><h3>🔑 Đăng nhập</h3><p>Anh/chị đăng nhập bằng <b>tài khoản Google</b> có email đã đăng ký với Văn thư.</p>'+
+      '<div id="gBtn" style="min-height:44px;margin:12px 0"></div><div class="mo" id="nhapTB" style="margin:6px 0 14px"></div>'+
+      '<details><summary class="mo" style="cursor:pointer">Hoặc dùng link cá nhân</summary><p class="mo">Dán link cá nhân do Văn thư gửi (hoặc mã trong link). Máy này sẽ ghi nhớ.</p>'+
+      '<input id="nhapK" placeholder="Dán link hoặc mã" style="width:100%"> <button class="btn" id="nhapOk" style="margin-top:10px">Vào ứng dụng</button></details></div>';
+    nutGoogle(document.getElementById('gBtn'),document.getElementById('nhapTB'));
     document.getElementById('nhapOk').onclick=function(){var k=layMa(document.getElementById('nhapK').value);
       if(!k){document.getElementById('nhapTB').innerHTML='<span style="color:var(--do)">Link hoặc mã không đúng.</span>';return}
       try{localStorage.setItem('qlcv_k',k)}catch(x){}location.reload()};
     document.getElementById('nhapK').onkeydown=function(ev){if(ev.key==='Enter')document.getElementById('nhapOk').click()};
   }
-  window.dangXuat=function(){try{var k=localStorage.getItem('qlcv_k');localStorage.removeItem('qlcv_k');if(k)localStorage.removeItem('qlcv_'+k)}catch(x){}location.href=location.pathname};
+  var GOOGLE_CLIENT_ID='668272791130-82a57l93ui39qfo48k7jtgb1nqv8fq7n.apps.googleusercontent.com',gisCho=[];
+  function taiGIS(cb){if(window.google&&google.accounts&&google.accounts.id)return cb();gisCho.push(cb);if(gisCho.length>1)return;
+    var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+    s.onload=function(){google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:nhanGoogle,ux_mode:'popup',auto_select:false});gisCho.forEach(function(f){f()});gisCho=[]};
+    document.head.appendChild(s)}
+  var oTB=null;
+  function nhanGoogle(r){if(oTB)oTB.innerHTML='Đang kiểm tra tài khoản Google...';
+    goiApi('apiDangNhapGoogle',[r.credential],function(d){try{localStorage.setItem('qlcv_k',d.k);localStorage.setItem('qlcv_'+d.k,d.t)}catch(x){}location.href=location.pathname},
+      function(e){if(oTB)oTB.innerHTML='<span style="color:var(--do)">'+String(e.message).replace(/[<&]/g,'')+'</span>'})}
+  window.nutGoogle=function(el,tb){if(!el)return;oTB=tb||null;taiGIS(function(){google.accounts.id.renderButton(el,{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',locale:'vi',width:280})})};
+  window.dangXuat=function(){try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect();var k=localStorage.getItem('qlcv_k');localStorage.removeItem('qlcv_k');if(k)localStorage.removeItem('qlcv_'+k)}catch(x){}location.href=location.pathname};
   window.google={script:{run:chay(null,null),url:{getLocation:function(cb){
     var q=new URLSearchParams(location.search),k=q.get('k')||'';
     if(k){try{localStorage.setItem('qlcv_k',k)}catch(x){}q.delete('k');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}
@@ -970,8 +983,9 @@ function luuPhien(t){try{localStorage.setItem('qlcv_'+KG,t)}catch(x){}}
 function moXacNhan(em){
   $('tai').style.display='flex';
   $('tai').innerHTML='<div class="xn"><h3>🔐 Xác nhận máy mới</h3><p>Để bảo vệ tài khoản, lần đầu mở link trên máy này anh/chị cần nhập mã 6 số gửi tới email <b>'+e(em)+'</b>.</p>'+
-   '<button class="btn" id="xnGui">📧 Gửi mã</button><div id="xnNhap" style="display:none;margin-top:14px"><input id="xnMa" inputmode="numeric" maxlength="6" placeholder="Nhập mã 6 số" autocomplete="one-time-code"> <button class="btn" id="xnOk">Xác nhận</button></div>'+
+   '<div id="gBtnXN" style="min-height:44px;margin:10px 0"></div><p class="mo">Hoặc nhận mã qua email:</p><button class="btn" id="xnGui">📧 Gửi mã</button><div id="xnNhap" style="display:none;margin-top:14px"><input id="xnMa" inputmode="numeric" maxlength="6" placeholder="Nhập mã 6 số" autocomplete="one-time-code"> <button class="btn" id="xnOk">Xác nhận</button></div>'+
    '<div class="mo" id="xnTB" style="margin-top:10px"></div><p class="mo" style="margin-top:14px">Không nhận được thư? Xem thư mục Spam/Quảng cáo, hoặc liên hệ Văn thư.</p></div>';
+  if(window.nutGoogle)nutGoogle($('gBtnXN'),$('xnTB'));
   function tb(t,loi){$('xnTB').innerHTML=(loi?'<span style="color:var(--do)">':'<span>')+e(t)+'</span>'}
   function loi(err){return String(err&&err.message||err).replace(/^Error:\s*/,'')}
   $('xnGui').onclick=function(){var b=this;b.disabled=true;tb('Đang gửi mã...');
