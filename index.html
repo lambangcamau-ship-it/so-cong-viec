@@ -249,6 +249,22 @@ a.btn{text-decoration:none;display:inline-block}
 @media (max-width:820px){.hero{padding:18px}.hero h1{font-size:21px}.loc.lc select{max-width:none;flex:1 1 45%}.pbn .pt{width:110px}}
 @media print{.hero,.lc,.ftdb,#navNhom{display:none!important}}
 .tb-nut button,.tb-nut .btn{white-space:nowrap}
+.mbar{display:none}
+@media (max-width:820px){
+ .mbar{display:block;margin:0 0 12px}
+ .mbn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .mbn .btn{width:100%;justify-content:center;padding:10px 8px;font-size:14px;white-space:nowrap}
+ .mnh{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;-webkit-overflow-scrolling:touch;align-items:center}
+ .mnh .nhh{font-size:12px;font-weight:700;color:#5b6b82;flex:none}
+ .mnh button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid #d6dee9;background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;color:#1f2d3d;white-space:nowrap}
+ .mnh button b{color:#5b6b82;font-weight:600}
+ .mnh button.on{background:#0B3A6E;color:#fff;border-color:#0B3A6E}.mnh button.on b{color:#dbe6f5}
+ .ftdb{margin-bottom:84px}
+}
+@media print{.mbar{display:none!important}}
+.locthem{margin:-4px 0 10px}.locthem summary{cursor:pointer;font-size:13px;color:#5b6b82;padding:4px 2px}.locthem .loc{margin-top:6px}
+.mdb{display:none}
+@media (max-width:820px){.mdb{display:flex;align-items:center;gap:6px;font-size:12px;color:#2F855A;margin-top:8px}}
 </style>
 </head>
 <body>
@@ -1085,7 +1101,9 @@ ve=function(){
       if(g){var du=D.congViec;if(coLoc())D.congViec=du.filter(locChung);var pb=phanBoNhom();D.congViec=du;g.insertAdjacentHTML('afterend',pb)}
     }
   }
+  if(xemHet()&&TRANG==='congviec'){var lo=m.querySelector('.loc:not(.lc)');if(lo&&!lo.closest('details')){var dt=document.createElement('details');dt.className='locthem';dt.innerHTML='<summary>Lọc thêm (theo tổ, cách lọc cũ)</summary>';lo.parentNode.insertBefore(dt,lo);dt.appendChild(lo)}}
   veNhom();
+  veMbar(m);
   var ft=document.createElement('div');ft.className='ftdb';
   ft.innerHTML='<span>Trường THCS Lý Tự Trọng</span><span><i class="ddb"></i>Đã đồng bộ dữ liệu'+(GIO_DB?' · '+('0'+GIO_DB.getHours()).slice(-2)+':'+('0'+GIO_DB.getMinutes()).slice(-2):'')+'</span>';
   m.appendChild(ft);
@@ -1098,6 +1116,21 @@ function veNhom(){
   var dem={};D.congViec.forEach(function(c){if(c.loai)dem[c.loai]=(dem[c.loai]||0)+1});
   var ds=Object.keys(dem).sort(function(a,b){return dem[b]-dem[a]}).slice(0,8);if(!ds.length)return;
   nav.insertAdjacentHTML('afterend','<div id="navNhom"><div class="nhh">NHÓM CÔNG VIỆC</div>'+ds.map(function(k,i){return '<button class="'+(LC.nhom===k&&TRANG==='congviec'?'on':'')+'" onclick="chonNhom(\''+e(k).replace(/'/g,"\\'")+'\')"><span class="cham" style="background:'+MAU_NHOM[i%MAU_NHOM.length]+'"></span><span class="nt">'+e(k)+'</span><span class="nd">'+dem[k]+'</span></button>'}).join('')+'</div>');
+}
+
+// Điện thoại (bản 29b): hàng nút + nhóm công việc dạng chip ở đầu nội dung
+function veMbar(m){
+  var cu=m.querySelector('.mbar');if(cu)cu.remove();
+  var h='<div class="mbar"><div class="mbn"><button class="btn phu" onclick="lamMoi(this)">⟳ Làm mới</button>'+
+    (xemHet()?'<button class="btn" onclick="suaCV()">+ Nhiệm vụ mới</button><button class="btn phu" onclick="moNhap()">Nhập bảng tính</button><button class="btn phu" onclick="xuatBC()">Xuất báo cáo</button>':'')+'</div>';
+  if(xemHet()&&['tongquan','congviec','theodoi'].indexOf(TRANG)>=0){
+    var dem={};D.congViec.forEach(function(c){if(c.loai)dem[c.loai]=(dem[c.loai]||0)+1});
+    var ds=Object.keys(dem).sort(function(a,b){return dem[b]-dem[a]});
+    if(ds.length)h+='<div class="mnh"><span class="nhh">Nhóm:</span><button class="'+(!LC.nhom?'on':'')+'" onclick="LC.nhom=\'\';ve()">Tất cả</button>'+ds.map(function(k,i){return '<button class="'+(LC.nhom===k?'on':'')+'" onclick="chonNhom(\''+e(k).replace(/'/g,"\\'")+'\')"><span class="cham" style="background:'+MAU_NHOM[i%MAU_NHOM.length]+'"></span>'+e(k)+' <b>'+dem[k]+'</b></button>'}).join('')+'</div>';
+  }
+  h+='<div class="mdb"><i class="ddb"></i>Đã đồng bộ dữ liệu'+(GIO_DB?' · '+('0'+GIO_DB.getHours()).slice(-2)+':'+('0'+GIO_DB.getMinutes()).slice(-2):'')+'</div></div>';
+  var hero=m.querySelector('.hero'),top=m.querySelector('.top');
+  if(hero)hero.insertAdjacentHTML('afterend',h);else if(top)top.insertAdjacentHTML('beforebegin',h);else m.insertAdjacentHTML('afterbegin',h);
 }
 
 // Thanh đầu trang: Làm mới, Nhập bảng tính, Xuất báo cáo, Nhiệm vụ mới
