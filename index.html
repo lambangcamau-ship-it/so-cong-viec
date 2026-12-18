@@ -629,26 +629,31 @@ function chepChu(t,xong){function cu(){var a=document.createElement('textarea');
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){xong(true)},cu);else cu()}
 function laDT(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)}
 function zaloCV(dongSo){var c=D.congViec.filter(function(x){return x.dong===dongSo})[0];if(!c)return;
-  moModal('<h3>💬 Gửi giao việc qua Zalo</h3><p class="mo" style="margin:0 0 8px">Zalo cá nhân không cho ứng dụng tự gửi tin. Anh bấm <b>Chép và mở Zalo</b>, chọn người hoặc nhóm, dán nội dung (giữ ngón tay rồi Dán, hoặc Ctrl+V) và bấm gửi. Anh có thể sửa nội dung trước khi chép.</p>'+
-    '<textarea id="zt" style="width:100%;min-height:300px;font:inherit;font-size:13.5px;padding:10px;border:1px solid var(--vien);border-radius:10px;line-height:1.5"></textarea>'+
-    '<p class="mo" style="margin:6px 0 0">Người nhận: '+e(nguoiNhanGV(c)||'(chưa có người chủ trì)')+'. Link tệp Drive không kèm vì thầy cô chưa được chia sẻ quyền xem.</p>'+
-    '<div class="chan"><button class="btn phu" onclick="xemCV('+c.dong+')">Quay lại</button>'+(navigator.share?'<button class="btn phu" id="zchia">Chia sẻ...</button>':'')+'<button class="btn phu" id="zchep">Chép nội dung</button><a class="btn" id="zmo" href="'+(laDT()?'https://zalo.me/':'https://chat.zalo.me/')+'" target="_blank">Chép và mở Zalo</a></div>');
-  var z=$('zt');z.value=noiDungZalo(c);
-  $('zchep').onclick=function(){chepChu(z.value,function(ok){toast(ok?'Đã chép nội dung. Anh mở Zalo và dán vào khung chat.':'Chưa chép được, anh bôi đen nội dung rồi chép tay.')})};
-  $('zmo').onclick=function(){chepChu(z.value,function(ok){toast(ok?'Đã chép nội dung, anh dán vào khung chat Zalo.':'Chưa chép được, anh bôi đen nội dung rồi chép tay.')})};
-  if($('zchia'))$('zchia').onclick=function(){navigator.share({text:z.value}).catch(function(){chepChu(z.value,function(ok){toast(ok?'Máy chưa cho chia sẻ trực tiếp. Đã chép nội dung, anh mở Zalo và dán.':'Chưa chép được, anh bôi đen nội dung rồi chép tay.')})})};
+  var vb=c.vbDen?D.den.filter(function(v){return v.dong===c.vbDen})[0]:null,ds=[];
+  if(c.link)ds.push({nhan:'Văn bản/tài liệu',url:c.link});
+  if(vb){if(vb.tep&&vb.tep!==c.link)ds.push({nhan:'Văn bản đến số '+vb.so,url:vb.tep});ds=ds.concat(dsPL(vb.phuLuc))}
+  if(c.fileKQ)ds.push({nhan:'File kết quả',url:c.fileKQ});
+  zaloMo('Gửi giao việc qua Zalo',function(){return noiDungZalo(c)},'xemCV('+c.dong+')','Người nhận: '+(nguoiNhanGV(c)||'(chưa có người chủ trì)')+'.',{so:'cv',dong:c.dong,ds:ds});
 }
 // Gửi văn bản đến / đi qua Zalo (bản 32): soạn sẵn nội dung để chép và dán vào Zalo
-function zaloMo(td,nd,quay,chu){
+// Bản 33: kèm link tệp, giữ quyền riêng tư (anh chọn 18/12). MO_XEM_TEP=true mới mở quyền xem (cần apiMoXemTep ở máy chủ, chưa cài).
+var MO_XEM_TEP=false;
+function khoiTep(ds){return ['','📎 Tệp đính kèm:'].concat(ds.map(function(x){return '- '+x.nhan+': '+x.url})).join('\n')}
+function zaloMo(td,nd,quay,chu,tep){
+  var ds=(tep&&tep.ds||[]).filter(function(x){return x&&/^https?:/.test(x.url)}),co=ds.length>0,daMo=false;
   moModal('<h3>💬 '+e(td)+'</h3><p class="mo" style="margin:0 0 8px">Zalo cá nhân không cho ứng dụng tự gửi tin. Anh bấm <b>Chép và mở Zalo</b>, chọn người hoặc nhóm, dán nội dung (giữ ngón tay rồi Dán, hoặc Ctrl+V) và bấm gửi. Anh có thể sửa nội dung trước khi chép.</p>'+
     '<textarea id="zt" style="width:100%;min-height:280px;font:inherit;font-size:13.5px;padding:10px;border:1px solid var(--vien);border-radius:10px;line-height:1.5"></textarea>'+
-    '<p class="mo" style="margin:6px 0 0">'+e(chu||'Link tệp Drive không kèm vì thầy cô chưa được chia sẻ quyền xem.')+'</p>'+
+    (ds.length?'<label class="ztep" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:13.5px;cursor:pointer"><input type="checkbox" id="zkem" checked style="margin-top:3px"><span><b>Kèm link tệp</b> ('+ds.length+' tệp: '+e(ds.map(function(x){return x.nhan}).join(', '))+'). '+(MO_XEM_TEP?'Khi chép hoặc gửi, app mở quyền <b>ai có link đều xem được</b> cho các tệp này (các tệp khác vẫn riêng tư).':'Người chưa được chia sẻ tệp sẽ phải bấm xin quyền xem.')+'</span></label>':'')+
+    (chu?'<p class="mo" style="margin:6px 0 0">'+e(chu)+'</p>':'')+
     '<div class="chan"><button class="btn phu" onclick="'+quay+'">Quay lại</button>'+(navigator.share?'<button class="btn phu" id="zchia">Chia sẻ...</button>':'')+'<button class="btn phu" id="zchep">Chép nội dung</button><a class="btn" id="zmo" href="'+(laDT()?'https://zalo.me/':'https://chat.zalo.me/')+'" target="_blank">Chép và mở Zalo</a></div>');
-  var z=$('zt');z.value=nd;
+  var z=$('zt');function viet(){z.value=String(typeof nd==='function'?nd(co):nd).replace(/\s+$/,'')+(co?'\n'+khoiTep(ds):'')}viet();
+  if($('zkem'))$('zkem').onchange=function(){co=this.checked;viet()};
+  function moQuyen(){if(!co||daMo||!MO_XEM_TEP||!tep||!tep.so)return;daMo=true;
+    goi('apiMoXemTep',{so:tep.so,dong:tep.dong},function(r){if(r&&r.mo)toast('Đã mở quyền xem bằng link cho '+r.mo+' tệp.'+(r.loi?' '+r.loi+' tệp không mở được (không phải tệp của Văn thư).':''));else if(r&&r.loi)toast(r.loi+' tệp không mở được quyền xem (không phải tệp của Văn thư).')})}
   function bao(ok,t){toast(ok?t:'Chưa chép được, anh bôi đen nội dung rồi chép tay.')}
-  $('zchep').onclick=function(){chepChu(z.value,function(ok){bao(ok,'Đã chép nội dung. Anh mở Zalo và dán vào khung chat.')})};
-  $('zmo').onclick=function(){chepChu(z.value,function(ok){bao(ok,'Đã chép nội dung, anh dán vào khung chat Zalo.')})};
-  if($('zchia'))$('zchia').onclick=function(){navigator.share({text:z.value}).catch(function(){chepChu(z.value,function(ok){bao(ok,'Máy chưa cho chia sẻ trực tiếp. Đã chép nội dung, anh mở Zalo và dán.')})})};
+  $('zchep').onclick=function(){chepChu(z.value,function(ok){bao(ok,'Đã chép nội dung. Anh mở Zalo và dán vào khung chat.')});moQuyen()};
+  $('zmo').onclick=function(){chepChu(z.value,function(ok){bao(ok,'Đã chép nội dung, anh dán vào khung chat Zalo.')});moQuyen()};
+  if($('zchia'))$('zchia').onclick=function(){moQuyen();navigator.share({text:z.value}).catch(function(){chepChu(z.value,function(ok){bao(ok,'Máy chưa cho chia sẻ trực tiếp. Đã chép nội dung, anh mở Zalo và dán.')})})};
 }
 function ngayThu(s){return s?THU_VN[new Date(s+'T00:00:00').getDay()]+', '+ngayVN(s):''}
 function zaloDen(dongSo){var v=D.den.filter(function(x){return x.dong===dongSo})[0];if(!v)return;var N=null;
@@ -663,8 +668,9 @@ function zaloDen(dongSo){var v=D.den.filter(function(x){return x.dong===dongSo})
     cv.length?'Công việc được giao:':N].concat(cv.length?cv:[]).concat([
     v.ghiChu?'Ghi chú: '+v.ghiChu:N,'',
     v.nguoiXuLy?'Đề nghị '+v.nguoiXuLy+' nghiên cứu, triển khai thực hiện'+(v.han?' đúng hạn':'')+'.':'Đề nghị các bộ phận liên quan nghiên cứu, triển khai thực hiện.',
-    '(Văn bản đến số '+v.so+', ngày đến '+ngayVN(v.ngayDen)+'. Bản đầy đủ xin liên hệ Văn thư.)']).filter(function(x){return x!==null}).join('\n');
-  zaloMo('Gửi văn bản đến qua Zalo',nd,'xemDen('+v.dong+')');
+    '(Văn bản đến số '+v.so+', ngày đến '+ngayVN(v.ngayDen)+'.'+'§)']).filter(function(x){return x!==null}).join('\n');
+  var ds=(v.tep?[{nhan:'Văn bản',url:v.tep}]:[]).concat(dsPL(v.phuLuc));
+  zaloMo('Gửi văn bản đến qua Zalo',function(co){return nd.replace('§',co?'':' Bản đầy đủ xin liên hệ Văn thư.')},'xemDen('+v.dong+')',ds.length?'':'Văn bản này chưa có tệp trên Drive.',{so:'den',dong:v.dong,ds:ds});
 }
 function zaloDi(dongSo){var v=D.di.filter(function(x){return x.dong===dongSo})[0];if(!v)return;var N=null;
   var nd=['📤 VĂN BẢN ĐI - TRƯỜNG THCS LÝ TỰ TRỌNG','',
@@ -674,8 +680,9 @@ function zaloDi(dongSo){var v=D.di.filter(function(x){return x.dong===dongSo})[0
     v.nguoiKy?'Người ký: '+v.nguoiKy:N,
     v.noiNhan?'Nơi nhận: '+String(v.noiNhan).replace(/\s*\n\s*/g,'; '):N,
     v.ghiChu?'Ghi chú: '+v.ghiChu:N,'',
-    'Bản đầy đủ xin liên hệ Văn thư.'].filter(function(x){return x!==null}).join('\n');
-  zaloMo('Gửi văn bản đi qua Zalo',nd,'xemDi('+v.dong+')');
+    '§'].filter(function(x){return x!==null}).join('\n');
+  var ds=(v.tep?[{nhan:'Văn bản',url:v.tep}]:[]).concat(dsPL(v.phuLuc));
+  zaloMo('Gửi văn bản đi qua Zalo',function(co){return nd.replace(/\n?§$/,co?'':'\nBản đầy đủ xin liên hệ Văn thư.')},'xemDi('+v.dong+')',ds.length?'':'Văn bản này chưa có tệp trên Drive.',{so:'di',dong:v.dong,ds:ds});
 }
 // Thư giao việc có nút "Thêm vào Google Lịch" (giai đoạn thử: thư chỉ về mail Văn thư)
 function nguoiNhanGV(c){return [c.nguoiLam,c.phoiHop1,c.phoiHop2].filter(Boolean).join(', ')}
