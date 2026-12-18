@@ -369,6 +369,10 @@ input[type=range]{width:100%}
 }
 .daicai{display:flex;align-items:center;gap:10px;background:#FFF8E6;border:1px solid #F2C14E;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px}
 .daicai span{flex:1}.daicai .x{background:none;border:0;font-size:16px;cursor:pointer;color:var(--mo)}
+.ghichu36{background:#FFF8E1;border:1px solid #F2C14E;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13px;color:#5B4A12}
+.vto{margin-top:16px}.vto h3{margin:0 0 8px}
+.vtorow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 12px;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:6px;cursor:pointer;background:#fff}
+.vtorow:hover{border-color:#0B3A6E}.vtorow b{flex:1 1 260px}
 </style>
 </head>
 <body>
@@ -1658,7 +1662,7 @@ veMenu=function(){
   if(D&&D.toi){
     khoiDong35();
     var co=function(id){return MENU.some(function(m){return m.id===id})};
-    if(laTT())MENU=MENU.filter(function(m){return ['den','nguoidung','nhom'].indexOf(m.id)<0});
+    if(laTT())MENU=MENU.filter(function(m){return ['nguoidung','nhom'].concat((D.den||[]).length?[]:['den']).indexOf(m.id)<0});
     if(!co('viectoi')){var i=MENU.map(function(m){return m.id}).indexOf('tongquan');MENU=MENU.slice(0,i+1).concat([MUC_TOI],MENU.slice(i+1))}
     if(xemHet()&&!co('baocao')){var j=MENU.map(function(m){return m.id}).indexOf('tracuu');MENU=j<0?MENU.concat([MUC_BC]):MENU.slice(0,j).concat([MUC_BC],MENU.slice(j))}
     if(laQTBGH()&&!co('mau')){var l=MENU.map(function(m){return m.id}).indexOf('nhom');MENU=l<0?MENU.concat([MUC_MAU]):MENU.slice(0,l+1).concat([MUC_MAU],MENU.slice(l+1))}
@@ -1845,6 +1849,57 @@ veDSND=function(){veDSND35();var t=document.querySelector('#main .top');if(t&&!$
   document.querySelectorAll('.ndr').forEach(function(r){var mt=String(r.getAttribute('onclick')||'').match(/suaND\((\d+)\)/);var x=mt&&m[mt[1]];if(!x)return;var s=r.children[4];if(s)s.innerHTML+= '<br><small>'+(x.lanCuoi?'Vào: '+e(x.lanCuoi):'Chưa thấy vào')+'</small>'})};
 var suaND35=suaND;
 suaND=function(d){suaND35(d);var t=document.querySelector('#hop .ndthem');if(d&&t){var x=ND.nguoiDung.filter(function(y){return y.dong===d})[0];if(x)t.insertAdjacentHTML('beforeend','<button class="btn phu nho" onclick="moNhatKyDN(\''+e(x.ten).replace(/'/g,"\\'")+'\')">🕘 Lịch sử đăng nhập</button>')}};
+
+// ===== Bản 36: phân quyền theo chức danh =====
+function vt(){return D&&D.toi&&(D.toi.vaiTro||D.toi.quyen)||''}
+function laHT(){return vt()==='Hiệu trưởng'}
+function laPHT(){return vt()==='Phó Hiệu trưởng'}
+function laTP(){return vt()==='Tổ phó'}
+function laGV(){return vt()==='Giáo viên'}
+Object.assign(QUYEN_MAU,{'Hiệu trưởng':'n-xanh','Phó Hiệu trưởng':'n-xanh','Tổ phó':'n-vang','Nhân viên':'n-la','Giáo viên':'n-la'});
+Object.assign(QUYEN_MT,{
+ 'Quản trị':'Toàn quyền: người dùng, nhóm, cấp số văn bản đi, sao lưu, nhật ký, mẫu nhiệm vụ, gửi nhắc.',
+ 'Hiệu trưởng':'Xem tất cả việc và VB đến/đi; giao việc cho mọi người; chỉ đạo VB đến; xác nhận "Đã ký" VB đi; thống kê toàn trường; xem nhật ký thay đổi. Không sửa người dùng, không cấp số.',
+ 'Phó Hiệu trưởng':'Xem tất cả; giao việc cho mọi người; cập nhật VB đến mình được giao chỉ đạo; xác nhận "Đã ký" VB mình ký; thống kê toàn trường. Không sửa việc do Hiệu trưởng giao.',
+ 'Tổ trưởng':'Xem, giao và sửa việc trong tổ; thống kê tổ; xem VB đến đã giao cho người trong tổ.',
+ 'Tổ phó':'Xem việc của tổ (chỉ xem); cập nhật việc của mình; xem VB đến gắn với việc của tổ.',
+ 'Nhân viên':'Việc của tôi; xem VB đến gắn với việc mình; soạn VB đi của mình và báo chờ cấp số.',
+ 'Giáo viên':'Việc của tôi (cập nhật, nộp file, trao đổi); xem VB đến gắn với việc mình; tra cứu VB đi của mình.'});
+// Nhãn vai trò ở thanh đầu trang
+var veTopbar36=veTopbar;veTopbar=function(){veTopbar36();var t=vt();if(!t||t===D.toi.quyen)return;
+  [].slice.call(document.querySelectorAll('.topbar small,.mhead small,.nguoi small,.user small')).forEach(function(x){if(x.textContent.trim()===D.toi.quyen)x.textContent=t})};
+// Menu: VB đến chỉ xem cho người ngoài BGH khi có văn bản liên quan
+var MUC_DEN36=MENU_DU.filter(function(m){return m.id==='den'})[0];
+var veMenu36=veMenu;veMenu=function(){
+  if(D&&D.toi&&!laQTBGH()&&MUC_DEN36&&(D.den||[]).length&&!MENU.some(function(m){return m.id==='den'})){
+    var i=MENU.map(function(m){return m.id}).indexOf('di');MENU=i<0?MENU.concat([MUC_DEN36]):MENU.slice(0,i).concat([MUC_DEN36],MENU.slice(i))}
+  veMenu36()};
+function coSuaDen(v){return laQTBGH()&&(!laPHT()||(v&&v.lanhDao===D.toi.ten))}
+var veDen36=veDen;veDen=function(){veDen36();if(!laQTBGH()||laPHT()){var b=document.querySelector('#main .top .btn');if(b&&/suaDen/.test(b.getAttribute('onclick')||''))b.remove()}
+  if(!laQTBGH()){[].slice.call(document.querySelectorAll('#main p')).forEach(function(p){if(/^Vào sổ, giao việc/.test(p.textContent))p.textContent='Văn bản đến liên quan đến công việc của '+(laTT()||laTP()?'tổ':'anh/chị')+'.'});var t=document.querySelector('#main .top');if(t&&!document.querySelector('.ghichu36'))t.insertAdjacentHTML('afterend','<div class="ghichu36">Chỉ hiện văn bản đến gắn với công việc của '+(laTT()||laTP()?'tổ':'anh/chị')+' (chỉ xem).</div>')}};
+var xemDen36=xemDen;xemDen=function(d){xemDen36(d);var v=D.den.filter(function(x){return x.dong===d})[0];if(coSuaDen(v))return;
+  [].slice.call(document.querySelectorAll('#hop .chan button')).forEach(function(b){var o=b.getAttribute('onclick')||'';if(b.id==='xgiao'||/suaDen|zaloDen/.test(o))b.remove()})};
+// Công việc: Phó HT không sửa việc Hiệu trưởng giao
+function viecHTGiao(c){return !!c&&laPHT()&&c.nguoiGiao&&c.nguoiGiao!==D.toi.ten&&(D.hieuTruong||[]).indexOf(c.nguoiGiao)>=0}
+var xemCV36=xemCV;xemCV=function(d){xemCV36(d);var c=D.congViec.filter(function(x){return x.dong===d})[0];if(!viecHTGiao(c))return;
+  [].slice.call(document.querySelectorAll('#hop .chan button')).forEach(function(b){if(/suaCV/.test(b.getAttribute('onclick')||''))b.remove()});
+  var ch=document.querySelector('#hop .chan');if(ch)ch.insertAdjacentHTML('beforebegin','<div class="ghichu36">Việc do Hiệu trưởng giao: Phó Hiệu trưởng chỉ xem. Nếu anh/chị chủ trì, cập nhật ở "Việc của tôi".</div>')};
+// Nhật ký thay đổi: Quản trị và Hiệu trưởng
+nutLS=function(so,d){return laQT()||laHT()?'<button class="btn phu" onclick="lichSu(\''+so+'\','+d+',this)">🕘 Lịch sử</button>':''};
+// Văn bản đi: giáo viên chỉ tra cứu; BGH xác nhận đã ký
+var veDi36=veDi;veDi=function(){veDi36();if(laGV()){var b=document.querySelector('#main .top .btn');if(b&&/suaDi/.test(b.getAttribute('onclick')||''))b.remove()}};
+var khoaDi36=khoaDi;khoaDi=function(v){return laGV()||khoaDi36(v)};
+function coXacNhanKy(v){return D.toi.quyen==='Ban giám hiệu'&&v&&!v.so&&[TT_CHO,TT_BH,'Hủy'].indexOf(v.trangThai)<0&&(laHT()||v.nguoiKy===D.toi.ten)}
+var xemDi36=xemDi;xemDi=function(d){xemDi36(d);var v=D.di.filter(function(x){return x.dong===d})[0];if(!coXacNhanKy(v))return;
+  var ch=document.querySelector('#hop .chan');if(ch)ch.insertAdjacentHTML('afterbegin','<button class="btn" style="background:#2F855A" id="xnKy">✍️ Xác nhận đã ký</button>');
+  $('xnKy').onclick=function(){var b=this;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để xác nhận';return}b.disabled=true;
+    goi('apiXacNhanKy',{dong:v.dong},function(ds){D.di=ds;dong();toast('Đã xác nhận ký. Văn thư sẽ cấp số.');ve()})}};
+// Tổ phó: xem việc của tổ ngay trong "Việc của tôi"
+var veViecToi36=veViecToi;veViecToi=function(){veViecToi36();if(!laTP())return;
+  var toi=D.toi.ten,ds=(D.congViec||[]).filter(function(c){return [c.nguoiLam,c.phoiHop1,c.phoiHop2].indexOf(toi)<0});
+  var xong=D.danhMuc.xong,mo=ds.filter(function(c){return c.trangThai!==xong}).sort(function(a,b){return String(a.han||'9').localeCompare(String(b.han||'9'))});
+  $('main').insertAdjacentHTML('beforeend','<div class="khoi vto"><h3>Việc của '+e(D.toi.to||'tổ')+' <span class="mo">(chỉ xem · '+mo.length+' việc đang mở)</span></h3>'+
+    (mo.length?mo.map(function(c){var cb=canhBaoCV(c);return '<div class="vtorow" onclick="xemCV('+c.dong+')"><b>'+e(c.ten)+'</b><span class="mo">'+e(c.ma)+' · '+e(c.nguoiLam||'')+(c.han?' · Hạn '+ngayVN(c.han):'')+'</span>'+(cb.qh?'<span class="nhan n-do">Quá hạn</span>':cb.sh?'<span class="nhan n-vang">Sắp hạn</span>':'')+'<span class="nhan n-xam">'+e(c.trangThai||'')+'</span></div>'}).join(''):'<div class="rong">Tổ không có việc đang mở.</div>')+'</div>')};
 
 </script>
 </body>
