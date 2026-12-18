@@ -638,6 +638,45 @@ function zaloCV(dongSo){var c=D.congViec.filter(function(x){return x.dong===dong
   $('zmo').onclick=function(){chepChu(z.value,function(ok){toast(ok?'Đã chép nội dung, anh dán vào khung chat Zalo.':'Chưa chép được, anh bôi đen nội dung rồi chép tay.')})};
   if($('zchia'))$('zchia').onclick=function(){navigator.share({text:z.value}).catch(function(){chepChu(z.value,function(ok){toast(ok?'Máy chưa cho chia sẻ trực tiếp. Đã chép nội dung, anh mở Zalo và dán.':'Chưa chép được, anh bôi đen nội dung rồi chép tay.')})})};
 }
+// Gửi văn bản đến / đi qua Zalo (bản 32): soạn sẵn nội dung để chép và dán vào Zalo
+function zaloMo(td,nd,quay,chu){
+  moModal('<h3>💬 '+e(td)+'</h3><p class="mo" style="margin:0 0 8px">Zalo cá nhân không cho ứng dụng tự gửi tin. Anh bấm <b>Chép và mở Zalo</b>, chọn người hoặc nhóm, dán nội dung (giữ ngón tay rồi Dán, hoặc Ctrl+V) và bấm gửi. Anh có thể sửa nội dung trước khi chép.</p>'+
+    '<textarea id="zt" style="width:100%;min-height:280px;font:inherit;font-size:13.5px;padding:10px;border:1px solid var(--vien);border-radius:10px;line-height:1.5"></textarea>'+
+    '<p class="mo" style="margin:6px 0 0">'+e(chu||'Link tệp Drive không kèm vì thầy cô chưa được chia sẻ quyền xem.')+'</p>'+
+    '<div class="chan"><button class="btn phu" onclick="'+quay+'">Quay lại</button>'+(navigator.share?'<button class="btn phu" id="zchia">Chia sẻ...</button>':'')+'<button class="btn phu" id="zchep">Chép nội dung</button><a class="btn" id="zmo" href="'+(laDT()?'https://zalo.me/':'https://chat.zalo.me/')+'" target="_blank">Chép và mở Zalo</a></div>');
+  var z=$('zt');z.value=nd;
+  function bao(ok,t){toast(ok?t:'Chưa chép được, anh bôi đen nội dung rồi chép tay.')}
+  $('zchep').onclick=function(){chepChu(z.value,function(ok){bao(ok,'Đã chép nội dung. Anh mở Zalo và dán vào khung chat.')})};
+  $('zmo').onclick=function(){chepChu(z.value,function(ok){bao(ok,'Đã chép nội dung, anh dán vào khung chat Zalo.')})};
+  if($('zchia'))$('zchia').onclick=function(){navigator.share({text:z.value}).catch(function(){chepChu(z.value,function(ok){bao(ok,'Máy chưa cho chia sẻ trực tiếp. Đã chép nội dung, anh mở Zalo và dán.')})})};
+}
+function ngayThu(s){return s?THU_VN[new Date(s+'T00:00:00').getDay()]+', '+ngayVN(s):''}
+function zaloDen(dongSo){var v=D.den.filter(function(x){return x.dong===dongSo})[0];if(!v)return;var N=null;
+  var cv=(v.dsCV||[]).map(function(c){var x=D.congViec.filter(function(y){return y.ma===c.ma})[0];return '  - '+c.ten+(x&&x.nguoiLam?' ('+x.nguoiLam+(x.han?', hạn '+ngayVN(x.han):'')+')':'')});
+  var nd=['📥 VĂN BẢN ĐẾN - TRƯỜNG THCS LÝ TỰ TRỌNG','',
+    [v.tenLoai,v.soKH?'số '+v.soKH:'',v.ngayVB?'ngày '+ngayVN(v.ngayVB):''].filter(Boolean).join(' ')+(v.coQuan?' của '+v.coQuan:''),
+    'Trích yếu: '+(v.trichYeu||''),
+    v.mucDo&&v.mucDo!=='Thường'?'⚠️ Mức độ: '+v.mucDo:N,
+    v.lanhDao?'Lãnh đạo chỉ đạo: '+v.lanhDao:N,
+    v.nguoiXuLy?'Người xử lý chính: '+v.nguoiXuLy:N,
+    v.han?'⏰ Hạn xử lý: '+ngayThu(v.han):N,
+    cv.length?'Công việc được giao:':N].concat(cv.length?cv:[]).concat([
+    v.ghiChu?'Ghi chú: '+v.ghiChu:N,'',
+    v.nguoiXuLy?'Đề nghị '+v.nguoiXuLy+' nghiên cứu, triển khai thực hiện'+(v.han?' đúng hạn':'')+'.':'Đề nghị các bộ phận liên quan nghiên cứu, triển khai thực hiện.',
+    '(Văn bản đến số '+v.so+', ngày đến '+ngayVN(v.ngayDen)+'. Bản đầy đủ xin liên hệ Văn thư.)']).filter(function(x){return x!==null}).join('\n');
+  zaloMo('Gửi văn bản đến qua Zalo',nd,'xemDen('+v.dong+')');
+}
+function zaloDi(dongSo){var v=D.di.filter(function(x){return x.dong===dongSo})[0];if(!v)return;var N=null;
+  var nd=['📤 VĂN BẢN ĐI - TRƯỜNG THCS LÝ TỰ TRỌNG','',
+    [v.tenLoai,v.soKH?'số '+v.soKH:'(chưa lấy số)',v.ngay?'ngày '+ngayVN(v.ngay):''].filter(Boolean).join(' '),
+    'Trích yếu: '+(v.trichYeu||''),
+    v.trangThai&&v.trangThai!=='Đã ban hành'?'Trạng thái: '+v.trangThai:N,
+    v.nguoiKy?'Người ký: '+v.nguoiKy:N,
+    v.noiNhan?'Nơi nhận: '+String(v.noiNhan).replace(/\s*\n\s*/g,'; '):N,
+    v.ghiChu?'Ghi chú: '+v.ghiChu:N,'',
+    'Bản đầy đủ xin liên hệ Văn thư.'].filter(function(x){return x!==null}).join('\n');
+  zaloMo('Gửi văn bản đi qua Zalo',nd,'xemDi('+v.dong+')');
+}
 // Thư giao việc có nút "Thêm vào Google Lịch" (giai đoạn thử: thư chỉ về mail Văn thư)
 function nguoiNhanGV(c){return [c.nguoiLam,c.phoiHop1,c.phoiHop2].filter(Boolean).join(', ')}
 function guiThuGV(dongSo,xong){goi('apiGuiThuGiaoViec',dongSo,function(r){toast((r.thu?'Thư thử đã gửi về mail anh (khi chạy thật sẽ gửi '+r.da.join(', ')+')':'Đã gửi thư giao việc tới '+r.da.join(', '))+(r.thieu.length?'. Chưa có email: '+r.thieu.join(', '):''));if(xong)xong()})}
@@ -657,7 +696,7 @@ function xemDen(dongSo){
    mx('Mức độ',v.mucDo)+mx('Lãnh đạo chỉ đạo',v.lanhDao)+mx('Người xử lý chính',v.nguoiXuLy)+mx('Hạn xử lý',ngayVN(v.han))+
    mx('Công việc được giao',cvs?'<div class="cvl">'+cvs+'</div>':'',1)+mx('Kết quả xử lý',v.ketQua)+mx('Tệp',lkx(v.tep,'📎 Mở tệp'),1)+mx('Phụ lục',pl,1)+mx('Ghi chú',v.ghiChu)+'</dl>'+
    '<div class="chan">'+(v.tep?'<a class="btn phu" href="'+e(v.tep)+'" target="_blank">Mở tệp</a>':'')+
-   (xemHet()?'<button class="btn phu" id="xgiao">➕ Giao công việc</button>':'')+nutLS('Văn bản đến',v.dong)+'<button class="btn phu" onclick="dong()">Đóng</button>'+(xemHet()?'<button class="btn" onclick="suaDen('+v.dong+')">✏️ Sửa</button>':'')+'</div>');
+   (xemHet()?'<button class="btn phu" id="xgiao">➕ Giao công việc</button><button class="btn phu zalo" onclick="zaloDen('+v.dong+')">💬 Gửi qua Zalo</button>':'')+nutLS('Văn bản đến',v.dong)+'<button class="btn phu" onclick="dong()">Đóng</button>'+(xemHet()?'<button class="btn" onclick="suaDen('+v.dong+')">✏️ Sửa</button>':'')+'</div>');
   if($('xgiao'))$('xgiao').onclick=function(){suaDen(v.dong);$('taoCV').click()};
 }
 function khoaDi(v){var qt=laQT();return !qt&&(!!v.so||v.trangThai===TT_BH)||(!!v.dong&&!qt&&v.nguoiSoan!==D.toi.ten)}
@@ -669,7 +708,7 @@ function xemDi(dongSo){
    mx('Nơi nhận',v.noiNhan)+mx('Mã CV liên quan',v.maCV)+mx('Tệp',lkx(v.tep,'📎 Mở tệp'),1)+mx('Phụ lục',pl,1)+mx('Ghi chú',v.ghiChu)+'</dl>'+
    '<div class="chan">'+(v.tep?'<a class="btn phu" href="'+e(v.tep)+'" target="_blank">Mở tệp</a>':'')+
    (laQT()&&!v.so&&v.trangThai===TT_CHO?'<button class="btn" style="background:#B7791F" onclick="capSo('+v.dong+')">🔢 Cấp số</button>':'')+
-   nutLS('Văn bản đi',v.dong)+'<button class="btn phu" onclick="dong()">Đóng</button>'+(khoa?'':'<button class="btn" onclick="suaDi('+v.dong+')">✏️ Sửa</button>')+'</div>');
+   (xemHet()?'<button class="btn phu zalo" onclick="zaloDi('+v.dong+')">💬 Gửi qua Zalo</button>':'')+nutLS('Văn bản đi',v.dong)+'<button class="btn phu" onclick="dong()">Đóng</button>'+(khoa?'':'<button class="btn" onclick="suaDi('+v.dong+')">✏️ Sửa</button>')+'</div>');
 }
 function suaCV(dongSo){
   var dm=D.danhMuc,c=D.congViec.filter(function(x){return x.dong===dongSo})[0]||{trangThai:dm.trangThai[0],ngayGiao:D.homNay,uuTien:dm.uuTien[1]||''};
