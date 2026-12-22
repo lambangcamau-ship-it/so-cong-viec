@@ -2032,7 +2032,7 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
       cv.push('  ▪️ '+c.ma+': '+c.ten);
       if(x&&x.nguoiLam)cv.push('     👤 '+x.nguoiLam+(x.han?' · '+bt(x.han)+' HẠN '+ngayVN(x.han)+nhanHan(x.han):''));
       var lk=x?lichCV(x):'';if(lk){cv.push('     📅 Thêm vào Google Lịch: '+lk);co1=true}});
-    var lkVB=!co1&&v.han?lichCV({ten:'Xử lý VB '+(v.soKH||('đến số '+v.so))+': '+String(v.trichYeu||'').slice(0,100),han:v.han}):'';
+    var lkVB=!co1&&v.han?lichCV({ten:'Xử lý VB '+(v.soKH||('đến số '+v.so))+': '+String(v.trichYeu||'').slice(0,100),han:v.han,_key:'den:'+v.dong}):'';
     var md=v.mucDo&&v.mucDo!=='Thường';
     var nd=gon([KE,'📥 VĂN BẢN ĐẾN - TRƯỜNG THCS LÝ TỰ TRỌNG',KE,'',
       md?'⚠️ MỨC ĐỘ: '+String(v.mucDo).toUpperCase()+' ⚠️':N,
@@ -2060,6 +2060,20 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
     var ds=(v.tep?[{nhan:'Văn bản',url:v.tep}]:[]).concat(dsPL(v.phuLuc));
     zaloMo('Gửi văn bản đi qua Zalo',function(co){return nd.replace(/\n?§$/,co?'':'\nBản đầy đủ xin liên hệ Văn thư.')},'xemDi('+v.dong+')',ds.length?'':'Văn bản này chưa có tệp trên Drive.',{so:'di',dong:v.dong,ds:ds});
   };
+})();
+
+/* Bản 40 (22/12): link "Thêm vào Google Lịch" trong tin Zalo rút ngắn thành .../l.html?c=MÃ (máy chủ giữ mã) */
+(function(){
+  var NGAN={},gocLich=window.lichCV;
+  window.lichCV=function(c){var k=c&&(c._key||c.ma);return (k&&NGAN[k])||gocLich(c)};
+  function layNgan(keys,xong){keys=keys.filter(function(k){return k&&!NGAN[k]});if(!keys.length){xong();return}
+    var da=false,t=setTimeout(function(){if(!da){da=true;xong()}},8000);
+    google.script.run.withSuccessHandler(function(r){for(var k in (r||{}))NGAN[k]=r[k];clearTimeout(t);if(!da){da=true;xong()}})
+      .withFailureHandler(function(){clearTimeout(t);if(!da){da=true;xong()}}).apiLichNgan(K,keys)}
+  var gocCV=window.zaloCV,gocDen=window.zaloDen;
+  window.zaloCV=function(d){var c=D.congViec.filter(function(x){return x.dong===d})[0];layNgan(c&&c.han?[c.ma]:[],function(){gocCV(d)})};
+  window.zaloDen=function(d){var v=D.den.filter(function(x){return x.dong===d})[0];if(!v)return;
+    var ks=(v.dsCV||[]).map(function(c){return c.ma});if(v.han)ks.push('den:'+v.dong);layNgan(ks,function(){gocDen(d)})};
 })();
 
 </script>

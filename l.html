@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Thêm vào Google Lịch</title>
+<style>body{font-family:Arial,sans-serif;background:#0F2A4A;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center}
+.h{background:#fff;color:#1E2A38;border-radius:14px;padding:26px 22px;max-width:360px;margin:16px}a{display:inline-block;margin-top:14px;background:#2E75B6;color:#fff;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:bold}</style></head>
+<body><div class="h"><div style="font-size:34px">📅</div><p id="tb">Đang mở Google Lịch...</p><a id="nut" href="#" style="display:none">Mở Google Lịch</a></div>
+<script>
+var API_URL='https://script.google.com/macros/s/AKfycbyW_yerVpOw7ggY6JNMx49rdw0q7l-UiX1eO8Z-08p7YICtXcCY4anUMUUZ77hC5sOljQ/exec';
+(function(){var c=(location.search.match(/[?&]c=([A-Za-z0-9]{10})/)||[])[1],tb=document.getElementById('tb');
+  if(!c){tb.textContent='Link không đúng.';return}
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ham:'moLichNgan',ts:[c]})})
+   .then(function(r){return r.json()}).then(function(k){
+     if(!k.ok||!/^https:\/\/calendar\.google\.com\//.test(k.r)){tb.textContent=k.loi||'Không mở được lịch.';return}
+     var a=document.getElementById('nut');a.href=k.r;a.style.display='inline-block';tb.textContent='Nếu Google Lịch chưa tự mở, bấm nút bên dưới rồi bấm Lưu.';location.replace(k.r)})
+   .catch(function(){tb.textContent='Không kết nối được, anh/chị thử lại sau.'});
+})();
+</script></body></html>
