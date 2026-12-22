@@ -1974,6 +1974,34 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
           s.textContent=g.length?('Gửi thật tới: '+g.join(', ')+'. Người khác (nếu có): thư thử về mail anh.'):'Đang chạy thử: thư chỉ gửi về mail anh.'})}
       if(++t>60)clearInterval(iv)},250)};
 })();
+/* Bản 38b (22/12): tin Zalo văn bản đến có link "Thêm vào Google Lịch"; form Sửa CV giữ "Văn bản đến liên quan" */
+(function(){
+  var gocSua=window.suaCV;
+  if(gocSua)window.suaCV=function(dongSo){
+    var c=(D.congViec||[]).filter(function(x){return x.dong===dongSo})[0];
+    if(c&&!c.vbDen){var v=(D.den||[]).filter(function(v){return (v.dsCV||[]).some(function(y){return y.ma===c.ma})||(', '+(v.maCV||'')+',').indexOf(', '+c.ma+',')>=0})[0];if(v)c.vbDen=v.dong}
+    return gocSua.apply(this,arguments)};
+  window.zaloDen=function(dongSo){var v=D.den.filter(function(x){return x.dong===dongSo})[0];if(!v)return;var N=null,co1=false;
+    var cv=[];(v.dsCV||[]).forEach(function(c){var x=D.congViec.filter(function(y){return y.ma===c.ma})[0];
+      cv.push('  - '+c.ma+': '+c.ten+(x&&x.nguoiLam?' ('+x.nguoiLam+(x.han?', hạn '+ngayVN(x.han):'')+')':''));
+      var lk=x?lichCV(x):'';if(lk){cv.push('    📅 Thêm vào Google Lịch: '+lk);co1=true}});
+    var lkVB=!co1&&v.han?lichCV({ten:'Xử lý VB '+(v.soKH||('đến số '+v.so))+': '+String(v.trichYeu||'').slice(0,100),han:v.han}):'';
+    var nd=['📥 VĂN BẢN ĐẾN - TRƯỜNG THCS LÝ TỰ TRỌNG','',
+      [v.tenLoai,v.soKH?'số '+v.soKH:'',v.ngayVB?'ngày '+ngayVN(v.ngayVB):''].filter(Boolean).join(' ')+(v.coQuan?' của '+v.coQuan:''),
+      'Trích yếu: '+(v.trichYeu||''),
+      v.mucDo&&v.mucDo!=='Thường'?'⚠️ Mức độ: '+v.mucDo:N,
+      v.lanhDao?'Lãnh đạo chỉ đạo: '+v.lanhDao:N,
+      v.nguoiXuLy?'Người xử lý chính: '+v.nguoiXuLy:N,
+      v.han?'⏰ Hạn xử lý: '+ngayThu(v.han):N,
+      lkVB?'📅 Thêm hạn xử lý vào Google Lịch: '+lkVB:N,
+      cv.length?'Công việc được giao:':N].concat(cv).concat([
+      v.ghiChu?'Ghi chú: '+v.ghiChu:N,'',
+      v.nguoiXuLy?'Đề nghị '+v.nguoiXuLy+' nghiên cứu, triển khai thực hiện'+(v.han?' đúng hạn':'')+'.':'Đề nghị các bộ phận liên quan nghiên cứu, triển khai thực hiện.',
+      '(Văn bản đến số '+v.so+', ngày đến '+ngayVN(v.ngayDen)+'.'+'§)']).filter(function(x){return x!==null}).join('\n');
+    var ds=(v.tep?[{nhan:'Văn bản',url:v.tep}]:[]).concat(dsPL(v.phuLuc));
+    zaloMo('Gửi văn bản đến qua Zalo',function(co){return nd.replace('§',co?'':' Bản đầy đủ xin liên hệ Văn thư.')},'xemDen('+v.dong+')',ds.length?'':'Văn bản này chưa có tệp trên Drive.',{so:'den',dong:v.dong,ds:ds});
+  };
+})();
 
 </script>
 </body>
