@@ -2077,20 +2077,39 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
 })();
 /* Bản 40b (nút Chép riêng link lịch) đã bỏ theo ý anh 22/12 */
 
-/* Bản 41 (22/12): cảnh báo khi giao việc trùng từ cùng văn bản đến */
+/* Bản 41 (22/12): chống giao việc trùng – mọi chỗ tạo việc (form Nhiệm vụ mới, Giao từ văn bản đến, Mẫu nhiệm vụ, Nhập bảng tính).
+   Trùng = cùng tên việc + cùng người chủ trì + chưa hoàn thành. Giao cùng văn bản cho người khác vẫn được. */
 (function(){
-  var gocSuaDen=window.suaDen;
-  window.suaDen=function(){var r=gocSuaDen.apply(this,arguments),b=$('taoCV');
-    if(b&&b.onclick){var goc=b.onclick;b.onclick=function(ev){
-      var ty=$('d_ty').value.trim(),skh=$('d_skh').value.trim(),ten=ty+(skh?' (VB '+skh+')':''),xong=(D.danhMuc.trangThai||[])[3]||'Hoàn thành';
-      var trung=(D.congViec||[]).filter(function(c){return c.ten===ten&&c.trangThai!==xong});
-      if(trung.length&&!b.dataset.ok){b.dataset.ok='1';b.textContent='⚠️ Đã có '+trung.map(function(c){return c.ma+(c.nguoiLam?' ('+c.nguoiLam+')':'')}).join(', ')+' giống hệt. Bấm lần nữa nếu vẫn muốn giao thêm';
-        b.style.background='#FFF3E0';b.style.color='#B45309';b.scrollIntoView({block:'center'});
-        toast('Văn bản này đã có việc giống hệt: '+trung.map(function(c){return c.ma}).join(', ')+'.');return}
-      return goc.call(this,ev)}}
-    return r};
+  function cn(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim()}
+  function xong(){var a=D.danhMuc.trangThai||[];return a.filter(function(t){return /hoàn thành/i.test(t)})[0]||a[3]||'Hoàn thành'}
+  window.viecTrung=function(o,them){var k=cn(o.ten)+'|'+cn(o.nguoiLam),x=xong();
+    return (D.congViec||[]).concat(them||[]).filter(function(c){return c.trangThai!==x&&cn(c.ten)+'|'+cn(c.nguoiLam)===k})};
+  function traNut(){var b=$('luu');if(b){b.disabled=false;if(/Đang/.test(b.textContent))b.textContent='Lưu'}
+    var t=$('taoCV');if(t){t.disabled=false;t.textContent='➕ Giao công việc từ văn bản này'}}
+  function hopCV(ds,van,bo){var cu=$('ktTrung');if(cu)cu.remove();
+    var h='<div id="ktTrung" class="kttrung"><b>⚠️ Việc này đã giao rồi, chưa hoàn thành</b>'+ds.map(function(c){
+      return '<div class="ktd"><div><b>'+e(c.ma)+'</b> · '+e(c.nguoiLam||'(chưa có người)')+(c.han?' · hạn '+ngayVN(c.han):'')+(c.trangThai?' · '+e(c.trangThai):'')+'<div>'+e(c.ten)+'</div></div>'+
+        '<button class="btn phu" data-d="'+c.dong+'">Mở</button></div>'}).join('')+
+      '<div class="ktnut"><button class="btn phu" id="ktBo">Không giao nữa</button><button class="btn" id="ktVan">Vẫn giao thêm</button></div></div>';
+    var c=document.querySelector('#hop .chan');if(!c){toast('Việc này đã giao rồi: '+ds.map(function(x){return x.ma}).join(', ')+'. Không tạo thêm.');return}
+    c.insertAdjacentHTML('afterbegin',h);var el=$('ktTrung');el.scrollIntoView({block:'nearest'});
+    [].forEach.call(el.querySelectorAll('[data-d]'),function(b){b.onclick=function(){BAN=false;dong();xemCV(+b.dataset.d)}});
+    $('ktVan').onclick=function(){el.remove();van()};$('ktBo').onclick=function(){el.remove();bo()}}
+  var g=goi;
+  goi=function(ham,arg,ok){
+    if(ham==='apiLuuCongViec'&&arg&&!arg.dong&&!arg._quaTrung){var t=viecTrung(arg);
+      if(t.length){traNut();return hopCV(t,function(){arg._quaTrung=1;var b=$('luu');if(b&&!$('taoCV')){b.disabled=true;b.textContent='Đang lưu...'}g(ham,arg,ok)},
+        function(){toast('Đã bỏ, không tạo việc trùng.')})}}
+    if(ham==='apiNhapCongViec'&&Array.isArray(arg)){var giu=[],bo=[];arg.forEach(function(o){(viecTrung(o,giu).length?bo:giu).push(o)});
+      if(bo.length){if(!giu.length){traNut();toast('Cả '+bo.length+' việc đã giao rồi (chưa hoàn thành), không tạo thêm.');return}
+        arg.length=0;giu.forEach(function(o){arg.push(o)});setTimeout(function(){toast('Đã bỏ qua '+bo.length+' việc trùng với việc đang làm.')},2500)}}
+    return g(ham,arg,ok)};
+  // Nhập bảng tính gọi máy chủ trực tiếp: lọc NHAP trước khi gửi
+  var gNhap=window.moNhap;if(gNhap)window.moNhap=function(){var r=gNhap.apply(this,arguments),b=$('nh_ok');if(b){var go=b.onclick;b.onclick=function(){
+    var giu=[],n=0;NHAP.forEach(function(o){if(viecTrung(o,giu).length)n++;else giu.push(o)});
+    if(n){if(!giu.length){toast('Tất cả việc trong bảng đã giao rồi (chưa hoàn thành).');return}NHAP=giu;toast('Bỏ qua '+n+' việc trùng, nhập '+giu.length+' việc.')}
+    return go.apply(this,arguments)}}return r};
 })();
-/* Bản 41b (nút Chép tiêu đề nhắc hẹn) đã bỏ theo ý anh 22/12 */
 
 </script>
 </body>
