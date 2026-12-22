@@ -2003,6 +2003,65 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
   };
 })();
 
+/* Bản 39 (22/12): tin Zalo làm nổi bật nội dung quan trọng (chữ in hoa, biểu tượng, đường kẻ – giữ được khi dán vào Zalo) */
+(function(){
+  var KE='━━━━━━━━━━━━━━━━━━';
+  function conNgay(h){if(!h)return null;return Math.round((new Date(h+'T00:00:00')-new Date(D.homNay+'T00:00:00'))/864e5)}
+  function nhanHan(h){var n=conNgay(h);return n===null?'':n<0?' (ĐÃ QUÁ HẠN '+(-n)+' NGÀY)':n===0?' (HÔM NAY)':n===1?' (NGÀY MAI)':' (còn '+n+' ngày)'}
+  function bt(h){var n=conNgay(h);return n!==null&&n<=1?'🔴':'⏰'}
+  function ngayHoa(h){return h?(THU_VN[new Date(h+'T00:00:00').getDay()]+', '+ngayVN(h)).toUpperCase():''}
+  function cao(u){return /cao|khẩn|gấp/i.test(String(u||''))}
+  window.khoiTep=function(ds){return ['','📎 TỆP ĐÍNH KÈM:'].concat(ds.map(function(x){return '  ▪️ '+x.nhan+': '+x.url})).join('\n')};
+  var N=null;function gon(a){return a.filter(function(x){return x!==null}).join('\n')}
+  window.noiDungZalo=function(c){var vb=c.vbDen?D.den.filter(function(v){return v.dong===c.vbDen})[0]:null;
+    var gio=c.gioBD?c.gioBD.replace(':','h')+(c.gioKT?' - '+c.gioKT.replace(':','h'):''):'';
+    var ph=[c.phoiHop1,c.phoiHop2].filter(Boolean).join(', '),lk=lichCV(c);
+    return gon([KE,'📌 GIAO VIỆC - TRƯỜNG THCS LÝ TỰ TRỌNG',KE,'',
+      '▶️ NỘI DUNG: '+c.ten,'',
+      cao(c.uuTien)?'❗ ƯU TIÊN: '+String(c.uuTien).toUpperCase():N,
+      c.han||gio?bt(c.han)+' '+(gio?'THỜI GIAN: '+gio+(c.han?', ':''):'HẠN HOÀN THÀNH: ')+ngayHoa(c.han)+nhanHan(c.han):N,
+      c.diaDiem?'📍 ĐỊA ĐIỂM: '+c.diaDiem:N,
+      '👤 CHỦ TRÌ: '+(c.nguoiLam||'(chưa có)'),
+      ph?'👥 Phối hợp: '+ph:N,
+      c.nguoiGiao?'✍️ Người giao: '+c.nguoiGiao:N,
+      vb?'📄 Theo văn bản: '+(vb.soKH||('đến số '+vb.so))+' - '+String(vb.trichYeu||'').slice(0,120):N,
+      c.ghiChu?'📝 Ghi chú: '+c.ghiChu:N,
+      lk?'':N,lk?KE:N,lk?'📅 THÊM VÀO GOOGLE LỊCH (bấm link, rồi bấm Lưu):':N,lk||N])};
+  window.zaloDen=function(dongSo){var v=D.den.filter(function(x){return x.dong===dongSo})[0];if(!v)return;var co1=false,cv=[];
+    (v.dsCV||[]).forEach(function(c){var x=D.congViec.filter(function(y){return y.ma===c.ma})[0];
+      cv.push('  ▪️ '+c.ma+': '+c.ten);
+      if(x&&x.nguoiLam)cv.push('     👤 '+x.nguoiLam+(x.han?' · '+bt(x.han)+' HẠN '+ngayVN(x.han)+nhanHan(x.han):''));
+      var lk=x?lichCV(x):'';if(lk){cv.push('     📅 Thêm vào Google Lịch: '+lk);co1=true}});
+    var lkVB=!co1&&v.han?lichCV({ten:'Xử lý VB '+(v.soKH||('đến số '+v.so))+': '+String(v.trichYeu||'').slice(0,100),han:v.han}):'';
+    var md=v.mucDo&&v.mucDo!=='Thường';
+    var nd=gon([KE,'📥 VĂN BẢN ĐẾN - TRƯỜNG THCS LÝ TỰ TRỌNG',KE,'',
+      md?'⚠️ MỨC ĐỘ: '+String(v.mucDo).toUpperCase()+' ⚠️':N,
+      '📄 '+([v.tenLoai,v.soKH?'số '+v.soKH:'',v.ngayVB?'ngày '+ngayVN(v.ngayVB):''].filter(Boolean).join(' ')+(v.coQuan?' của '+v.coQuan:'')),
+      '▶️ TRÍCH YẾU: '+(v.trichYeu||''),'',
+      v.han?bt(v.han)+' HẠN XỬ LÝ: '+ngayHoa(v.han)+nhanHan(v.han):N,
+      v.nguoiXuLy?'👤 NGƯỜI XỬ LÝ CHÍNH: '+v.nguoiXuLy:N,
+      v.lanhDao?'✍️ Lãnh đạo chỉ đạo: '+v.lanhDao:N,
+      lkVB?'📅 Thêm hạn xử lý vào Google Lịch: '+lkVB:N,
+      cv.length?'':N,cv.length?'📋 CÔNG VIỆC ĐƯỢC GIAO:':N].concat(cv).concat([
+      v.ghiChu?'📝 Ghi chú: '+v.ghiChu:N,'',KE,
+      v.nguoiXuLy?'Đề nghị '+v.nguoiXuLy+' nghiên cứu, triển khai thực hiện'+(v.han?' đúng hạn':'')+'.':'Đề nghị các bộ phận liên quan nghiên cứu, triển khai thực hiện.',
+      '(Văn bản đến số '+v.so+', ngày đến '+ngayVN(v.ngayDen)+'.'+'§)']));
+    var ds=(v.tep?[{nhan:'Văn bản',url:v.tep}]:[]).concat(dsPL(v.phuLuc));
+    zaloMo('Gửi văn bản đến qua Zalo',function(co){return nd.replace('§',co?'':' Bản đầy đủ xin liên hệ Văn thư.')},'xemDen('+v.dong+')',ds.length?'':'Văn bản này chưa có tệp trên Drive.',{so:'den',dong:v.dong,ds:ds});
+  };
+  window.zaloDi=function(dongSo){var v=D.di.filter(function(x){return x.dong===dongSo})[0];if(!v)return;
+    var nd=gon([KE,'📤 VĂN BẢN ĐI - TRƯỜNG THCS LÝ TỰ TRỌNG',KE,'',
+      '📄 '+(v.tenLoai||'Văn bản').toUpperCase()+(v.soKH?' SỐ '+v.soKH:' (CHƯA LẤY SỐ)')+(v.ngay?' NGÀY '+ngayVN(v.ngay):''),
+      '▶️ TRÍCH YẾU: '+(v.trichYeu||''),'',
+      v.trangThai&&v.trangThai!=='Đã ban hành'?'⚠️ TRẠNG THÁI: '+String(v.trangThai).toUpperCase():N,
+      v.nguoiKy?'✍️ Người ký: '+v.nguoiKy:N,
+      v.noiNhan?'📬 Nơi nhận: '+String(v.noiNhan).replace(/\s*\n\s*/g,'; '):N,
+      v.ghiChu?'📝 Ghi chú: '+v.ghiChu:N,'','§']);
+    var ds=(v.tep?[{nhan:'Văn bản',url:v.tep}]:[]).concat(dsPL(v.phuLuc));
+    zaloMo('Gửi văn bản đi qua Zalo',function(co){return nd.replace(/\n?§$/,co?'':'\nBản đầy đủ xin liên hệ Văn thư.')},'xemDi('+v.dong+')',ds.length?'':'Văn bản này chưa có tệp trên Drive.',{so:'di',dong:v.dong,ds:ds});
+  };
+})();
+
 </script>
 </body>
 </html>
