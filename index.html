@@ -1957,6 +1957,24 @@ function moKhoiTaoNam(){var nm=D.nam.hienTai+1;
         b.remove();lamMoi()})}})}
 var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.homNay;D.homNay=D_HT.homNay;try{veTopbar37()}finally{D.homNay=h}}else veTopbar37()};
 
+/* Bản 38: thư giao việc gửi thật cho tài khoản thử (máy chủ trả guiThat / thuVeAnh) */
+(function(){
+  window.guiThuGV=function(dongSo,xong){goi('apiGuiThuGiaoViec',dongSo,function(r){
+    var p=[];
+    if(r.guiThat&&r.guiThat.length)p.push('Đã gửi thư giao việc tới '+r.guiThat.join(', '));
+    if(r.thuVeAnh&&r.thuVeAnh.length)p.push('Thư thử về mail anh (khi chạy thật sẽ gửi '+r.thuVeAnh.join(', ')+')');
+    if(!p.length)p.push(r.thu?'Thư thử đã gửi về mail anh':'Đã gửi thư giao việc tới '+r.da.join(', '));
+    toast(p.join('. ')+(r.thieu&&r.thieu.length?'. Chưa có email: '+r.thieu.join(', '):''));if(xong)xong()})};
+  var goc=window.xemThuGV;
+  if(goc)window.xemThuGV=function(dongSo){
+    goc(dongSo);
+    var t=0,iv=setInterval(function(){var s=document.querySelector('dl.xem .mo');
+      if(s&&/Đang chạy thử/.test(s.textContent)){clearInterval(iv);
+        goi('apiXemThuGiaoViec',dongSo,function(r){var g=r.guiThat||[];
+          s.textContent=g.length?('Gửi thật tới: '+g.join(', ')+'. Người khác (nếu có): thư thử về mail anh.'):'Đang chạy thử: thư chỉ gửi về mail anh.'})}
+      if(++t>60)clearInterval(iv)},250)};
+})();
+
 </script>
 </body>
 </html>
