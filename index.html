@@ -2005,7 +2005,7 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
 
 /* Bản 39 (22/12): tin Zalo làm nổi bật nội dung quan trọng (chữ in hoa, biểu tượng, đường kẻ – giữ được khi dán vào Zalo) */
 (function(){
-  var KE='━━━━━━━━━━━━━━━━━━';
+  var KE='━━━━━━━━━━━━';
   function conNgay(h){if(!h)return null;return Math.round((new Date(h+'T00:00:00')-new Date(D.homNay+'T00:00:00'))/864e5)}
   function nhanHan(h){var n=conNgay(h);return n===null?'':n<0?' (ĐÃ QUÁ HẠN '+(-n)+' NGÀY)':n===0?' (HÔM NAY)':n===1?' (NGÀY MAI)':' (còn '+n+' ngày)'}
   function bt(h){var n=conNgay(h);return n!==null&&n<=1?'🔴':'⏰'}
@@ -2084,6 +2084,20 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
     b.onclick=function(){chepChu(m[0],function(ok){toast(ok?'Đã chép link lịch. Anh dán thành một tin riêng trong Zalo, Zalo sẽ hiện khung "Thêm vào Google Lịch".':'Chưa chép được, anh chép tay link trong nội dung.')})};
     chan.insertBefore(b,chan.firstChild.nextSibling)}
   var g=window.zaloMo;window.zaloMo=function(){var r=g.apply(this,arguments);setTimeout(themNut,0);return r};
+})();
+
+/* Bản 41 (22/12): cảnh báo khi giao việc trùng từ cùng văn bản đến */
+(function(){
+  var gocSuaDen=window.suaDen;
+  window.suaDen=function(){var r=gocSuaDen.apply(this,arguments),b=$('taoCV');
+    if(b&&b.onclick){var goc=b.onclick;b.onclick=function(ev){
+      var ty=$('d_ty').value.trim(),skh=$('d_skh').value.trim(),ten=ty+(skh?' (VB '+skh+')':''),xong=(D.danhMuc.trangThai||[])[3]||'Hoàn thành';
+      var trung=(D.congViec||[]).filter(function(c){return c.ten===ten&&c.trangThai!==xong});
+      if(trung.length&&!b.dataset.ok){b.dataset.ok='1';b.textContent='⚠️ Đã có '+trung.map(function(c){return c.ma+(c.nguoiLam?' ('+c.nguoiLam+')':'')}).join(', ')+' giống hệt. Bấm lần nữa nếu vẫn muốn giao thêm';
+        b.style.background='#FFF3E0';b.style.color='#B45309';b.scrollIntoView({block:'center'});
+        toast('Văn bản này đã có việc giống hệt: '+trung.map(function(c){return c.ma}).join(', ')+'.');return}
+      return goc.call(this,ev)}}
+    return r};
 })();
 
 </script>
