@@ -2090,27 +2090,7 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
       return goc.call(this,ev)}}
     return r};
 })();
-/* Bản 41b: nút "⏰ Chép tiêu đề nhắc hẹn" – dòng ngắn để dán vào Nhắc hẹn của Zalo */
-(function(){
-  var NH='';
-  function rg(s,n){s=String(s||'').replace(/\s*\(VB [^)]*\)\s*$/,'').replace(/^V\/v\s*/i,'');return s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+'…':s}
-  function dm(h){return h?h.slice(8,10)+'/'+h.slice(5,7):''}
-  function dongCV(c){var gio=c.gioBD?c.gioBD.replace(':','h')+' ':'';
-    return rg(c.ten,70)+(c.nguoiLam?' – '+c.nguoiLam:'')+(c.han?' – hạn '+gio+dm(c.han):'')+(c.diaDiem?' – '+c.diaDiem:'')}
-  var gCV=window.zaloCV,gDen=window.zaloDen,gDi=window.zaloDi;
-  window.zaloCV=function(d){var c=D.congViec.filter(function(x){return x.dong===d})[0];NH=c?dongCV(c):'';return gCV.apply(this,arguments)};
-  window.zaloDen=function(d){var v=D.den.filter(function(x){return x.dong===d})[0];NH='';
-    if(v){var ds=(v.dsCV||[]).map(function(c){return D.congViec.filter(function(y){return y.ma===c.ma})[0]}).filter(Boolean);
-      NH=ds.length===1?dongCV(ds[0]):(v.soKH?'VB '+v.soKH+': ':'')+rg(v.trichYeu,70)+(v.han?' – hạn '+dm(v.han):'')}
-    return gDen.apply(this,arguments)};
-  if(gDi)window.zaloDi=function(){NH='';return gDi.apply(this,arguments)};
-  function themNut(){if(!NH||!$('zt')||document.getElementById('znhac'))return;var chan=document.querySelector('#hop .chan');if(!chan)return;
-    var b=document.createElement('button');b.className='btn phu';b.id='znhac';b.textContent='⏰ Chép tiêu đề nhắc hẹn';
-    b.title=NH;var t=NH;
-    b.onclick=function(){chepChu(t,function(ok){toast(ok?'Đã chép: "'+t+'". Trong Zalo anh nhấn giữ tin vừa gửi → Nhắc hẹn (hoặc ⋯ → Nhắc hẹn), dán vào ô tiêu đề, chọn giờ rồi bấm TẠO.':'Chưa chép được.')})};
-    chan.insertBefore(b,chan.firstChild.nextSibling)}
-  var g=window.zaloMo;window.zaloMo=function(){var r=g.apply(this,arguments);setTimeout(themNut,0);return r};
-})();
+/* Bản 41b (nút Chép tiêu đề nhắc hẹn) đã bỏ theo ý anh 22/12 */
 
 </script>
 </body>
