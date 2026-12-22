@@ -2075,6 +2075,16 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
   window.zaloDen=function(d){var v=D.den.filter(function(x){return x.dong===d})[0];if(!v)return;
     var ks=(v.dsCV||[]).map(function(c){return c.ma});if(v.han)ks.push('den:'+v.dong);layNgan(ks,function(){gocDen(d)})};
 })();
+/* Bản 40b: nút "Chép riêng link lịch" để gửi thành 1 tin – Zalo hiện khung xem trước có hình nút xanh */
+(function(){
+  function themNut(){var z=$('zt');if(!z)return;var m=z.value.match(/https:\/\/lambangcamau-ship-it\.github\.io\/so-cong-viec\/l\.html\?c=[A-Za-z0-9]{10}/g)||[];
+    if(!m.length)return;var chan=document.querySelector('#hop .chan');if(!chan||document.getElementById('zlich'))return;
+    var b=document.createElement('button');b.className='btn phu';b.id='zlich';b.textContent='📅 Chép riêng link lịch';
+    b.title='Gửi link lịch thành một tin riêng: Zalo hiện khung có hình nút "Thêm vào Google Lịch".';
+    b.onclick=function(){chepChu(m[0],function(ok){toast(ok?'Đã chép link lịch. Anh dán thành một tin riêng trong Zalo, Zalo sẽ hiện khung "Thêm vào Google Lịch".':'Chưa chép được, anh chép tay link trong nội dung.')})};
+    chan.insertBefore(b,chan.firstChild.nextSibling)}
+  var g=window.zaloMo;window.zaloMo=function(){var r=g.apply(this,arguments);setTimeout(themNut,0);return r};
+})();
 
 </script>
 </body>
