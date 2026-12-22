@@ -422,6 +422,9 @@ ol.ktn{padding-left:20px;line-height:1.6}ol.ktn ul{margin:4px 0;padding-left:18p
 .lt-gt th,.lt-gt td{padding:4px 6px;text-align:left;font-size:13px}.lt-gt input{width:90px;padding:6px;border:1px solid var(--vien);border-radius:6px}
 @media(max-width:900px){.lt-tuan{grid-template-columns:1fr}.lt-cot{min-height:0}.lt-rong{padding:0;text-align:left}
  .lt-o{min-height:64px;padding:3px}.lt-mini{display:none}.lt-dem{font-size:10px}}
+.zl-ma{font-size:34px;font-weight:700;letter-spacing:8px;text-align:center;background:#0b2a55;color:#ffd35a;border-radius:12px;padding:14px;margin:8px 0 12px;user-select:all}
+.zl-b{margin:6px 0 4px 18px;line-height:1.6}.zl-ok{color:#1f8a4c;font-weight:600}.zl-canh{background:#fff6d6;border:1px solid #e8c35a;border-radius:8px;padding:8px 10px;color:#6b4e00}
+.zl-tt{margin:6px 0 6px 18px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -2308,6 +2311,38 @@ var veMenu42=veMenu;veMenu=function(){
     MENU=MENU.slice(0,i+1).concat([MUC_LICH],MENU.slice(i+1));if(!LICH)setTimeout(function(){taiLich()},800)}
   veMenu42()};
 var ve42=ve;ve=function(){if(TRANG==='lichtoi'){veLichToi();veTopbar();tieuDe();return}ve42()};
+})();
+
+/* ===== Bản 43 (22/12): Zalo Bot + AI Gemini – liên kết Zalo, trạng thái bot ===== */
+(function(){
+function laQT(){return D&&D.toi&&D.toi.quyen==='Quản trị'}
+function moZalo(){
+  moModal('<h3>📱 Nhận việc và lịch qua Zalo</h3><div id="zl_nd" class="mo">Đang lấy mã...</div><div class="chan"><button class="btn phu" onclick="dong()">Đóng</button></div>');
+  goiP('apiMaZalo',null).then(function(r){var h='';
+    if(!r.coBot){h='<p class="zl-canh">Bot Zalo của trường chưa được bật. Quản trị cần dán token bot vào máy chủ trước.</p>'}
+    h+=(r.daLienKet?'<p class="zl-ok">✅ Tài khoản của anh/chị đã liên kết Zalo.</p>':'')+
+      '<ol class="zl-b"><li>Mở Zalo, tìm bot <b>'+e(r.botTen||'Sổ công việc THCS Lý Tự Trọng')+'</b> rồi bấm Quan tâm / Nhắn tin.</li>'+
+      '<li>Nhắn mã này cho bot (hiệu lực 10 phút):</li></ol><div class="zl-ma">'+e(r.ma)+'</div>'+
+      '<p class="mo">Sau khi liên kết, anh/chị nhắn bot: <b>VIỆC</b> (việc chưa xong), <b>LỊCH</b> / <b>LỊCH MAI</b>, <b>XONG CV005</b>. Có thể nhắn tự nhiên, ví dụ "thêm lịch họp tổ 14h thứ Sáu". Bot nhắn khi có việc mới và 7h sáng nhắc việc sắp hạn.</p>'+
+      (r.chayThu&&!r.duocNhan?'<p class="zl-canh">App đang chạy thử: bot chỉ trả lời khi anh/chị nhắn, chưa tự nhắn việc mới và nhắc 7h.</p>':'')+
+      (r.daLienKet?'<p><button class="btn phu" id="zl_huy">Hủy liên kết Zalo</button></p>':'')+
+      (laQT()?'<hr><h4>⚙️ Quản trị bot</h4><div id="zl_qt" class="mo">Bấm "Kiểm tra" để xem trạng thái.</div><p><button class="btn phu" id="zl_kt">Kiểm tra bot + AI</button> <button class="btn" id="zl_cai">Bật bot (cài đọc tin mỗi phút, nhắc 7h)</button></p>':'');
+    $('zl_nd').className='';$('zl_nd').innerHTML=h;
+    if($('zl_huy'))$('zl_huy').onclick=function(){var b=this;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Bấm lần nữa để hủy';return}
+      goiP('apiHuyZalo',null).then(function(){dong_();toast('Đã hủy liên kết Zalo.')}).catch(function(err){toast('Lỗi: '+(err&&err.message||err))})};
+    function qt(x){$('zl_qt').textContent='Đang kiểm tra...';goiP('apiZaloBot',x).then(function(k){
+      $('zl_qt').innerHTML='<ul class="zl-tt"><li>Token bot: '+(k.coToken?(k.botOk?'✅ đúng – bot "'+e(k.bot)+'"':'❌ '+e(k.bot||'sai')):'❌ chưa dán (ZALO_BOT_TOKEN)')+'</li>'+
+        '<li>AI Gemini: '+(k.coAI?(k.ai?(k.ai==='OK'?'✅ trả lời được':'❌ '+e(k.ai)):'đã có khóa'):'⚪ chưa dán khóa (GEMINI_API_KEY) – bot vẫn chạy bằng lệnh')+'</li>'+
+        '<li>Đọc tin mỗi phút + nhắc 7h: '+(k.trigger.length>=2?'✅ đang bật':'⚪ chưa bật')+'</li>'+
+        '<li>Đã liên kết ('+k.lienKet.length+'): '+e(k.lienKet.join(', ')||'chưa ai')+'</li>'+
+        '<li>'+(k.chayThu?'🧪 Chạy thử: chỉ tự nhắn cho Quản trị và tài khoản test.':'Chạy thật: nhắn cho mọi người đã liên kết.')+'</li></ul>'}).catch(
+      function(err){$('zl_qt').textContent='Lỗi: '+(err&&err.message||err)})}
+    if($('zl_kt'))$('zl_kt').onclick=function(){qt({thuAI:true})};
+    if($('zl_cai'))$('zl_cai').onclick=function(){qt({cai:true,thuAI:true})};
+  }).catch(function(err){$('zl_nd').textContent='Lỗi: '+(err&&err.message||err)})}
+window.moZalo=moZalo;
+var ve43=ve;ve=function(){ve43.apply(this,arguments);
+  if(TRANG==='lichtoi'){var n=document.querySelector('.lt-nut');if(n&&!$('lt_zalo')){var b=document.createElement('button');b.className='btn phu';b.id='lt_zalo';b.textContent='📱 Liên kết Zalo';b.onclick=moZalo;n.appendChild(b)}}};
 })();
 
 </script>
