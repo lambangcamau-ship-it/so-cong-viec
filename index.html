@@ -382,6 +382,46 @@ body.namcu #main .top h2:after{content:" · lưu trữ";color:#718096;font-weigh
 .namnhac .btn{margin-left:auto}
 ol.ktn{padding-left:20px;line-height:1.6}ol.ktn ul{margin:4px 0;padding-left:18px}
 .ktntm{max-height:160px;overflow:auto;background:#F7FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:6px 10px;margin-top:4px;font-size:12.5px}
+/* Bản 42: Lịch của tôi */
+.lt-nut{display:flex;gap:8px;flex-wrap:wrap}
+.lt-thanh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lt-tab{display:inline-flex;border:1px solid var(--vien);border-radius:10px;overflow:hidden;background:#fff}
+.lt-tab button{border:0;background:#fff;padding:8px 16px;font:inherit;font-weight:600;color:var(--xanh);cursor:pointer}
+.lt-tab button.on{background:var(--xanh2);color:#fff}
+.lt-dhg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lt-dhg .btn{padding:7px 12px}.lt-dhg b{margin-left:6px;font-size:15px}
+.lt-chu{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mo);margin:0 0 10px}
+.lt-cham{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lt-day{--m:#1F6FB2;--n:#E8F1FB}.lt-hop{--m:#7B3FA0;--n:#F3EAF9}.lt-tap{--m:#2E7D32;--n:#E9F5EA}.lt-rieng{--m:#5F6B7A;--n:#EEF1F4}.lt-khac{--m:#8A6D1F;--n:#FBF4E2}.lt-cv{--m:#C2570C;--n:#FDEFE4}
+.lt-cham{background:var(--m)}
+.lt-sk{background:var(--n);border-left:4px solid var(--m);border-radius:8px;padding:8px 10px;margin:0 0 8px;cursor:pointer;font-size:14px;line-height:1.4}
+.lt-sk b{color:var(--m);margin-right:4px}.lt-sk:hover{filter:brightness(.97)}
+.lt-dd{display:block;font-size:12px;color:var(--mo);margin-top:2px}
+.lt-ngay{max-width:760px}
+.lt-tuan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.lt-cot{background:var(--the);border:1px solid var(--vien);border-radius:10px;padding:8px;min-height:120px}
+.lt-cot.nay{border-color:var(--xanh2);box-shadow:0 0 0 2px rgba(31,111,178,.15)}
+.lt-dh{font-size:12px;color:var(--mo);margin-bottom:6px;cursor:pointer}.lt-dh b{color:var(--xanh);font-size:14px}
+.lt-cot .lt-sk{font-size:12px;padding:5px 7px;margin-bottom:5px}
+.lt-rong{color:var(--mo);font-size:12px;text-align:center;padding-top:20px}
+.lt-thang{background:var(--the);border:1px solid var(--vien);border-radius:12px;overflow:hidden}
+.lt-th,.lt-luoi{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.lt-th span{padding:8px;font-size:12px;font-weight:700;color:var(--mo);text-align:center;border-bottom:1px solid var(--vien)}
+.lt-o{min-height:92px;border-right:1px solid var(--vien);border-bottom:1px solid var(--vien);padding:5px;cursor:pointer;overflow:hidden}
+.lt-o:nth-child(7n){border-right:0}.lt-o.ngoai{background:#F7F8FA;color:#9AA3AE}.lt-o.nay .lt-so{background:var(--xanh2);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.lt-so{font-weight:700;font-size:13px;margin-bottom:3px}
+.lt-dem{font-size:11px;color:var(--mo)}
+.lt-mini{font-size:11px;background:var(--n);border-left:3px solid var(--m);border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-ghi{margin-top:12px}
+.lt-ct p{margin:6px 0}
+.lt-canh{color:#B45309;font-weight:600}
+.lt-khop{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;max-height:45vh;overflow:auto}
+.lt-khop>div{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--vien);border-radius:8px;font-size:13px}
+.lt-khop>div span{flex:1}.lt-khop>div select{flex:1;padding:5px;border:1px solid var(--vien);border-radius:6px}
+.lt-khop>div.chua{background:#FFF4E5;border-color:#F2C14E}.lt-khop>div.gan{background:#FFFBEA}
+.lt-gtw{display:flex;gap:14px;flex-wrap:wrap}.lt-gt{border-collapse:collapse;flex:1;min-width:240px}
+.lt-gt th,.lt-gt td{padding:4px 6px;text-align:left;font-size:13px}.lt-gt input{width:90px;padding:6px;border:1px solid var(--vien);border-radius:6px}
+@media(max-width:900px){.lt-tuan{grid-template-columns:1fr}.lt-cot{min-height:0}.lt-rong{padding:0;text-align:left}
+ .lt-o{min-height:64px;padding:3px}.lt-mini{display:none}.lt-dem{font-size:10px}}
 </style>
 </head>
 <body>
@@ -2109,6 +2149,165 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
     var giu=[],n=0;NHAP.forEach(function(o){if(viecTrung(o,giu).length)n++;else giu.push(o)});
     if(n){if(!giu.length){toast('Tất cả việc trong bảng đã giao rồi (chưa hoàn thành).');return}NHAP=giu;toast('Bỏ qua '+n+' việc trùng, nhập '+giu.length+' việc.')}
     return go.apply(this,arguments)}}return r};
+})();
+
+/* ===== Bản 42 (22/12): Lịch của tôi – lịch cá nhân (chỉ mình tôi), thời khóa biểu từ Vietschool, nhắc lịch ===== */
+(function(){
+ICON.lichtoi='<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="12" cy="15" r="2"/>';
+MO_TA.lichtoi=['Lịch của tôi','Lịch họp, giảng dạy theo thời khóa biểu, tập huấn, bồi dưỡng và việc được giao. Lịch anh/chị tự thêm chỉ mình anh/chị xem được.'];
+var MUC_LICH={id:'lichtoi',ic:SV('lichtoi'),ten:'Lịch của tôi',ngan:'Lịch tôi'};
+window.LICH=null;var LT={xem:innerWidth<760?'ngay':'tuan',ngay:null},SKS=[],DANG_TAI=false;
+var MAU={'Giảng dạy':'day','Họp':'hop','Tập huấn':'tap','Bồi dưỡng':'tap','Việc riêng':'rieng','Khác':'khac','Việc được giao':'cv'};
+function hn(){return (D&&D.homNay)||new Date().toISOString().slice(0,10)}
+function cong(d,n){var t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
+function thu(d){return new Date(d+'T00:00:00Z').getUTCDay()}
+function dauTuan(d){var w=thu(d);return cong(d,w===0?-6:1-w)}
+function tenThu(d){return THU_VN[thu(d)]}
+function taiLich(xong){if(DANG_TAI)return;DANG_TAI=true;
+  google.script.run.withSuccessHandler(function(r){DANG_TAI=false;LICH=r||{ca:[],tkb:[],gioTiet:{S:[],C:[]},loai:[]};if(xong)xong();nhacKiemTra(true);try{veTopbar()}catch(x){}})
+   .withFailureHandler(function(err){DANG_TAI=false;if(xong){LICH=LICH||{ca:[],tkb:[],gioTiet:{S:[],C:[]},loai:[]};xong();toast('Chưa tải được lịch: '+(err&&err.message||err))}}).apiLichToi(K)}
+window.taiLich=taiLich;
+function banTKB(d){var vs={};(LICH.tkb||[]).forEach(function(r){vs[r.apDung]=1});var ds=Object.keys(vs).sort().filter(function(v){return v<=d});return ds[ds.length-1]||''}
+function suKien(d){var out=[];if(!LICH)return out;
+  (LICH.ca||[]).forEach(function(x){if(x.ngay===d||(x.lapLai==='Hằng tuần'&&d>x.ngay&&thu(d)===thu(x.ngay)))
+    out.push({nguon:'ca',bd:x.gioBD,kt:x.gioKT,ten:x.tieuDe,loai:x.loai||'Khác',dd:x.diaDiem,x:x,ngay:d})});
+  var v=banTKB(d),t=thu(d)+1;if(v&&t>=2)(LICH.tkb||[]).forEach(function(r){if(r.apDung===v&&r.thu===t){var g=((LICH.gioTiet||{})[r.buoi]||[])[r.tiet-1]||['',''];
+    out.push({nguon:'tkb',bd:g[0],kt:g[1],ten:'Tiết '+r.tiet+' '+(r.buoi==='C'?'chiều':'sáng')+' · '+r.nd,loai:'Giảng dạy',r:r,ngay:d})}});
+  var xong=D.danhMuc&&D.danhMuc.xong;(D.viecToi||[]).forEach(function(c){if(c.han===d&&c.trangThai!==xong)
+    out.push({nguon:'cv',bd:c.gioBD,kt:c.gioKT,ten:c.ten,loai:'Việc được giao',dd:c.diaDiem,c:c,ngay:d})});
+  return out.sort(function(a,b){return (a.bd||'00:00').localeCompare(b.bd||'00:00')||(a.nguon==='tkb'?-1:1)})}
+window.suKienLich=suKien;
+function gio(s){return s.bd?s.bd.replace(':','h')+(s.kt?'–'+s.kt.replace(':','h'):''):'Cả ngày'}
+function chip(s,gon){var i=SKS.push(s)-1;return '<div class="lt-sk lt-'+(MAU[s.loai]||'khac')+'" data-i="'+i+'" title="'+e(s.ten)+'"><b>'+gio(s)+'</b> '+e(gon?String(s.ten).slice(0,40):s.ten)+
+  (!gon&&s.dd?'<span class="lt-dd">📍 '+e(s.dd)+'</span>':'')+(!gon&&s.nguon==='ca'&&s.x.lapLai?'<span class="lt-dd">🔁 Hằng tuần</span>':'')+'</div>'}
+function nhanNgay(d){return tenThu(d)+', '+ngayVN(d)+(d===hn()?' (hôm nay)':'')}
+function veLichToi(){
+  var m=$('main');if(!LICH){m.innerHTML='<div class="top"><h2>Lịch của tôi</h2></div><div class="mo">Đang tải lịch...</div>';taiLich(function(){if(TRANG==='lichtoi')ve()});return}
+  LT.ngay=LT.ngay||hn();SKS=[];var d=LT.ngay,qt=laQTBGH(),h='';
+  var nut='<div class="lt-nut"><button class="btn" id="lt_them">➕ Thêm lịch</button>'+(qt?'<button class="btn phu" id="lt_tkb">📥 Nhập thời khóa biểu</button><button class="btn phu" id="lt_gio">⏱ Giờ tiết</button>':'')+
+   ('Notification' in window&&Notification.permission!=='granted'?'<button class="btn phu" id="lt_tb">🔔 Bật nhắc trên máy</button>':'')+'</div>';
+  var tab='<div class="lt-tab">'+[['ngay','Ngày'],['tuan','Tuần'],['thang','Tháng']].map(function(x){return '<button class="'+(LT.xem===x[0]?'on':'')+'" data-x="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  var buoc=LT.xem==='ngay'?1:LT.xem==='tuan'?7:0,tieu;
+  if(LT.xem==='ngay'){tieu=nhanNgay(d);var ds=suKien(d);
+    h='<div class="lt-ngay">'+(ds.length?ds.map(function(s){return chip(s)}).join(''):'<div class="mo">Không có lịch trong ngày này.</div>')+'</div>'}
+  else if(LT.xem==='tuan'){var a=dauTuan(d);tieu='Tuần '+ngayVN(a)+' – '+ngayVN(cong(a,6));
+    h='<div class="lt-tuan">'+[0,1,2,3,4,5,6].map(function(i){var x=cong(a,i),ds=suKien(x);return '<div class="lt-cot'+(x===hn()?' nay':'')+'"><div class="lt-dh" data-d="'+x+'">'+tenThu(x)+' <b>'+x.slice(8)+'/'+x.slice(5,7)+'</b></div>'+
+      (ds.length?ds.map(function(s){return chip(s,1)}).join(''):'<div class="lt-rong">—</div>')+'</div>'}).join('')+'</div>'}
+  else{var dt=d.slice(0,8)+'01',a2=dauTuan(dt),thg=d.slice(0,7);tieu='Tháng '+d.slice(5,7)+'/'+d.slice(0,4);
+    h='<div class="lt-thang"><div class="lt-th">'+['T2','T3','T4','T5','T6','T7','CN'].map(function(x){return '<span>'+x+'</span>'}).join('')+'</div><div class="lt-luoi">';
+    for(var i=0;i<42;i++){var x=cong(a2,i);if(i===35&&x.slice(0,7)!==thg)break;var ds=suKien(x),day=ds.filter(function(s){return s.nguon==='tkb'}).length,kh=ds.filter(function(s){return s.nguon!=='tkb'});
+      h+='<div class="lt-o'+(x.slice(0,7)!==thg?' ngoai':'')+(x===hn()?' nay':'')+'" data-d="'+x+'"><div class="lt-so">'+Number(x.slice(8))+'</div>'+(day?'<div class="lt-dem">📚 '+day+' tiết</div>':'')+
+        kh.slice(0,2).map(function(s){return '<div class="lt-mini lt-'+(MAU[s.loai]||'khac')+'">'+e(String(s.ten).slice(0,22))+'</div>'}).join('')+(kh.length>2?'<div class="lt-dem">+'+(kh.length-2)+' lịch</div>':'')+'</div>'}
+    h+='</div></div>'}
+  var v=banTKB(LT.xem==='thang'?d.slice(0,8)+'28':d),cap=v?'<div class="mo lt-ghi">📚 Thời khóa biểu áp dụng từ '+ngayVN(v)+'. Lịch anh/chị tự thêm chỉ mình anh/chị xem được.</div>':'<div class="mo lt-ghi">'+((LICH.tkb||[]).length?'Chưa có thời khóa biểu áp dụng cho thời gian này.':'Chưa có thời khóa biểu của anh/chị'+(qt?' (bấm "Nhập thời khóa biểu").':'.'))+' Lịch anh/chị tự thêm chỉ mình anh/chị xem được.</div>';
+  m.innerHTML='<div class="top"><h2>Lịch của tôi</h2>'+nut+'</div><div class="lt-thanh">'+tab+'<div class="lt-dhg"><button class="btn phu" id="lt_lui">‹</button><button class="btn phu" id="lt_nay">Hôm nay</button><button class="btn phu" id="lt_toi">›</button><b>'+e(tieu)+'</b></div></div>'+
+   '<div class="lt-chu">'+['Giảng dạy','Họp','Tập huấn','Việc riêng','Việc được giao'].map(function(l){return '<span><span class="lt-cham lt-'+MAU[l]+'"></span>'+(l==='Tập huấn'?'Tập huấn, bồi dưỡng':l)+'</span>'}).join('')+'</div>'+h+cap;
+  [].forEach.call(m.querySelectorAll('.lt-tab button'),function(b){b.onclick=function(){LT.xem=b.dataset.x;ve()}});
+  $('lt_lui').onclick=function(){LT.ngay=buoc?cong(d,-buoc):(function(){var t=new Date(d.slice(0,8)+'01T00:00:00Z');t.setUTCMonth(t.getUTCMonth()-1);return t.toISOString().slice(0,10)})();ve()};
+  $('lt_toi').onclick=function(){LT.ngay=buoc?cong(d,buoc):(function(){var t=new Date(d.slice(0,8)+'01T00:00:00Z');t.setUTCMonth(t.getUTCMonth()+1);return t.toISOString().slice(0,10)})();ve()};
+  $('lt_nay').onclick=function(){LT.ngay=hn();ve()};
+  $('lt_them').onclick=function(){formLich({ngay:LT.xem==='ngay'?d:hn()})};
+  if($('lt_tkb'))$('lt_tkb').onclick=moNhapTKB;if($('lt_gio'))$('lt_gio').onclick=moGioTiet;
+  if($('lt_tb'))$('lt_tb').onclick=function(){Notification.requestPermission().then(function(p){toast(p==='granted'?'Đã bật nhắc trên máy. App sẽ nhắc khi đang mở.':'Máy chưa cho phép thông báo.');ve()})};
+  [].forEach.call(m.querySelectorAll('[data-d]'),function(o){o.onclick=function(){LT.ngay=o.dataset.d;LT.xem='ngay';ve()}});
+  [].forEach.call(m.querySelectorAll('.lt-sk'),function(o){o.onclick=function(ev){ev.stopPropagation();moSK(SKS[+o.dataset.i])}});
+}
+function lkLich(s){var u=lichCV({ten:s.ten,han:s.ngay,gioBD:s.bd,gioKT:s.kt,diaDiem:s.dd});return u&&s.nguon==='ca'&&s.x.lapLai?u+'&recur='+encodeURIComponent('RRULE:FREQ=WEEKLY'):u}
+function moSK(s){
+  if(s.nguon==='cv'){moMuc('cv:'+s.c.dong);return}
+  if(s.nguon==='tkb'){moModal('<h3>📚 '+e(s.r.nd)+'</h3><p>'+nhanNgay(s.ngay)+' · Tiết '+s.r.tiet+' buổi '+(s.r.buoi==='C'?'chiều':'sáng')+(s.bd?' ('+gio(s)+')':'')+'</p><p class="mo">Theo thời khóa biểu áp dụng từ '+ngayVN(s.r.apDung)+(s.r.tuan?' ('+e(s.r.tuan)+')':'')+'.</p>'+
+    '<div class="chan">'+(s.bd?'<a class="btn phu" target="_blank" href="'+e(lkLich(s))+'">📅 Thêm vào Google Lịch</a>':'')+'<button class="btn" onclick="dong()">Đóng</button></div>');return}
+  var x=s.x;moModal('<h3>'+e(x.tieuDe)+'</h3><div class="lt-ct"><p><span class="lt-cham lt-'+(MAU[x.loai]||'khac')+'"></span>'+e(x.loai)+' · '+nhanNgay(s.ngay)+' · '+gio(s)+'</p>'+(x.diaDiem?'<p>📍 '+e(x.diaDiem)+'</p>':'')+
+    (x.lapLai?'<p>🔁 Lặp lại hằng tuần từ '+ngayVN(x.ngay)+'</p>':'')+(x.nhac!==''&&x.nhac!=null?'<p>🔔 Nhắc trước '+x.nhac+' phút (khi app đang mở)</p>':'')+(x.ghiChu?'<p>📝 '+e(x.ghiChu)+'</p>':'')+'<p class="mo">🔒 Chỉ mình anh/chị xem được lịch này.</p></div>'+
+    '<div class="chan"><button class="btn phu" id="sk_xoa">🗑 Xóa</button><a class="btn phu" target="_blank" href="'+e(lkLich(s))+'">📅 Thêm vào Google Lịch</a><button class="btn" id="sk_sua">✏️ Sửa</button></div>');
+  var xoa=$('sk_xoa');xoa.onclick=function(){if(!xoa.dataset.ok){xoa.dataset.ok=1;xoa.textContent='Bấm lần nữa để xóa'+(x.lapLai?' (cả chuỗi hằng tuần)':'');return}
+    xoa.disabled=true;goi('apiXoaLichCaNhan',x.id,function(r){LICH=r;dong_();toast('Đã xóa lịch.');ve()})};
+  $('sk_sua').onclick=function(){formLich(x)}}
+function formLich(x){var loai=(LICH&&LICH.loai&&LICH.loai.length)?LICH.loai:['Họp','Giảng dạy','Tập huấn','Bồi dưỡng','Việc riêng','Khác'];
+  moModal('<h3>'+(x.id?'Sửa lịch':'Thêm lịch của tôi')+'</h3><div class="form">'+
+   truong('Tiêu đề *','<input id="l_td" value="'+e(x.tieuDe||'')+'" placeholder="VD: Họp tổ chuyên môn, Tập huấn SGK lớp 9...">',1)+
+   truong('Loại',sel('l_loai',loai,x.loai||'Họp'))+truong('Ngày *','<input type="date" id="l_ngay" value="'+e(x.ngay||hn())+'">')+
+   truong('Giờ bắt đầu',oGio('l_bd',x.gioBD))+truong('Giờ kết thúc',oGio('l_kt',x.gioKT))+
+   truong('Địa điểm','<input id="l_dd" value="'+e(x.diaDiem||'')+'">')+
+   truong('Lặp lại',sel('l_lap',['Hằng tuần'],x.lapLai||'','Không lặp'))+
+   truong('Nhắc trước',sel('l_nhac',['5 phút','10 phút','15 phút','30 phút','60 phút'],x.nhac!==''&&x.nhac!=null?x.nhac+' phút':(x.id?'':'15 phút'),'Không nhắc'))+
+   truong('Ghi chú','<textarea id="l_gc">'+e(x.ghiChu||'')+'</textarea>',1)+
+   '<div class="full mo">🔒 Chỉ mình anh/chị xem được lịch này (Ban giám hiệu và Quản trị cũng không xem được trên app).</div></div>'+
+   '<div class="chan"><button class="btn phu" onclick="dong()">Hủy</button><button class="btn" id="l_luu">Lưu</button></div>');
+  $('l_luu').onclick=function(){var o={id:x.id||'',tieuDe:$('l_td').value.trim(),loai:$('l_loai').value,ngay:$('l_ngay').value,gioBD:layGio('l_bd'),gioKT:layGio('l_kt'),
+     diaDiem:$('l_dd').value.trim(),lapLai:$('l_lap').value,nhac:$('l_nhac').value?parseInt($('l_nhac').value,10):'',ghiChu:$('l_gc').value.trim()};
+    if(!o.tieuDe){toast('Anh/chị nhập tiêu đề.');return}if(!o.ngay){toast('Anh/chị chọn ngày.');return}
+    if(o.gioBD&&o.gioKT&&o.gioKT<=o.gioBD){toast('Giờ kết thúc phải sau giờ bắt đầu.');return}
+    var b=this;b.disabled=true;b.textContent='Đang lưu...';
+    goi('apiLuuLichCaNhan',o,function(r){LICH=r;dong_();LT.ngay=o.ngay;toast('Đã lưu lịch.');if(TRANG==='lichtoi')ve();else den('lichtoi')})}}
+window.formLich=formLich;
+// ---------- Nhập thời khóa biểu (tệp TKB-GV.xlsx xuất từ Vietschool) ----------
+function napXLSX(xong){if(window.XLSX)return xong();var s=document.createElement('script');s.src='xlsx.full.min.js';
+  s.onload=xong;s.onerror=function(){toast('Không tải được bộ đọc Excel, anh kiểm tra mạng rồi thử lại.')};document.head.appendChild(s)}
+function boDau(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim()}
+function khopTen(t,ds){var a=boDau(t);var x=ds.filter(function(n){return boDau(n)===a})[0];if(x)return x;
+  var ta=a.replace(/\./g,'. ').split(' ').filter(Boolean);
+  var g=ds.filter(function(n){var tb=boDau(n).split(' ');if(tb.length!==ta.length)return false;
+    return ta.every(function(p,i){return p===tb[i]||(/\.$/.test(p)&&tb[i].indexOf(p.slice(0,-1))===0)})});return g.length===1?g[0]:''}
+window.khopTenGV=khopTen;
+function docTKB(rows){var kq={apDung:'',tuan:'',rows:[],ten:[]},cot=null,gv='',buoi='S',ten={};
+  rows.forEach(function(r){r=r||[];var c0=String(r[0]==null?'':r[0]).trim(),j=r.map(function(x){return String(x==null?'':x).trim()}).join(' ');
+    var m=j.match(/ÁP DỤNG NGÀY\s*(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/i);if(m&&!kq.apDung)kq.apDung=m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);
+    var tu=j.match(/TUẦN\s*(\d+)/i);if(tu&&!kq.tuan)kq.tuan='Tuần '+tu[1];
+    if(/^gi[aá]o vi[eê]n$/i.test(c0)){cot={};r.forEach(function(x,i){var mm=String(x||'').match(/Th[uứ]\s*(\d)/i);if(mm)cot[i]=Number(mm[1])});return}
+    if(!cot)return;if(/^TH[OỜ]I KH[OÓ]A/i.test(c0)){gv='';return}
+    if(c0)gv=c0;var b=String(r[1]==null?'':r[1]).trim().toUpperCase();if(b==='S'||b==='C')buoi=b;var tiet=parseInt(r[2],10);if(!gv||!tiet)return;
+    Object.keys(cot).forEach(function(i){var v=String(r[i]==null?'':r[i]).trim();if(v){kq.rows.push({gv:gv,thu:cot[i],buoi:buoi,tiet:tiet,nd:v});ten[gv]=1}})});
+  kq.ten=Object.keys(ten);return kq}
+window.docTKBRows=docTKB;
+function moNhapTKB(){
+  moModal('<h3>📥 Nhập thời khóa biểu</h3><p class="mo">Chọn tệp <b>TKB-GV.xlsx</b> (thời khóa biểu theo giáo viên) xuất từ Vietschool. App đọc ngày áp dụng trong tệp; mỗi tuần đổi TKB thì nhập tệp mới, tuần cũ vẫn giữ để xem lại.</p>'+
+   '<input type="file" id="tk_tep" accept=".xlsx,.xls"><div id="tk_xem" style="margin-top:10px"></div>'+
+   '<div class="chan"><button class="btn phu" onclick="dong()">Hủy</button><button class="btn" id="tk_ok" disabled>Nhập</button></div>','sheet');
+  $('tk_tep').onchange=function(){var f=this.files[0];if(!f)return;$('tk_xem').innerHTML='<div class="mo">Đang đọc tệp...</div>';
+    napXLSX(function(){var rd=new FileReader();rd.onload=function(){try{var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'}),tat={apDung:'',tuan:'',rows:[],ten:[]};
+      wb.SheetNames.forEach(function(n){var k=docTKB(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}));if(k.rows.length&&!tat.rows.length)tat=k});
+      xemTKB(tat)}catch(x){$('tk_xem').innerHTML='<div class="loi">Không đọc được tệp: '+e(x.message)+'</div>'}};rd.readAsArrayBuffer(f)})}}
+function xemTKB(k){
+  if(!k.rows.length){$('tk_xem').innerHTML='<div class="loi">Không thấy tiết dạy nào. Anh chọn đúng tệp TKB theo giáo viên (có cột Giáo Viên, Buổi, Tiết, Thứ 2…Thứ 7).</div>';return}
+  var dsTen=(D.danhMuc.canBo||[]).map(function(c){return c.ten}),map={};k.ten.forEach(function(t){map[t]=khopTen(t,dsTen)});
+  var thieu=k.ten.filter(function(t){return !map[t]});
+  $('tk_xem').innerHTML='<div class="form"><div>'+truong('Áp dụng từ ngày *','<input type="date" id="tk_ngay" value="'+e(k.apDung)+'">')+'</div><div>'+truong('Tuần','<input id="tk_tuan" value="'+e(k.tuan)+'">')+'</div></div>'+
+   '<p><b>'+k.ten.length+'</b> giáo viên, <b>'+k.rows.length+'</b> tiết. '+(thieu.length?'<span class="lt-canh">⚠️ '+thieu.length+' tên chưa khớp danh sách người dùng, anh chọn người tương ứng:</span>':'✅ Tất cả tên đã khớp danh sách người dùng.')+'</p>'+
+   '<div class="lt-khop">'+k.ten.map(function(t,i){return [t,i]}).sort(function(a,b){var f=function(t){return !map[t]?0:boDau(map[t])===boDau(t)?2:1};return f(a[0])-f(b[0])}).map(function(ti){var t=ti[0],i=ti[1];var ok=map[t]&&boDau(map[t])===boDau(t);return '<div class="'+(map[t]?(ok?'':'gan'):'chua')+'"><span>'+e(t)+'</span><select data-t="'+i+'">'+opts(dsTen,map[t],'— Bỏ qua —')+'</select></div>'}).join('')+'</div>';
+  var b=$('tk_ok');b.disabled=false;b.onclick=function(){var ngay=$('tk_ngay').value;if(!ngay){toast('Anh chọn ngày áp dụng.');return}
+    var m2={};[].forEach.call(document.querySelectorAll('.lt-khop select'),function(s){m2[k.ten[+s.dataset.t]]=s.value});
+    var rows=k.rows.filter(function(r){return m2[r.gv]}).map(function(r){return {gv:m2[r.gv],thu:r.thu,buoi:r.buoi,tiet:r.tiet,nd:r.nd}});
+    if(!rows.length){toast('Chưa có giáo viên nào được chọn.');return}
+    b.disabled=true;b.textContent='Đang nhập '+rows.length+' tiết...';
+    goi('apiNhapTKB',{apDung:ngay,tuan:$('tk_tuan').value.trim(),rows:rows},function(r){dong_();toast('Đã nhập '+r.soTiet+' tiết của '+r.soGV+' giáo viên, áp dụng từ '+ngayVN(ngay)+'.');LICH=null;taiLich(function(){if(TRANG==='lichtoi')ve()})})}}
+function moGioTiet(){var g=(LICH&&LICH.gioTiet)||{S:[],C:[]},o=function(b,i){var p=(g[b]||[])[i]||['',''];return '<tr><td>Tiết '+(i+1)+'</td><td><input id="gt_'+b+i+'a" value="'+e(p[0])+'" placeholder="07:00"></td><td><input id="gt_'+b+i+'b" value="'+e(p[1])+'" placeholder="07:45"></td></tr>'};
+  var bang=function(b,t){var h='<table class="lt-gt"><thead><tr><th>'+t+'</th><th>Bắt đầu</th><th>Kết thúc</th></tr></thead><tbody>';for(var i=0;i<5;i++)h+=o(b,i);return h+'</tbody></table>'};
+  moModal('<h3>⏱ Giờ các tiết học</h3><p class="mo">Dùng để hiện giờ của từng tiết trong lịch giáo viên. Ghi dạng 07:00.</p><div class="lt-gtw">'+bang('S','Buổi sáng')+bang('C','Buổi chiều')+'</div>'+
+   '<div class="chan"><button class="btn phu" onclick="dong()">Hủy</button><button class="btn" id="gt_luu">Lưu</button></div>');
+  $('gt_luu').onclick=function(){var v={S:[],C:[]},loi='';['S','C'].forEach(function(b){for(var i=0;i<5;i++){var a=$('gt_'+b+i+'a').value.trim(),c=$('gt_'+b+i+'b').value.trim();if(a||c)v[b].push([a,c])}});
+    var b=this;b.disabled=true;goi('apiLuuGioTiet',v,function(r){if(LICH)LICH.gioTiet=r;dong_();toast('Đã lưu giờ tiết.');if(TRANG==='lichtoi')ve()})}}
+// ---------- Nhắc lịch: chuông trên app + thông báo trên máy khi app đang mở ----------
+var DA_NHAC={};try{DA_NHAC=JSON.parse(localStorage.getItem('qlcv_nhac')||'{}')}catch(x){}
+function nhacKiemTra(dau){if(!LICH||!D||!D.toi)return;var now=new Date(),d=hn(),pm=now.getHours()*60+now.getMinutes();
+  suKien(d).forEach(function(s){if(s.nguon!=='ca'||!s.bd||s.x.nhac===''||s.x.nhac==null)return;var bd=Number(s.bd.slice(0,2))*60+Number(s.bd.slice(3)),k=s.x.id+'@'+d;
+    if(pm>=bd-s.x.nhac&&pm<bd&&!DA_NHAC[k]){DA_NHAC[k]=1;try{localStorage.setItem('qlcv_nhac',JSON.stringify(DA_NHAC))}catch(x){}
+      var t='⏰ '+gio(s)+' · '+s.ten+(s.dd?' · '+s.dd:'');toast(t);
+      if('Notification' in window&&Notification.permission==='granted'){try{navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(function(r){r.showNotification('Sổ công việc – nhắc lịch',{body:t,icon:'icon-192.png',tag:k})}):new Notification('Sổ công việc – nhắc lịch',{body:t})}catch(x){}}}});
+  if(dau){var ds=suKien(d),day=ds.filter(function(s){return s.nguon==='tkb'}).length,kh=ds.filter(function(s){return s.nguon==='ca'}).length,k2='tom@'+d;
+    if((day||kh)&&!DA_NHAC[k2]){DA_NHAC[k2]=1;try{localStorage.setItem('qlcv_nhac',JSON.stringify(DA_NHAC))}catch(x){}
+      setTimeout(function(){toast('📅 Hôm nay anh/chị có '+[day?day+' tiết dạy':'',kh?kh+' lịch':''].filter(Boolean).join(' và ')+'. Xem ở "Lịch của tôi".')},1800)}}}
+setInterval(function(){nhacKiemTra(false)},30000);
+var thongBao42=thongBao;thongBao=function(){var out=thongBao42();if(!LICH)return out;
+  [hn(),cong(hn(),1)].forEach(function(d,i){suKien(d).filter(function(s){return s.nguon==='ca'}).forEach(function(s){
+    out.unshift({moi:0,ic:'📅',t:(i?'Ngày mai':'Hôm nay')+' · '+gio(s)+' · '+s.loai,nd:s.ten+(s.dd?' – '+s.dd:''),mo:'lich:'+d,tg:d})})});return out};
+var moMuc42=moMuc;moMuc=function(s){if(String(s).indexOf('lich:')===0){dong();LT.ngay=String(s).slice(5);LT.xem='ngay';den('lichtoi');return}return moMuc42(s)};
+// ---------- Menu ----------
+var veMenu42=veMenu;veMenu=function(){
+  if(D&&D.toi&&!MENU.some(function(m){return m.id==='lichtoi'})){var ids=MENU.map(function(m){return m.id}),i=ids.indexOf('viectoi');if(i<0)i=ids.indexOf('tongquan');
+    MENU=MENU.slice(0,i+1).concat([MUC_LICH],MENU.slice(i+1));if(!LICH)setTimeout(function(){taiLich()},800)}
+  veMenu42()};
+var ve42=ve;ve=function(){if(TRANG==='lichtoi'){veLichToi();veTopbar();tieuDe();return}ve42()};
 })();
 
 </script>
