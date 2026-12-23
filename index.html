@@ -2321,7 +2321,7 @@ function moZalo(){
   goiP('apiMaZalo',null).then(function(r){var h='';
     if(!r.coBot){h='<p class="zl-canh">Bot Zalo của trường chưa được bật. Quản trị cần dán token bot vào máy chủ trước.</p>'}
     h+=(r.daLienKet?'<p class="zl-ok">✅ Tài khoản của anh/chị đã liên kết Zalo.</p>':'')+
-      '<ol class="zl-b"><li>Mở Zalo, tìm bot <b>'+e(r.botTen||'Sổ công việc THCS Lý Tự Trọng')+'</b> rồi bấm Quan tâm / Nhắn tin.</li>'+
+      '<ol class="zl-b"><li>Mở Zalo, tìm bot <b>'+e(r.botTen||'Bot LTT office')+'</b> rồi bấm Quan tâm / Nhắn tin.</li>'+
       '<li>Nhắn mã này cho bot (hiệu lực 10 phút):</li></ol><div class="zl-ma">'+e(r.ma)+'</div>'+
       '<p class="mo">Sau khi liên kết, anh/chị nhắn bot: <b>VIỆC</b> (việc chưa xong), <b>LỊCH</b> / <b>LỊCH MAI</b>, <b>XONG CV005</b>. Có thể nhắn tự nhiên, ví dụ "thêm lịch họp tổ 14h thứ Sáu". Bot nhắn khi có việc mới và 7h sáng nhắc việc sắp hạn.</p>'+
       (r.chayThu&&!r.duocNhan?'<p class="zl-canh">App đang chạy thử: bot chỉ trả lời khi anh/chị nhắn, chưa tự nhắn việc mới và nhắc 7h.</p>':'')+
