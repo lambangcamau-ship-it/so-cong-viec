@@ -457,8 +457,8 @@ ol.ktn{padding-left:20px;line-height:1.6}ol.ktn ul{margin:4px 0;padding-left:18p
 
 .bt-thu{position:fixed;left:0;bottom:66px;z-index:99999;background:#B42318;color:#fff;font:600 12px/1.6 sans-serif;padding:1px 14px;border-radius:0 8px 8px 0;pointer-events:none}
 /* Học sinh – bước 1 */
-.hs-tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin:12px 0}
-.hs-tk div{background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:10px 14px}.hs-tk b{display:block;font-size:22px;color:#0B3A6E}.hs-tk span{font-size:12.5px;color:var(--mo)}
+.hs-tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px;margin:12px 0}
+.hs-tk div{background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:10px 11px}.hs-tk b{display:block;font-size:22px;color:#0B3A6E}.hs-tk span{font-size:12.5px;color:var(--mo)}
 .hs-loc{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.hs-loc input,.hs-loc select{padding:9px 10px;border:1px solid var(--vien);border-radius:8px;font-size:14px;background:#fff;color:var(--chu)}.hs-loc input{flex:1 1 190px;min-width:0}
 .hs-bang{overflow:auto;border:1px solid var(--vien);border-radius:10px;background:#fff}
 .hs-bang table{border-collapse:collapse;width:100%;font-size:14px}.hs-bang th{background:#1F4E79;color:#fff;text-align:left;padding:8px 10px;white-space:nowrap;font-weight:600}
@@ -468,6 +468,10 @@ ol.ktn{padding-left:20px;line-height:1.6}ol.ktn ul{margin:4px 0;padding-left:18p
 .hs-n.dang{background:var(--lanhat);color:var(--la)}.hs-n.bo{background:var(--donhat);color:var(--do)}.hs-n.di{background:var(--vangnhat);color:#8A5A12}.hs-n.den,.hs-n.lai{background:#E6F0FA;color:#1F4E79}
 .hs-ct{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:12px 0;font-size:15px}.hs-ct span{color:var(--mo)}
 .hs-phu{display:none;color:var(--mo);font-size:12.5px;margin-top:2px}
+.hs-tke table{font-size:13px}.hs-tke th,.hs-tke td{padding:7px 5px}.hs-tke th{white-space:normal;font-size:11.5px;letter-spacing:0;vertical-align:bottom}.hs-tke td{white-space:nowrap}.hs-tke th.hs-ghim,.hs-tke td.hs-ghim{padding-left:10px}.hs-tke th.nhom{text-align:center;border-left:1px solid #4F7AA3;border-bottom:1px solid #4F7AA3}.hs-tke th.so{text-align:right}
+.hs-tke .giua{text-align:center}.hs-tke .hs-nu{color:#A8326E}.hs-tke tr.khoi td{background:#E6ECF3;font-weight:700;cursor:default}.hs-tke tr.tong td{border-top:2px solid #1F4E79}
+.hs-tang{color:var(--la);font-weight:600}.hs-giam{color:var(--do);font-weight:600}.hs-nho{font-weight:400;font-size:12px;color:var(--mo)}
+.hs-tke .hs-ghim{position:sticky;left:0;z-index:1}.hs-tke tbody tr[data-lop] .hs-ghim{background:#fff}
 @media(max-width:820px){.hs-an{display:none}.hs-phu{display:block}.hs-tk{grid-template-columns:repeat(3,1fr);gap:8px}.hs-tk div{padding:8px 10px}.hs-loc select{flex:1 1 40%}.hs-ct{grid-template-columns:105px 1fr}}
 </style>
 </head>
@@ -2612,9 +2616,18 @@ function tai(){if(DT)return;DT=true;LOI='';
   google.script.run.withSuccessHandler(function(r){DT=false;HS=r;if(!r.het&&r.lopToi.length===1)L.lop=r.lopToi[0];if(TRANG==='hocsinh')ve()})
    .withFailureHandler(function(x){DT=false;LOI=String(x&&x.message||x);if(TRANG==='hocsinh')ve()}).apiHocSinh(K)}
 window.taiHS=function(){HS=null;LOI='';ve()};
-function dem(ds){var c={si:0,nu:0,dtts:0,ngheo:0,can:0,kt:0,bo:0,di:0,den:0,lai:0};
-  ds.forEach(function(s){if(s.dang){c.si++;['nu','dtts','ngheo','can','kt'].forEach(function(k){if(s[k])c[k]++})}
-    if(s.nhom&&!(s.ngayTT&&s.ngayTT>HS.ngay))c[s.nhom]++});return c}
+/* Đếm như app TK: biến động chỉ tính trong tháng của ngày xét; tăng/giảm (tg) cộng dồn từ mốc đầu năm. [tổng, nữ] */
+var KHOA=['ts','dt','ngheo','can','kt','bo','di','den','lai','tg'];
+function dem(ds){var c={},dau=HS.ngay.slice(0,8)+'01';KHOA.forEach(function(k){c[k]=[0,0]});
+  function cong(k,s,n){c[k][0]+=n;if(s.nu)c[k][1]+=n}
+  ds.forEach(function(s){if(s.dang){cong('ts',s,1);if(s.dtts)cong('dt',s,1);['ngheo','can','kt'].forEach(function(k){if(s[k])cong(k,s,1)})}
+    if(!s.bd)return;if(s.ngayBD&&s.ngayBD>=dau)cong(s.bd,s,1);
+    if(!s.trieu)cong('tg',s,s.bd==='bo'||s.bd==='di'?-1:1)});return c}
+function cuaLop(l){return HS.hs.filter(function(s){return s.lop===l})}
+/* Đầu năm + tăng/giảm có bằng số đang học không? null = lớp chưa có mốc */
+function khop(l,c){var m=(HS.moc&&HS.moc.lop||{})[l];return m?m.ts+c.tg[0]===c.ts[0]&&m.nu+c.tg[1]===c.ts[1]:null}
+function thang(){return +HS.ngay.slice(5,7)}
+function dau(n){return n>0?'<span class="hs-tang">+'+n+'</span>':n<0?'<span class="hs-giam">'+n+'</span>':'-'}
 function lops(){var o={};Object.keys(HS.gv).forEach(function(l){o[l]=1});HS.hs.forEach(function(s){o[s.lop]=1});
   return Object.keys(o).sort(function(a,b){return a.localeCompare(b,'vi',{numeric:true})})}
 function nhanTT(s){return '<span class="hs-n '+(s.nhom||'dang')+'">'+e(s.tt)+'</span>'}
@@ -2623,11 +2636,24 @@ function ngay(s){return /^\d{4}-\d\d-\d\d$/.test(s||'')?ngayVN(s):(s||'')}
 function oTK(so,ten){return '<div><b>'+so+'</b><span>'+ten+'</span></div>'}
 function loc(){var q=kd(L.q).trim();return HS.hs.filter(function(s){
   return (!L.lop||s.lop===L.lop)&&(!L.tt||(L.tt==='dang'?s.dang:s.nhom===L.tt))&&(!L.dien||s[L.dien])&&(!q||kd(s.ten+' '+s.ma).indexOf(q)>=0)})}
-function bangLop(){var t={};var ds=lops(),h=ds.map(function(l){var c=dem(HS.hs.filter(function(s){return s.lop===l}));Object.keys(c).forEach(function(k){t[k]=(t[k]||0)+c[k]});
-    return '<tr data-lop="'+e(l)+'"><td><b>'+e(l)+'</b><div class="hs-phu">'+e(HS.gv[l]||'')+'</div></td><td class="hs-an">'+e(HS.gv[l]||'Chưa có')+'</td><td class="so"><b>'+c.si+'</b></td><td class="so">'+c.nu+'</td><td class="so">'+c.bo+'</td><td class="so">'+c.di+'</td><td class="so">'+c.den+'</td><td class="so hs-an">'+c.lai+'</td><td class="so hs-an">'+c.dtts+'</td><td class="so hs-an">'+c.ngheo+'</td><td class="so hs-an">'+c.can+'</td><td class="so hs-an">'+c.kt+'</td></tr>'}).join('');
-  var o=function(k,an){return '<td class="so'+(an?' hs-an':'')+'">'+(t[k]||0)+'</td>'};
-  return '<div class="hs-bang"><table id="hsLop"><thead><tr><th>Lớp</th><th class="hs-an">GVCN</th><th>Sĩ số</th><th>Nữ</th><th>Bỏ học</th><th>Đi</th><th>Đến</th><th class="hs-an">Học lại</th><th class="hs-an">DTTS</th><th class="hs-an">Nghèo</th><th class="hs-an">Cận nghèo</th><th class="hs-an">Khuyết tật</th></tr></thead><tbody>'+h+
-   '<tr class="tong"><td>Tổng</td><td class="hs-an"></td>'+o('si')+o('nu')+o('bo')+o('di')+o('den')+o('lai',1)+o('dtts',1)+o('ngheo',1)+o('can',1)+o('kt',1)+'</tr></tbody></table></div>'}
+function oSo(c,kieu){var so=function(n){return '<td class="so">'+(n||'-')+'</td>'},bd=function(x){return '<td class="so">'+(x[0]?x[0]+(x[1]?' ('+x[1]+' nữ)':''):'-')+'</td>'};
+  return '<td class="so"><b>'+c.ts[0]+'</b></td><td class="so hs-nu">'+c.ts[1]+'</td>'+so(c.dt[0])+so(c.dt[1])+so(c.ngheo[0])+so(c.can[0])+so(c.kt[0])+so(c.kt[1])+
+   bd(c.bo)+bd(c.di)+bd(c.den)+bd(c.lai)+'<td class="so">'+dau(c.tg[0])+'</td><td class="so">'+dau(c.tg[1])+'</td><td class="giua">'+
+   (kieu===null?'<span class="mo">Chưa có mốc</span>':kieu?'<span class="hs-tang">✓ Khớp</span>':'<span class="hs-giam">Lệch</span>')+'</td>'}
+function congDon(a,b){KHOA.forEach(function(k){a[k][0]+=b[k][0];a[k][1]+=b[k][1]});return a}
+function bangLop(){var khoi={},thuTu=[],het=dem([]),ketHet=true,stt=0,h='';
+  lops().forEach(function(l){var k=parseInt(l,10)||'khác';if(!khoi[k]){khoi[k]=[];thuTu.push(k)}khoi[k].push(l)});
+  var gop=function(a,b){return a===false||b===false?false:a===null||b===null?null:true};
+  var dongTong=function(ten,c,kq,lopCss){return '<tr class="'+lopCss+'"><td class="hs-an"></td><td class="hs-ghim">'+ten+'</td><td class="hs-an"></td>'+oSo(c,kq)+'</tr>'};
+  thuTu.forEach(function(k){var t=dem([]),ket=true;
+    khoi[k].forEach(function(l){var c=dem(cuaLop(l)),kq=khop(l,c);congDon(t,c);ket=gop(ket,kq);stt++;
+      h+='<tr data-lop="'+e(l)+'"><td class="so hs-an">'+stt+'</td><td class="hs-ghim"><b>'+e(l)+'</b></td><td class="hs-an">'+e(HS.gv[l]||'Chưa có')+'</td>'+oSo(c,kq)+'</tr>'});
+    congDon(het,t);ketHet=gop(ketHet,ket);
+    if(thuTu.length>1)h+=dongTong('Khối '+k+'<div class="hs-nho">'+khoi[k].length+' lớp</div>',t,ket,'khoi')});
+  return '<div class="hs-bang hs-tke"><table id="hsLop"><thead><tr><th rowspan="2" class="hs-an">STT</th><th rowspan="2" class="hs-ghim">Lớp</th><th rowspan="2" class="hs-an">GVCN</th>'+
+   '<th colspan="8" class="nhom">Số liệu ('+ngayVN(HS.ngay)+')</th><th colspan="4" class="nhom">Biến động tháng '+thang()+'/'+HS.ngay.slice(0,4)+'</th><th colspan="2" class="nhom">Tăng/giảm so đầu năm</th><th rowspan="2">Đối chiếu</th></tr><tr>'+
+   ['TS','Nữ','DT','Nữ DT','Nghèo','C.Nghèo','KT','Nữ KT','Bỏ học','Chuyển đi','Chuyển đến','Học lại','TS','Nữ'].map(function(x){return '<th class="so">'+x+'</th>'}).join('')+'</tr></thead><tbody>'+h+
+   dongTong((HS.het?'Toàn trường':'Tổng')+'<div class="hs-nho">'+stt+' lớp</div>',het,ketHet,'tong')+'</tbody></table></div>'}
 function bangHS(){var ds=loc(),tat=ds.length;ds=ds.slice(0,200);
   if(!tat)return '<p class="mo">Không có học sinh nào khớp bộ lọc.</p>';
   return '<p class="mo">'+tat+' học sinh'+(tat>200?', đang hiện 200 em đầu. Anh/chị chọn lớp hoặc gõ tên để thu hẹp.':'')+'</p><div class="hs-bang"><table id="hsDS"><thead><tr><th>#</th><th>Họ tên</th><th class="hs-an">Lớp</th><th class="hs-an">Ngày sinh</th><th class="hs-an">Giới tính</th><th class="hs-an">Dân tộc</th><th>Trạng thái</th><th class="hs-an">Diện</th></tr></thead><tbody>'+
@@ -2640,13 +2666,13 @@ function chon(id,v,ds){return '<select id="'+id+'">'+ds.map(function(x){return '
 function veHS(){var m=$('main'),h='<div class="top"><h2>Học sinh</h2><button class="btn phu" onclick="taiHS()">⟳ Tải lại</button></div>';
   if(LOI){m.innerHTML=h+'<div class="bc-loi">'+e(LOI)+'</div>';return}
   if(!HS){m.innerHTML=h+'<div class="mo">Đang tải danh sách học sinh...</div>';tai();return}
-  var c=dem(L.lop?HS.hs.filter(function(s){return s.lop===L.lop}):HS.hs),ds=lops();
+  var c=dem(L.lop?cuaLop(L.lop):HS.hs),ds=lops();
   h+='<p class="mo">'+(L.lop?'Lớp '+e(L.lop)+(HS.gv[L.lop]?', GVCN '+e(HS.gv[L.lop]):''):HS.het?'Toàn trường':'Các lớp anh/chị chủ nhiệm')+' · tính đến '+ngayVN(HS.ngay)+'</p>'+
-   '<div class="hs-tk">'+oTK(c.si,'Sĩ số')+oTK(c.nu,'Nữ')+oTK(c.dtts,'Dân tộc thiểu số')+oTK(c.ngheo,'Hộ nghèo')+oTK(c.can,'Cận nghèo')+oTK(c.kt,'Khuyết tật')+oTK(c.bo,'Bỏ học')+oTK(c.di,'Chuyển đi')+oTK(c.den+c.lai,'Đến, học lại')+'</div>'+
+   '<div class="hs-tk">'+oTK(c.ts[0],'Sĩ số')+oTK(c.ts[1],'Nữ')+oTK(c.dt[0],'Dân tộc thiểu số')+oTK(c.ngheo[0],'Hộ nghèo')+oTK(c.can[0],'Cận nghèo')+oTK(c.kt[0],'Khuyết tật')+oTK(c.bo[0],'Bỏ học tháng '+thang())+oTK(c.di[0],'Chuyển đi tháng '+thang())+oTK(c.den[0]+c.lai[0],'Đến, học lại tháng '+thang())+oTK((c.tg[0]>0?'+':'')+c.tg[0],'So với đầu năm')+'</div>'+
    '<div class="hs-loc">'+(ds.length>1?chon('hsL',L.lop,[['',HS.het?'Tất cả các lớp':'Cả '+ds.length+' lớp']].concat(ds.map(function(l){return [l,'Lớp '+l]}))):'')+
    chon('hsT',L.tt,[['dang','Đang học'],['','Tất cả trạng thái'],['bo','Bỏ học, thôi học'],['di','Chuyển đi'],['den','Chuyển đến'],['lai','Học lại']])+
    chon('hsD',L.dien,[['','Tất cả các diện'],['dtts','Dân tộc thiểu số'],['ngheo','Hộ nghèo'],['can','Cận nghèo'],['kt','Khuyết tật']])+'<input id="hsQ" placeholder="Tìm tên hoặc mã học sinh" value="'+e(L.q)+'"></div>'+
-   (ds.length>1&&!L.lop&&!L.q&&L.tt==='dang'&&!L.dien?bangLop()+'<p class="mo">Bấm vào một lớp để xem danh sách.</p>':'<div id="hsKQ">'+bangHS()+'</div>');
+   (ds.length>1&&!L.lop&&!L.q&&L.tt==='dang'&&!L.dien?bangLop()+'<p class="mo">'+(HS.moc&&HS.moc.ngay?'Mốc đầu năm: '+ngayVN(HS.moc.ngay)+'. Khớp nghĩa là số đầu năm cộng tăng/giảm bằng số em đang học. ':'')+'Bấm vào một lớp để xem danh sách.</p>':'<div id="hsKQ">'+bangHS()+'</div>');
   m.innerHTML=h;ganDS();
   [['hsL','lop'],['hsT','tt'],['hsD','dien']].forEach(function(x){var o=$(x[0]);if(o)o.onchange=function(){L[x[1]]=o.value;ve()}});
   var b=$('hsLop');if(b)b.onclick=function(v){var t=v.target.closest('tr[data-lop]');if(t){L.lop=t.dataset.lop;ve();window.scrollTo(0,0)}};
