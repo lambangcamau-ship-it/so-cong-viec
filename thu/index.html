@@ -2636,42 +2636,46 @@ window.taiHS=function(){HS=LS=KT=DN=DC=null;CU=false;X.ds=null;X.den='';LOI='';v
 function goi(ham,ds,xong,hong){var r=google.script.run.withSuccessHandler(xong).withFailureHandler(function(x){hong(String(x&&x.message||x))});r[ham].apply(r,[K].concat(ds))}
 /* Đếm như app TK: biến động chỉ tính trong tháng của ngày xét; tăng/giảm (tg) cộng dồn từ mốc đầu năm. [tổng, nữ] */
 var KHOA=['ts','dt','ngheo','can','kt','bo','di','den','lai','tg'];
-function dem(ds){var c={},dau=HS.ngay.slice(0,8)+'01';KHOA.forEach(function(k){c[k]=[0,0]});
+/* l = một lớp, không có l = mọi lớp người xem được phép xem */
+function dem(l){var c={},dau=HS.ngay.slice(0,8)+'01';KHOA.forEach(function(k){c[k]=[0,0]});if(l===0)return c;
   function cong(k,s,n){c[k][0]+=n;if(s.nu)c[k][1]+=n}
-  ds.forEach(function(s){if(s.dang){cong('ts',s,1);if(s.dtts)cong('dt',s,1);['ngheo','can','kt'].forEach(function(k){if(s[k])cong(k,s,1)})}
-    if(!s.bd)return;if(s.ngayBD&&s.ngayBD>=dau)cong(s.bd,s,1);
-    if(!s.trieu)cong('tg',s,s.bd==='bo'||s.bd==='di'?-1:1)});return c}
-/* Đổi Ngày xét: tính lại từng em ngay trên trang, cùng quy tắc với hsXet_ ở máy chủ */
-function tinhLai(d){HS.ngay=d;var moc=HS.moc.ngay;HS.hs.forEach(function(s){var n=s.nhom,g=s.ngayTT,v=s.vao;s.dang=true;s.bd='';s.ngayBD=g;
-  if(n==='bo'||n==='di'){if(v&&v.ngay>d)s.dang=false;else if(g&&g>d){if(v){s.bd=v.nhom;s.ngayBD=v.ngay}}else{s.dang=false;s.bd=n}}
-  else if(n){if(g&&g>d)s.dang=false;else if(g&&g>moc||!s.dn)s.bd=n}
-  s.trieu=!s.dn&&(s.bd==='bo'||s.bd==='di')})}
-function cuaLop(l){return HS.hs.filter(function(s){return s.lop===l})}
+  function trong(x){return l?x===l:xemLop(x)}
+  HS.hs.forEach(function(s){if(s.dang&&trong(s.lop)){cong('ts',s,1);cong('tg',s,1);if(s.dtts)cong('dt',s,1);['ngheo','can','kt'].forEach(function(k){if(s[k])cong(k,s,1)})}
+    if(s.dn&&trong(s.lopMoc))cong('tg',s,-1);
+    s.sk.forEach(function(x){if(x.ngay&&x.ngay>=dau&&x.ngay<=HS.ngay&&trong(lopTai(s,x.ngay)))cong(x.nhom,s,1)})});return c}
+function xemLop(l){return HS.het||HS.lopToi.indexOf(l)>=0}
+function lopTai(s,d){var l=s.lopMoc;s.lops.forEach(function(x){if(x.tu<=d)l=x.lop});return l}
+/* Một em tại ngày d: cùng quy tắc với hsXet_ ở máy chủ, sửa thì sửa cả hai */
+function xet(s,d){var c=null;s.sk.forEach(function(x){if(x.ngay?x.ngay<=d:d>x.tu)c=x});var h=c||s.tr;
+  s.dang=c?c.c>0:s.dn;s.bd=c?c.nhom:'';s.ngayBD=c?c.ngay:'';s.nhomN=h?h.nhom:'';s.ttN=h?h.tt:s.nhom?'Đang học':s.tt;s.ngayN=h?h.ngay:s.nhom?'':s.ngayTT;s.lop=lopTai(s,d)}
+function tinhLai(d){HS.ngay=d;HS.hs.forEach(function(s){xet(s,d)})}
+/* Các lần vào, ra loại k trong khoảng ngày */
+function lanVao(k,tu,den){var kq=[];HS.hs.forEach(function(s){(s.tr?[s.tr]:[]).concat(s.sk).forEach(function(x){if(x.nhom!==k||!x.ngay||x.ngay<tu||x.ngay>den)return;var l=lopTai(s,x.ngay);
+  if(xemLop(l))kq.push({lop:l,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt,tt:x.tt,ngayTT:x.ngay,chiTiet:x.nhom===s.nhom&&x.ngay===s.ngayTT?chiTiet(s,k):''})})});return kq}
 /* Đầu năm + tăng/giảm có bằng số đang học không? null = lớp chưa có mốc */
-function khop(l,c){var m=(HS.moc&&HS.moc.lop||{})[l];return m?m.ts+c.tg[0]===c.ts[0]&&m.nu+c.tg[1]===c.ts[1]:null}
+function khop(l,c){var m=(HS.moc&&HS.moc.lop||{})[l];return m?m.ts+c.tg[0]===c.ts[0]&&m.nu+c.tg[1]===c.ts[1]&&!thieuLop(l).length:null}
+function thieuLop(l){return HS.hs.filter(function(s){return s.thieu&&(s.lop===l||s.lopMoc===l)}).map(function(s){return s.thieu})}
 function thang(){return +HS.ngay.slice(5,7)}
 function dau(n){return n>0?'<span class="hs-tang">+'+n+'</span>':n<0?'<span class="hs-giam">'+n+'</span>':'-'}
-function lops(){var o={};Object.keys(HS.gv).forEach(function(l){o[l]=1});HS.hs.forEach(function(s){o[s.lop]=1});
+function lops(){var o={};Object.keys(HS.gv).forEach(function(l){o[l]=1});HS.hs.forEach(function(s){if(xemLop(s.lop))o[s.lop]=1});
   return Object.keys(o).sort(function(a,b){return a.localeCompare(b,'vi',{numeric:true})})}
-/* Nghỉ sau ngày xét thì ở ngày xét vẫn đang học */
-function chuaNghi(s){return s.dang&&(s.nhom==='bo'||s.nhom==='di')}
-function nhanTT(s){return chuaNghi(s)?'<span class="hs-n dang">Đang học</span>':'<span class="hs-n '+(s.nhom||'dang')+'">'+e(s.tt)+'</span>'}
+function nhanTT(s){return '<span class="hs-n '+(s.nhomN||'dang')+'">'+e(s.ttN)+'</span>'}
 function dien(s){return (s.ngheo?'<span class="hs-n">Hộ nghèo</span>':'')+(s.can?'<span class="hs-n">Cận nghèo</span>':'')+(s.kt?'<span class="hs-n">Khuyết tật</span>':'')}
 function ngay(s){return /^\d{4}-\d\d-\d\d$/.test(s||'')?ngayVN(s):(s||'')}
 function oTK(so,ten){return '<div><b>'+so+'</b><span>'+ten+'</span></div>'}
 function loc(){var q=kd(L.q).trim();return HS.hs.filter(function(s){
-  return (!L.lop||s.lop===L.lop)&&(!L.tt||(L.tt==='dang'?s.dang:s.nhom===L.tt&&!(s.ngayTT&&s.ngayTT>HS.ngay)))&&(!L.dien||s[L.dien])&&(!q||kd(s.ten+' '+s.ma).indexOf(q)>=0)})}
+  return (L.lop?s.lop===L.lop:xemLop(s.lop))&&(!L.tt||(L.tt==='dang'?s.dang:s.nhomN===L.tt))&&(!L.dien||s[L.dien])&&(!q||kd(s.ten+' '+s.ma).indexOf(q)>=0)})}
 function oSo(c,kieu){var so=function(n){return '<td class="so">'+(n||'-')+'</td>'},bd=function(x){return '<td class="so">'+(x[0]?x[0]+(x[1]?' ('+x[1]+' nữ)':''):'-')+'</td>'};
   return '<td class="so"><b>'+c.ts[0]+'</b></td><td class="so hs-nu">'+c.ts[1]+'</td>'+so(c.dt[0])+so(c.dt[1])+so(c.ngheo[0])+so(c.can[0])+so(c.kt[0])+so(c.kt[1])+
    bd(c.bo)+bd(c.di)+bd(c.den)+bd(c.lai)+'<td class="so">'+dau(c.tg[0])+'</td><td class="so">'+dau(c.tg[1])+'</td><td class="giua">'+
    (kieu===null?'<span class="mo">Chưa có mốc</span>':kieu?'<span class="hs-tang">✓ Khớp</span>':'<span class="hs-giam">Lệch</span>')+'</td>'}
 function congDon(a,b){KHOA.forEach(function(k){a[k][0]+=b[k][0];a[k][1]+=b[k][1]});return a}
 /* Bảng sĩ số dùng chung cho Thống kê và Lịch sử chốt. ds = [{lop,gv,c,kq}] theo thứ tự lớp */
-function bangTK(id,ds,ngayXet,het){var khoi={},thuTu=[],tong=dem([]),ketHet=true,stt=0,h='';
+function bangTK(id,ds,ngayXet,het){var khoi={},thuTu=[],tong=dem(0),ketHet=true,stt=0,h='';
   ds.forEach(function(x){var k=parseInt(x.lop,10)||'khác';if(!khoi[k]){khoi[k]=[];thuTu.push(k)}khoi[k].push(x)});
   var gop=function(a,b){return a===false||b===false?false:a===null||b===null?null:true};
   var dongTong=function(ten,c,kq,lopCss){return '<tr class="'+lopCss+'"><td class="hs-an"></td><td class="hs-ghim">'+ten+'</td><td class="hs-an"></td>'+oSo(c,kq)+'</tr>'};
-  thuTu.forEach(function(k){var t=dem([]),ket=true;
+  thuTu.forEach(function(k){var t=dem(0),ket=true;
     khoi[k].forEach(function(x){congDon(t,x.c);ket=gop(ket,x.kq);stt++;
       h+='<tr data-lop="'+e(x.lop)+'"'+(x.ghi?' title="'+e(x.ghi)+'"':'')+'><td class="so hs-an">'+stt+'</td><td class="hs-ghim"><b>'+e(x.lop)+'</b></td><td class="hs-an">'+e(x.gv||'Chưa có')+'</td>'+oSo(x.c,x.kq)+'</tr>'});
     congDon(tong,t);ketHet=gop(ketHet,ket);
@@ -2680,14 +2684,14 @@ function bangTK(id,ds,ngayXet,het){var khoi={},thuTu=[],tong=dem([]),ketHet=true
    '<th colspan="8" class="nhom">Số liệu ('+ngayVN(ngayXet)+')</th><th colspan="4" class="nhom">Biến động tháng '+(+ngayXet.slice(5,7))+'/'+ngayXet.slice(0,4)+'</th><th colspan="2" class="nhom">Tăng/giảm so đầu năm</th><th rowspan="2">Đối chiếu</th></tr><tr>'+
    ['TS','Nữ','DT','Nữ DT','Nghèo','C.Nghèo','KT','Nữ KT','Bỏ học','Chuyển đi','Chuyển đến','Học lại','TS','Nữ'].map(function(x){return '<th class="so">'+x+'</th>'}).join('')+'</tr></thead><tbody>'+h+
    dongTong((het?'Toàn trường':'Tổng')+'<div class="hs-nho">'+stt+' lớp</div>',tong,ketHet,'tong')+'</tbody></table></div>'}
-function bangLop(){return bangTK('hsLop',lops().map(function(l){var c=dem(cuaLop(l));return {lop:l,gv:HS.gv[l],c:c,kq:khop(l,c)}}),HS.ngay,HS.het)}
+function bangLop(){return bangTK('hsLop',lops().map(function(l){var c=dem(l);return {lop:l,gv:HS.gv[l],c:c,kq:khop(l,c),ghi:thieuLop(l).join('; ')}}),HS.ngay,HS.het)}
 function bangHS(){var ds=loc(),tat=ds.length;ds=ds.slice(0,200);
   if(!tat)return '<p class="mo">Không có học sinh nào khớp bộ lọc.</p>';
   return '<p class="mo">'+tat+' học sinh'+(tat>200?', đang hiện 200 em đầu. Anh/chị chọn lớp hoặc gõ tên để thu hẹp.':'')+'</p><div class="hs-bang"><table id="hsDS"><thead><tr><th>#</th><th>Họ tên</th><th class="hs-an">Lớp</th><th class="hs-an">Ngày sinh</th><th class="hs-an">Giới tính</th><th class="hs-an">Dân tộc</th><th>Trạng thái</th><th class="hs-an">Diện</th></tr></thead><tbody>'+
    ds.map(function(s,i){return '<tr data-i="'+HS.hs.indexOf(s)+'"'+(s.dang?'':' class="nghi"')+'><td>'+(i+1)+'</td><td><b>'+e(s.ten)+'</b><div class="hs-phu">'+e(s.lop)+' · '+(s.nu?'Nữ':'Nam')+' · '+e(ngay(s.ns))+'</div></td><td class="hs-an">'+e(s.lop)+'</td><td class="hs-an">'+e(ngay(s.ns))+'</td><td class="hs-an">'+(s.nu?'Nữ':'Nam')+'</td><td class="hs-an">'+e(s.dt)+'</td><td>'+nhanTT(s)+'</td><td class="hs-an">'+dien(s)+'</td></tr>'}).join('')+'</tbody></table></div>'}
 function ganDS(){var b=$('hsDS');if(b)b.onclick=function(v){var t=v.target.closest('tr[data-i]');if(t)xem(HS.hs[+t.dataset.i])}}
 /* Bảng một học sinh. sua = các ô trong bảng sửa được, gửi một lần */
-function xem(s,sua){var d=function(n,v){return v?'<span>'+n+'</span><div>'+v+'</div>':''},duoc=baoDuoc(s.lop)&&s.ma,nghi=s.nhom==='bo'||s.nhom==='di',qt=laQT();
+function xem(s,sua){var d=function(n,v){return v?'<span>'+n+'</span><div>'+v+'</div>':''},duoc=baoDuoc(s.lopNay)&&s.ma,nghi=s.nhom==='bo'||s.nhom==='di',qt=laQT();
   moModal('<h3>'+e(s.ten)+'</h3><div class="hs-ct">'+d('Lớp',e(s.lop)+(HS.gv[s.lop]?' (GVCN: '+e(HS.gv[s.lop])+')':''))+d('Mã học sinh',e(s.ma))+(sua?'':d('Ngày sinh',e(ngay(s.ns)))+d('Giới tính',s.nu?'Nữ':'Nam')+d('Dân tộc',e(s.dt)))+
    d('Trạng thái',nhanTT(s)+(s.ngayTT?' từ '+ngay(s.ngayTT):'')+(duoc?' <button type="button" class="hs-tt" id="hsTT">'+(nghi?'Báo học lại, sửa nghỉ học':'Báo bỏ học, chuyển đi')+'</button>':''))+d(s.nhom==='di'?'Chuyển đến':s.nhom==='den'?'Chuyển từ':'Lý do',e(s.noi))+(sua?'':d('Diện',dien(s)))+'</div>'+
    (sua?'<div class="form" id="bThan"><div class="full mo">Đang tải hồ sơ...</div></div><div id="bLoi"></div><p class="mo">'+chuGui(qt)+'</p><div class="chan"><button class="btn phu" id="hsHuy">Hủy</button><button class="btn" id="bGui">'+(qt?'Ghi vào Sheet':'Gửi đề nghị')+'</button></div>':
@@ -2701,7 +2705,7 @@ function veHS(){if(CU&&THE!=='dn'){HS=KT=DC=null;X.ds=null;CU=false}
   if(LOI){m.innerHTML=h+'<div class="bc-loi">'+e(LOI)+'</div>';ganThe();return}
   if(!HS){m.innerHTML=h+'<div class="mo">Đang tải danh sách học sinh...</div>';ganThe();tai();return}
   if(THE!=='tk'){m.innerHTML=h+'<div id="hsThan"></div>';ganThe();({dn:veDeNghi,xuat:veXuat,ct:veChot,ls:veLichSu,kt:veKiemTra})[THE]();return}
-  var c=dem(L.lop?cuaLop(L.lop):HS.hs),ds=lops();
+  var c=dem(L.lop),ds=lops();
   h+='<div class="hs-loc hs-ngay"><label>Ngày xét <input type="date" id="hsNgay" value="'+HS.ngay+'"></label>'+(HS.ngay!==HS.homNay?'<button class="btn phu" id="hsHomNay">Về hôm nay</button>':'')+'</div>'+
    (HS.ngay<HS.homNay?'<p class="mo">Diện dân tộc, nghèo, cận nghèo, khuyết tật tính theo hồ sơ hiện nay vì Sheet không lưu ngày thay đổi. Cần đúng số của ngày đã chốt thì xem thẻ Lịch sử chốt.</p>':'')+
    '<p class="mo">'+(L.lop?'Lớp '+e(L.lop)+(HS.gv[L.lop]?', GVCN '+e(HS.gv[L.lop]):''):HS.het?'Toàn trường':'Các lớp anh/chị chủ nhiệm')+' · tính đến '+ngayVN(HS.ngay)+'</p>'+
@@ -2799,7 +2803,7 @@ var LOAI={bo:['Bỏ học, thôi học','BO_HOC',1],di:['Chuyển đi','CHUYEN_D
   dtts:['Dân tộc thiểu số','DAN_TOC'],ngheo:['Hộ nghèo','HO_NGHEO'],can:['Hộ cận nghèo','CAN_NGHEO'],kt:['Khuyết tật','KHUYET_TAT'],so:['Sổ biến động','SO_BIEN_DONG',1]};
 function chiTiet(s,k){return k==='kt'?s.loaiKT||'':k==='ngheo'||k==='can'?s.cs||'':k==='bo'||k==='di'||k==='den'?s.noi||'':''}
 function theoLop(a,b){return a.lop.localeCompare(b.lop,'vi',{numeric:true})||a.ten.localeCompare(b.ten,'vi')}
-function dongXuat(s,k){var cn=chuaNghi(s);return {lop:s.lop,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt,tt:cn?'Đang học':s.tt,ngayTT:cn?'':s.ngayTT,chiTiet:chiTiet(s,k)}}
+function dongXuat(s,k){return {lop:s.lop,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt,tt:s.ttN,ngayTT:s.ngayN,chiTiet:chiTiet(s,k)}}
 /* Bỏ học, đi, đến, lại: theo ngày trạng thái trong khoảng. Diện chính sách: hôm nay tính từ hồ sơ, ngày đã qua lấy bản chốt gần nhất. */
 function layXuat(){var k=X.kind,lan=++X.lan;X.ds=null;X.loi='';X.nguon='';
   var xong=function(ds,nguon){if(lan!==X.lan)return;var dt={};HS.hs.forEach(function(s){if(s.ma)dt[s.ma]=s.dt});
@@ -2807,9 +2811,8 @@ function layXuat(){var k=X.kind,lan=++X.lan;X.ds=null;X.loi='';X.nguon='';
   if(!X.den||LOAI[k][2]&&!X.tu)return hong('Anh/chị chọn ngày.');
   if(LOAI[k][2]&&X.tu>X.den)return hong('"Từ ngày" phải trước hoặc bằng "Đến ngày".');
   if(k==='so'){veKQXuat();return goi('apiHsSoBienDong',[X.tu,X.den],function(ds){xong(ds,'Theo Sổ biến động, ghi mỗi lần chốt tháng')},hong)}
-  if(LOAI[k][2])return xong(HS.hs.filter(function(s){return s.nhom===k&&s.ngayTT&&s.ngayTT>=X.tu&&s.ngayTT<=X.den})
-    .sort(function(a,b){return a.ngayTT<b.ngayTT?-1:a.ngayTT>b.ngayTT?1:theoLop(a,b)}).map(function(s){return {lop:s.lop,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt,tt:s.tt,ngayTT:s.ngayTT,chiTiet:chiTiet(s,k)}}),'Theo ngày trạng thái trong danh sách học sinh');
-  if(X.den>=HS.homNay){var giu=HS.ngay;tinhLai(X.den);var ds=HS.hs.filter(function(s){return s.dang&&s[k]}).sort(theoLop).map(function(s){return dongXuat(s,k)});tinhLai(giu);return xong(ds,'Theo hồ sơ học sinh hiện nay')}
+  if(LOAI[k][2])return xong(lanVao(k,X.tu,X.den).sort(function(a,b){return a.ngayTT<b.ngayTT?-1:a.ngayTT>b.ngayTT?1:theoLop(a,b)}),'Theo ngày vào, ngày nghỉ của từng em trong Sheet học sinh');
+  if(X.den>=HS.homNay){var giu=HS.ngay;tinhLai(X.den);var ds=HS.hs.filter(function(s){return s.dang&&s[k]&&xemLop(s.lop)}).sort(theoLop).map(function(s){return dongXuat(s,k)});tinhLai(giu);return xong(ds,'Theo hồ sơ học sinh hiện nay')}
   veKQXuat();goi('apiHsAnhChup',[X.den],function(r){if(!r.nguon)return hong('Chưa có bản chốt nào vào ngày này hoặc trước đó nên không biết diện chính sách của ngày đó.');
     xong(r.hs.filter(function(s){return s[k]}).sort(theoLop).map(function(s){return {lop:s.lop,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt,tt:s.tt,ngayTT:s.ngayTT,chiTiet:k==='kt'?s.loaiKT:''}}),
       (r.nguon==='moc'?'Theo mốc chỉ tiêu ngày ':'Theo bản chốt ngày ')+ngayVN(r.ngay)+', bản gần nhất tính đến '+ngayVN(X.den))},hong)}
@@ -2840,8 +2843,9 @@ function veKQXuat(){var o=$('xKQ');if(!o)return;
 function xuat8(){var giu=HS.ngay,pv=phamViXuat(),den=X.den;if(!den)return toast('Anh/chị chọn ngày.');tinhLai(den);
   var tr=['dtts','ngheo','can','kt','bo','di','den','lai'].map(function(k){var bd=LOAI[k][2];
     return {ten:LOAI[k][0],tieuDe:'DANH SÁCH HỌC SINH '+(k==='ngheo'||k==='can'||k==='dtts'?'THUỘC DIỆN ':'')+LOAI[k][0].toUpperCase(),phu:'Tính đến '+ngayVN(den)+(pv?' · '+pv:''),
-      nguon:bd?'Cộng dồn từ đầu năm học':'Theo hồ sơ học sinh hiện nay',ds:HS.hs.filter(function(s){return (bd?s.bd===k:s.dang&&s[k])&&(!X.lop||s.lop===X.lop||X.lop==='K'+parseInt(s.lop,10))}).sort(theoLop).map(function(s){return dongXuat(s,k)})}});
+      nguon:bd?'Cộng dồn từ đầu năm học':'Theo hồ sơ học sinh hiện nay',ds:(bd?lanVao(k,ngaySau(HS.moc.ngay),den):HS.hs.filter(function(s){return s.dang&&s[k]&&xemLop(s.lop)}).map(function(s){return dongXuat(s,k)})).filter(function(r){return !X.lop||r.lop===X.lop||X.lop==='K'+parseInt(r.lop,10)}).sort(theoLop)}});
   tinhLai(giu);ghiExcel(tr,'DS_8_LOAI'+(X.lop?'_'+X.lop:'')+'_'+den.replace(/-/g,'')+'.xlsx')}
+function ngaySau(d){if(!d)return '';var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10)}
 function napExcel(xong){if(window.ExcelJS)return xong();toast('Đang chuẩn bị tệp Excel...');var s=document.createElement('script');s.src='exceljs.min.js';s.onload=xong;s.onerror=function(){toast('Không tải được phần xuất Excel. Anh/chị kiểm tra mạng rồi thử lại.')};document.head.appendChild(s)}
 function ghiExcel(trang,tep){napExcel(function(){var wb=new ExcelJS.Workbook(),F='Times New Roman',nam=HS.moc.nam?'NĂM HỌC '+HS.moc.nam.replace(/\s*-\s*/,' - '):'';wb.creator='Trường THCS Lý Tự Trọng';
   var v={style:'thin',color:{argb:'FF808080'}},vien={top:v,left:v,bottom:v,right:v};
@@ -2875,7 +2879,7 @@ function layChot(){var o=$('cKQ'),d=DCngay;if(!d){o.innerHTML='<div class="bc-lo
   o.innerHTML='<div class="mo">Đang tính số liệu...</div>';
   goi('apiHsDoiChieu',[d],function(r){if(d!==DCngay)return;DC=r;if($('cKQ'))veKQChot()},function(t){if(d===DCngay&&$('cKQ'))$('cKQ').innerHTML='<div class="bc-loi">'+e(t)+'</div>'})}
 function veKQChot(){var o=$('cKQ'),r=DC,lech=r.dong.filter(function(x){return !x.khop}),luuY=r.dong.filter(function(x){return x.khop&&x.ghi!=='Khớp'});
-  o.innerHTML='<div class="hs-xuat"><div><b>'+tong(r.dong,8)+' học sinh</b>, '+tong(r.dong,9)+' nữ · '+(lech.length?'<span class="hs-giam">'+lech.length+' lớp lệch</span>':'<span class="hs-tang">các lớp đều khớp</span>')+
+  o.innerHTML='<div class="hs-xuat"><div><b>'+tong(r.dong,8)+' học sinh</b>, '+tong(r.dong,9)+' nữ · '+(lech.length?'<span class="hs-giam">'+lech.length+' lớp cần xem lại</span>':'<span class="hs-tang">các lớp đều khớp</span>')+
     '<div class="hs-nho">'+(r.banCu.length?'Tháng '+tenThang(r.ngay)+' đã chốt '+r.banCu.map(function(b){return 'đến '+ngayVN(b.ngay)+' (ghi lúc '+e(b.luc)+')'}).join('; '):'Tháng '+tenThang(r.ngay)+' chưa chốt')+'</div></div>'+
     '<span><button class="btn phu" id="cTai">⬇ Bảng đối chiếu Excel</button>'+(r.duocChot?' <button class="btn" id="cChot">'+(r.banCu.length?'Chốt lại tháng ':'Chốt tháng ')+tenThang(r.ngay)+'</button>':'')+'</span></div>'+
    bangSo('hsDC',r.dong,r.ngay,true)+lech.map(function(x){return '<p class="mo"><b>'+e(x.lop)+':</b> '+e(x.ghi)+'</p>'}).join('')+
@@ -2883,7 +2887,7 @@ function veKQChot(){var o=$('cKQ'),r=DC,lech=r.dong.filter(function(x){return !x
   $('cTai').onclick=function(){excelDC(r.dong,r.ngay,r.nam,r.moc)};var b=$('cChot');if(b)b.onclick=hoiChot}
 function hoiChot(){var r=DC,lech=r.dong.filter(function(x){return !x.khop}),chu=(r.banCu.length?'Chốt lại':'Chốt')+' tháng '+tenThang(r.ngay),dong1=function(t){return '<li>'+t+'</li>'};
   moModal('<h3>'+chu+'</h3><ul class="hs-hoi">'+dong1('Số liệu đến ngày <b>'+ngayVN(r.ngay)+'</b>: <b>'+tong(r.dong,8)+'</b> học sinh, '+tong(r.dong,9)+' nữ.')+
-    (lech.length?dong1('<b>'+lech.length+' lớp đang lệch</b>: '+lech.map(function(x){return e(x.lop)}).join(', ')+'.'):'')+
+    (lech.length?dong1('<b>'+lech.length+' lớp lệch hoặc thiếu thông tin</b>: '+lech.map(function(x){return e(x.lop)}).join(', ')+'.'):'')+
     (r.cho?dong1('Còn <b>'+r.cho+' đề nghị</b> của GVCN chưa duyệt, chưa tính vào số này.'):'')+
     (r.ngay<r.homNay?dong1('Dân tộc, hộ nghèo, cận nghèo, khuyết tật lấy theo hồ sơ hôm nay.'):'')+
     (r.banCu.length?dong1('Ghi xong bản mới thì <b>bỏ bản cũ</b>: '+r.banCu.map(function(b){return 'đến '+ngayVN(b.ngay)+', ghi lúc '+e(b.luc)}).join('; ')+'.'):'')+'</ul>'+
