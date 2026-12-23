@@ -425,6 +425,8 @@ ol.ktn{padding-left:20px;line-height:1.6}ol.ktn ul{margin:4px 0;padding-left:18p
 .zl-ma{font-size:34px;font-weight:700;letter-spacing:8px;text-align:center;background:#0b2a55;color:#ffd35a;border-radius:12px;padding:14px;margin:8px 0 12px;user-select:all}
 .zl-b{margin:6px 0 4px 18px;line-height:1.6}.zl-ok{color:#1f8a4c;font-weight:600}.zl-canh{background:#fff6d6;border:1px solid #e8c35a;border-radius:8px;padding:8px 10px;color:#6b4e00}
 .zl-tt{margin:6px 0 6px 18px;line-height:1.7}
+.ban-moi{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0b2a55;color:#fff;border:2px solid #ffd35a;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-weight:600}
+.ban-moi .btn{background:#ffd35a;color:#0b2a55;border:0}
 </style>
 </head>
 <body>
@@ -2343,6 +2345,14 @@ function moZalo(){
 window.moZalo=moZalo;
 var ve43=ve;ve=function(){ve43.apply(this,arguments);
   if(TRANG==='lichtoi'){var n=document.querySelector('.lt-nut');if(n&&!$('lt_zalo')){var b=document.createElement('button');b.className='btn phu';b.id='lt_zalo';b.textContent='📱 Liên kết Zalo';b.onclick=moZalo;n.appendChild(b)}}};
+})();
+/* Bản 43d: báo có bản mới khi trang để mở lâu (nút ⟳ chỉ tải lại dữ liệu, không tải lại giao diện) */
+(function(){var goc=null,daBao=false;
+function bam(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h}
+function kt(){if(daBao||!navigator.onLine)return;fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(!t)return;var h=bam(t);
+  if(goc===null){goc=h;return}if(h!==goc){daBao=true;var d=document.createElement('div');d.className='ban-moi';d.innerHTML='🔄 Sổ công việc có bản mới. <button class="btn">Tải lại</button>';
+    d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}}).catch(function(){})}
+setTimeout(kt,3000);setInterval(kt,10*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)kt()});
 })();
 
 </script>
