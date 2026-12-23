@@ -427,6 +427,14 @@ ol.ktn{padding-left:20px;line-height:1.6}ol.ktn ul{margin:4px 0;padding-left:18p
 .zl-tt{margin:6px 0 6px 18px;line-height:1.7}
 .ban-moi{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#0b2a55;color:#fff;border:2px solid #ffd35a;border-radius:12px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-weight:600}
 .ban-moi .btn{background:#ffd35a;color:#0b2a55;border:0}
+.gn .gn-chon{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0}.gn .gn-chon label{font-weight:500;display:flex;gap:6px;align-items:center}
+.gn-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:260px;overflow:auto;border:1px solid #d6dde8;border-radius:8px;padding:8px;margin-top:6px}
+.gn-to label{display:flex;gap:6px;align-items:center;font-weight:400;padding:2px 0}.gn-to .gn-tt{border-bottom:1px solid #e3e8f0;margin-bottom:2px}
+#gn_dem{margin-top:4px;color:#0b5a2e;font-weight:600}.gn-mo{opacity:.45}
+.form .gn .gn-chon label,.form .gn-to label{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;margin:0;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:14px;color:inherit}
+.form .gn input[type=checkbox],.form .gn input[type=radio]{width:auto!important;height:auto;margin:0;flex:none}
+.form .gn-to label{justify-content:flex-start;text-align:left;white-space:normal}
+.form .gn .gn-chon{gap:6px 22px}
 </style>
 </head>
 <body>
@@ -2353,6 +2361,44 @@ function kt(){if(daBao||!navigator.onLine)return;fetch('index.html?v='+Date.now(
   if(goc===null){goc=h;return}if(h!==goc){daBao=true;var d=document.createElement('div');d.className='ban-moi';d.innerHTML='🔄 Sổ công việc có bản mới. <button class="btn">Tải lại</button>';
     d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}}).catch(function(){})}
 setTimeout(kt,3000);setInterval(kt,10*60*1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)kt()});
+})();
+
+/* ===== Bản 44 (23/12): giao một việc cho nhiều người / cả tổ / toàn trường (mỗi người một mã việc) ===== */
+(function(){
+var GN={kieu:'mot',ten:[],nhom:''};
+function cb(){return ((D&&D.danhMuc&&D.danhMuc.canBo)||[]).filter(function(x){return x.ten&&x.ten!==(D.toi&&D.toi.ten)})}
+function laTT44(){return typeof laTT==='function'&&laTT()&&!(typeof laQTBGH==='function'&&laQTBGH())}
+function dsTo(){var t={};cb().forEach(function(x){if(x.to)t[x.to]=1});var a=Object.keys(t).sort();return laTT44()?a.filter(function(x){return x===D.toi.to}):a}
+function soNguoi(){if(GN.kieu==='nhieu')return GN.ten.length;if(GN.kieu==='to')return cb().filter(function(x){return x.to===GN.nhom}).length;if(GN.kieu==='truong')return cb().length;return 1}
+function ve(){var b=$('gn_than');if(!b)return;var h='';
+  if(GN.kieu==='nhieu'){h='<div class="gn-ds">'+dsTo().map(function(t){var ng=cb().filter(function(x){return x.to===t});
+      return '<div class="gn-to"><label class="gn-tt"><input type="checkbox" data-to="'+e(t)+'"'+(ng.every(function(x){return GN.ten.indexOf(x.ten)>=0})?' checked':'')+'> <b>'+e(t)+'</b> ('+ng.length+')</label>'+
+        ng.map(function(x){return '<label><input type="checkbox" data-ten="'+e(x.ten)+'"'+(GN.ten.indexOf(x.ten)>=0?' checked':'')+'> '+e(x.ten)+'</label>'}).join('')+'</div>'}).join('')+'</div>'}
+  else if(GN.kieu==='to'){h='<select id="gn_to">'+dsTo().map(function(t){return '<option'+(t===GN.nhom?' selected':'')+'>'+e(t)+'</option>'}).join('')+'</select>';if(!GN.nhom)GN.nhom=dsTo()[0]||''}
+  else if(GN.kieu==='truong')h='<p class="mo">Giao cho toàn trường.</p>';
+  b.innerHTML=h;$('gn_dem').textContent=GN.kieu==='mot'?'':'→ '+soNguoi()+' người, mỗi người một mã việc riêng để theo dõi ai xong, ai chưa.';
+  var lam=$('f_lam'),ph=['f_ph1','f_ph2'];if(lam){lam.disabled=GN.kieu!=='mot';lam.closest('.form > div').classList.toggle('gn-mo',GN.kieu!=='mot')}
+  ph.forEach(function(id){if($(id))$(id).disabled=GN.kieu!=='mot'});
+  [].forEach.call(b.querySelectorAll('[data-ten]'),function(c){c.onchange=function(){var t=c.dataset.ten,i=GN.ten.indexOf(t);if(c.checked&&i<0)GN.ten.push(t);if(!c.checked&&i>=0)GN.ten.splice(i,1);ve()}});
+  [].forEach.call(b.querySelectorAll('[data-to]'),function(c){c.onchange=function(){var ng=cb().filter(function(x){return x.to===c.dataset.to}).map(function(x){return x.ten});
+    GN.ten=GN.ten.filter(function(t){return ng.indexOf(t)<0});if(c.checked)GN.ten=GN.ten.concat(ng);ve()}});
+  if($('gn_to'))$('gn_to').onchange=function(){GN.nhom=this.value;ve()}}
+var sua44=suaCV;suaCV=function(dongSo){sua44.apply(this,arguments);GN={kieu:'mot',ten:[],nhom:''};
+  if(dongSo||!$('f_lam')||!(laQTBGH()||laTT44()))return;
+  var o=$('f_lam').closest('.form > div'),d=document.createElement('div');d.className='full gn';
+  d.innerHTML='<label>Giao cho</label><div class="gn-chon">'+[['mot','Một người'],['nhieu','Nhiều người'],['to','Cả tổ']].concat(laTT44()?[]:[['truong','Toàn trường']]).map(function(k){
+      return '<label><input type="radio" name="gn_k" value="'+k[0]+'"'+(k[0]==='mot'?' checked':'')+'> '+k[1]+'</label>'}).join('')+'</div><div id="gn_than"></div><div id="gn_dem" class="mo"></div>';
+  o.parentNode.insertBefore(d,o);
+  [].forEach.call(d.querySelectorAll('[name=gn_k]'),function(r){r.onchange=function(){GN.kieu=r.value;if(r.value==='to')GN.nhom='';ve()}});ve()};
+var goi44=goi;goi=function(ham,arg,ok){
+  if(ham!=='apiLuuCongViec'||!arg||arg.dong||GN.kieu==='mot')return goi44.apply(this,arguments);
+  var x={o:arg,ten:GN.kieu==='nhieu'?GN.ten.slice():[],nhom:GN.kieu==='to'?GN.nhom:GN.kieu==='truong'?'toan_truong':'',guiThu:!!($('f_gui')&&$('f_gui').checked)};
+  function loi(m){toast('Chưa giao được: '+m);var b=$('luu');if(b){b.disabled=false;b.textContent='Lưu'}}
+  if(GN.kieu==='nhieu'&&!x.ten.length)return loi('anh/chị chưa chọn người.');
+  google.script.run.withSuccessHandler(function(r){GN={kieu:'mot',ten:[],nhom:''};BAN=false;
+      var g=window.guiThuGV;window.guiThuGV=function(){};try{ok(r.cv)}finally{window.guiThuGV=g}
+      toast('Đã giao cho '+r.tao.length+' người'+(r.bo.length?' (bỏ '+r.bo.length+' người đã có việc này)':'')+(r.zalo.length?', nhắn Zalo '+r.zalo.length+' người':'')+(r.thu.length?', gửi thư '+r.thu.length+' người':'')+(r.thuBo||r.zaloThu.length?'. Đang chạy thử nên chưa gửi cho thầy cô.':'.'))})
+    .withFailureHandler(function(err){loi(err&&err.message||err)}).apiGiaoNhieu(K,x)};
 })();
 
 </script>
