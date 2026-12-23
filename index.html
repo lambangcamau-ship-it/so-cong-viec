@@ -2469,9 +2469,9 @@ var t=0;var iv=setInterval(function(){themMenu();if(window.D&&D.toi){clearInterv
 
 /* ===== Bản 59 (23/12): Thu báo cáo trên app – nộp ở app hay qua bot Zalo đều vào chung bảng BCxx ===== */
 (function(){
-ICON.baocao='<path d="M9 3h6v3H9z"/><path d="M8 4.5H5.5V21h13V4.5H16"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>';
-MO_TA.baocao=['Thu báo cáo','Báo cáo, danh sách anh/chị cần nộp và các yêu cầu đang thu. Nộp ở đây hay nhắn qua bot Zalo đều vào cùng một bảng.'];
-var MUC={id:'baocao',ic:SV('baocao'),ten:'Thu báo cáo',ngan:'Báo cáo'};
+ICON.thubc='<path d="M9 3h6v3H9z"/><path d="M8 4.5H5.5V21h13V4.5H16"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>';
+MO_TA.thubc=['Thu báo cáo','Báo cáo, danh sách anh/chị cần nộp và các yêu cầu đang thu. Nộp ở đây hay nhắn qua bot Zalo đều vào cùng một bảng.'];
+var MUC={id:'thubc',ic:SV('thubc'),ten:'Thu báo cáo',ngan:'Báo cáo'};
 window.BC=null;var DT=false,MO_DONG=false;
 function g(ham,arg,ok,loi){google.script.run.withSuccessHandler(ok).withFailureHandler(function(err){var t=String(err&&err.message||err);if(loi)loi(t);else toast('Có lỗi: '+t)})[ham](K,arg)}
 function taiBC(xong){if(DT)return;DT=true;
@@ -2497,13 +2497,13 @@ function theXem(x){var pt=x.soDon?Math.round(x.daNop*100/x.soDon):0;
    '<div class="vtf"><div class="vtbar"><i style="width:'+pt+'%"></i></div><span class="mo">Đã nộp <b>'+x.daNop+'/'+x.soDon+'</b> '+(x.laLop?'lớp':'người')+'</span></div></div>'}
 function veBaoCao(){
   var m=$('main'),top='<div class="top"><h2>Thu báo cáo</h2><button class="btn phu" onclick="BC=null;ve()">⟳ Tải lại</button></div>';
-  if(!BC){m.innerHTML=top+'<div class="mo">Đang tải báo cáo...</div>';taiBC(function(){if(TRANG==='baocao')ve()});return}
+  if(!BC){m.innerHTML=top+'<div class="mo">Đang tải báo cáo...</div>';taiBC(function(){if(TRANG==='thubc')ve()});return}
   var toi=BC.toi.slice().sort(function(a,b){var k=function(x){return x.mo&&!x.daNop?0:x.mo?1:2};return k(a)-k(b)||String(a.han||'9').localeCompare(String(b.han||'9'))}),
       mo=BC.xem.filter(function(x){return x.mo}),dg=BC.xem.filter(function(x){return !x.mo}),h=top;
   if(toi.length)h+='<h3 class="bc-h">📥 Báo cáo anh/chị cần nộp</h3><div class="vtds">'+toi.map(theToi).join('')+'</div>';
   if(BC.xem.length)h+='<h3 class="bc-h">📊 Yêu cầu báo cáo đang thu</h3><div class="vtds">'+(mo.length?mo.map(theXem).join(''):'<div class="mo">Không có yêu cầu nào đang thu.</div>')+'</div>'+
     (dg.length?'<details class="bc-dg"'+(MO_DONG?' open':'')+' ontoggle="BC_MO_DONG(this.open)"><summary>🔒 Đã đóng ('+dg.length+')</summary><div class="vtds">'+dg.map(theXem).join('')+'</div></details>':'');
-  if(!toi.length&&!BC.xem.length)h+='<div class="rongdep"><div class="ric">'+SV('baocao')+'</div><b>Chưa có yêu cầu báo cáo nào</b><p>Khi Văn thư, Ban giám hiệu hoặc tổ trưởng cần anh/chị báo danh sách, số liệu, yêu cầu sẽ hiện ở đây để nộp ngay trên app (hoặc nhắn qua bot Zalo).</p></div>';
+  if(!toi.length&&!BC.xem.length)h+='<div class="rongdep"><div class="ric">'+SV('thubc')+'</div><b>Chưa có yêu cầu báo cáo nào</b><p>Khi Văn thư, Ban giám hiệu hoặc tổ trưởng cần anh/chị báo danh sách, số liệu, yêu cầu sẽ hiện ở đây để nộp ngay trên app (hoặc nhắn qua bot Zalo).</p></div>';
   if(xemHet()||D.toi.quyen==='Tổ trưởng')h+='<p class="mo bc-hd">💡 Tạo yêu cầu mới: nhắn bot Zalo, ví dụ "thu danh sách học sinh nghèo từ GVCN: họ tên, hoàn cảnh, điểm TB, hạn 16h thứ Sáu". Giáo viên nộp ở app hoặc qua bot đều được.</p>';
   m.innerHTML=h}
 window.BC_MO_DONG=function(v){MO_DONG=v};
@@ -2529,7 +2529,7 @@ function veCT(r){CT=r;var b=r.bc,da=r.don.filter(function(d){return d.daNop}),ch
   $('hop').innerHTML=h;
   var n=$('bcNhac');if(n)n.onclick=function(){n.disabled=true;n.textContent='Đang nhắc...';g('apiNhacBC',b.ma,function(x){n.textContent='🔔 Đã nhắc';$('bcTB').innerHTML='<div class="bc-kq">'+e(x.tb)+'</div>'},function(t){n.disabled=false;n.textContent='🔔 Nhắc lại';$('bcTB').innerHTML='<div class="bc-loi">'+e(t)+'</div>'})};
   var c=$('bcDong');if(c)c.onclick=function(){if(!c.dataset.ok){c.dataset.ok=1;c.textContent='Bấm lần nữa để đóng '+b.ma;return}
-    c.disabled=true;g('apiDongBC',b.ma,function(x){veCT(x);toast('Đã đóng '+b.ma+'.');BC=null;taiBC(function(){if(TRANG==='baocao')ve()})},function(t){c.disabled=false;$('bcTB').innerHTML='<div class="bc-loi">'+e(t)+'</div>'})}}
+    c.disabled=true;g('apiDongBC',b.ma,function(x){veCT(x);toast('Đã đóng '+b.ma+'.');BC=null;taiBC(function(){if(TRANG==='thubc')ve()})},function(t){c.disabled=false;$('bcTB').innerHTML='<div class="bc-loi">'+e(t)+'</div>'})}}
 // ---------- Nộp (giáo viên) ----------
 var NX=null;
 function oNhap(c,i,v){return '<input data-c="'+i+'" value="'+e(v==null?'':typeof v==='number'?String(v).replace('.',','):v)+'"'+(c.so?' inputmode="decimal" placeholder="số"':'')+'>'}
@@ -2575,12 +2575,12 @@ function khoiToi(){if(TRANG!=='viectoi'||$('bcToi'))return;
   if(!BC){taiBC(function(){khoiToi()});return}
   var c=BC.toi.filter(function(x){return x.mo&&!x.daNop});if(!c.length)return;
   var n=document.querySelector('#main .ndk');if(!n)return;
-  n.insertAdjacentHTML('afterend','<div id="bcToi" class="bc-toi"><div class="bc-th"><b>📥 Báo cáo cần nộp ('+c.length+')</b><a href="#" onclick="den(\'baocao\');return false">Xem mục Thu báo cáo</a></div><div class="vtds">'+c.map(theToi).join('')+'</div></div>')}
+  n.insertAdjacentHTML('afterend','<div id="bcToi" class="bc-toi"><div class="bc-th"><b>📥 Báo cáo cần nộp ('+c.length+')</b><a href="#" onclick="den(\'thubc\');return false">Xem mục Thu báo cáo</a></div><div class="vtds">'+c.map(theToi).join('')+'</div></div>')}
 var veMenu59=veMenu;veMenu=function(){
-  if(D&&D.toi&&!MENU.some(function(m){return m.id==='baocao'})){var ids=MENU.map(function(m){return m.id}),i=ids.indexOf('lichtoi');if(i<0)i=ids.indexOf('viectoi');if(i<0)i=ids.indexOf('tongquan');
+  if(D&&D.toi&&!MENU.some(function(m){return m.id==='thubc'})){var ids=MENU.map(function(m){return m.id}),i=ids.indexOf('lichtoi');if(i<0)i=ids.indexOf('viectoi');if(i<0)i=ids.indexOf('tongquan');
     MENU=MENU.slice(0,i+1).concat([MUC],MENU.slice(i+1))}
   veMenu59()};
-var ve59=ve;ve=function(){if(TRANG==='baocao'){veBaoCao();veTopbar();tieuDe();return}ve59();if(TRANG==='viectoi')khoiToi()};
+var ve59=ve;ve=function(){if(TRANG==='thubc'){veBaoCao();veTopbar();tieuDe();return}ve59();if(TRANG==='viectoi')khoiToi()};
 })();
 
 </script>
