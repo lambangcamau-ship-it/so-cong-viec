@@ -2401,6 +2401,53 @@ var goi44=goi;goi=function(ham,arg,ok){
     .withFailureHandler(function(err){loi(err&&err.message||err)}).apiGiaoNhieu(K,x)};
 })();
 
+/* ===== Bản 47 (23/12): thông báo đẩy – nhận việc mới, giấy mời họp, nhắc lịch kể cả khi đóng app ===== */
+(function(){
+function hoTro(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function u8(b){b=b.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var s=atob(b),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function tb(){var u=navigator.userAgent;var m=u.match(/Android[^;)]*/)||u.match(/iPhone|iPad|Windows NT [\d.]+|Mac OS X [\d_]+|Linux/);return (m?m[0]:'Máy')+(/Edg\//.test(u)?' Edge':/Chrome\//.test(u)?' Chrome':/Firefox\//.test(u)?' Firefox':/Safari\//.test(u)?' Safari':'')}
+function dangKyHienTai(){return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription().then(function(s){return {r:r,s:s}})})}
+function bat(){
+  return Notification.requestPermission().then(function(p){
+    if(p!=='granted')throw new Error(p==='denied'?'Máy đang CHẶN thông báo của Sổ công việc. Vào Cài đặt > Ứng dụng > Sổ công việc (hoặc Chrome) > Thông báo, bật lên rồi thử lại.':'Anh/chị chưa cho phép thông báo.');
+    return goiP('apiDay',{}).then(function(k){return dangKyHienTai().then(function(x){
+      if(x.s)return x.s;return x.r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k.pub)})})})
+  }).then(function(s){return goiP('apiDay',{dangKy:true,ep:s.endpoint,tb:tb()})})
+}
+function moDay(){
+  moModal('<h3>🔔 Thông báo trên máy này</h3><div id="dy_nd" class="mo">Đang kiểm tra...</div><div class="chan"><button class="btn phu" onclick="dong()">Đóng</button></div>');
+  var nd=function(h){$('dy_nd').className='';$('dy_nd').innerHTML=h};
+  if(!hoTro()){nd('<p class="zl-canh">Trình duyệt này chưa hỗ trợ thông báo đẩy. Trên Android anh/chị mở bằng Chrome và bấm "Cài đặt ứng dụng"/"Thêm vào màn hình chính". Trên iPhone cần iOS 16.4 trở lên và phải thêm app vào màn hình chính.</p><p class="mo">Vẫn nhận được việc mới qua Bot Zalo.</p>');return}
+  dangKyHienTai().then(function(x){return goiP('apiDay',{ep:x.s&&x.s.endpoint}).then(function(k){return {x:x,k:k}})}).then(function(o){
+    var co=o.k.co&&Notification.permission==='granted';
+    nd((co?'<p class="zl-ok">✅ Máy này đã bật thông báo.</p>':'<p>Bật để máy này báo ngay khi có <b>việc mới</b>, <b>giấy mời họp</b>, <b>nhắc giờ lịch</b> và <b>tóm tắt 7h sáng</b>, kể cả khi đã đóng app.</p>')+
+      (Notification.permission==='denied'?'<p class="zl-canh">Máy đang chặn thông báo của trang này. Vào Cài đặt > Ứng dụng > Sổ công việc (hoặc Chrome) > Thông báo để bật lại.</p>':'')+
+      (o.k.chayThu&&!o.k.duoc?'<p class="zl-canh">App đang chạy thử: tài khoản này chưa nhận thông báo tự động, chỉ nhận thông báo thử.</p>':'')+
+      '<p>'+(co?'<button class="btn" id="dy_thu">Gửi thông báo thử</button> <button class="btn phu" id="dy_tat">Tắt trên máy này</button>':'<button class="btn" id="dy_bat">🔔 Bật thông báo</button>')+'</p>'+
+      '<p class="mo">Nội dung thông báo không đi qua dịch vụ ngoài: máy chủ chỉ báo "có tin", điện thoại tự lấy nội dung từ Sổ công việc.</p>');
+    if($('dy_bat'))$('dy_bat').onclick=function(){this.disabled=true;this.textContent='Đang bật...';bat().then(function(){toast('Đã bật thông báo trên máy này.');moDay()}).catch(function(err){toast(String(err&&err.message||err));moDay()})};
+    if($('dy_thu'))$('dy_thu').onclick=function(){var b=this;b.disabled=true;b.textContent='Đang gửi...';goiP('apiDay',{thu:true,ep:o.x.s.endpoint}).then(function(k){toast(k.thu?'Đã gửi. Thông báo sẽ hiện sau vài giây (thử khóa màn hình hoặc đóng app).':'Chưa gửi được, anh/chị bấm Tắt rồi Bật lại.');b.disabled=false;b.textContent='Gửi thông báo thử'}).catch(function(err){toast('Lỗi: '+(err&&err.message||err));b.disabled=false})};
+    if($('dy_tat'))$('dy_tat').onclick=function(){var ep=o.x.s.endpoint;o.x.s.unsubscribe().catch(function(){}).then(function(){return goiP('apiDay',{huy:true,ep:ep})}).then(function(){toast('Đã tắt thông báo trên máy này.');moDay()})};
+  }).catch(function(err){nd('Lỗi: '+e(String(err&&err.message||err)))});
+}
+window.moDay=moDay;
+// Nút ở Lịch của tôi + đường dẫn ở menu trái
+var ve47=ve;ve=function(){ve47.apply(this,arguments);
+  if(TRANG==='lichtoi'){var n=document.querySelector('.lt-nut');if(n&&!$('lt_day')){var b=document.createElement('button');b.className='btn phu';b.id='lt_day';b.textContent='🔔 Thông báo trên máy này';b.onclick=moDay;n.appendChild(b)}
+    var cu=$('lt_tb');if(cu&&hoTro())cu.style.display='none'}};
+function themMenu(){var a=Array.prototype.filter.call(document.querySelectorAll('a'),function(x){return x.textContent==='Đăng xuất'})[0];
+  if(a&&!$('mn_day')){var l=document.createElement('a');l.href='#';l.id='mn_day';l.textContent='🔔 Thông báo trên máy này';l.style.cssText=a.style.cssText;l.onclick=function(ev){ev.preventDefault();moDay()};a.parentNode.insertBefore(l,a)}}
+// Đã cài app (mở toàn màn hình) mà chưa bật thông báo: nhắc 1 lần/ngày
+function goiY(){
+  if(!hoTro()||!(window.D&&D.toi)||Notification.permission==='denied')return;
+  var app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(!app)return;
+  var kh='qlcv_goiy_day',hn=new Date().toDateString();if(localStorage.getItem(kh)===hn)return;
+  dangKyHienTai().then(function(x){if(x.s&&Notification.permission==='granted')return;localStorage.setItem(kh,hn);
+    var d=document.createElement('div');d.className='ban-moi';d.innerHTML='🔔 Bật thông báo để nhận việc mới, giấy mời họp khi đã đóng app. <button class="btn">Bật</button> <button class="btn phu">Để sau</button>';
+    var bs=d.querySelectorAll('button');bs[0].onclick=function(){d.remove();moDay()};bs[1].onclick=function(){d.remove()};document.body.appendChild(d)}).catch(function(){})}
+var t=0;var iv=setInterval(function(){themMenu();if(window.D&&D.toi){clearInterval(iv);setTimeout(goiY,2500)}if(++t>120)clearInterval(iv)},1000);
+})();
+
 </script>
 </body>
 </html>
