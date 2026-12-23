@@ -483,6 +483,10 @@ ol.ktn{padding-left:20px;line-height:1.6}ol.ktn ul{margin:4px 0;padding-left:18p
 @media(max-width:820px){.hs-an{display:none}.hs-phu{display:block}.hs-tk{grid-template-columns:repeat(3,1fr);gap:8px}.hs-tk div{padding:8px 10px}.hs-loc select{flex:1 1 40%}.hs-ct{grid-template-columns:105px 1fr}}
 .hs-hoi{margin:10px 0;padding-left:20px;line-height:1.7}
 details.mo summary{cursor:pointer;padding:8px 0}
+.hs-nhom{border:1px solid var(--vien);border-radius:10px;padding:0 12px}.hs-nhom summary{cursor:pointer;padding:12px 0;font-weight:700}.hs-nhom .form{padding:0 0 14px}.hs-dem{font-weight:400;font-size:13px;color:var(--xanh2);margin-left:6px}
+.hs-nhom .sua input,.hs-nhom .sua select{border-color:var(--xanh2);background:#F1F6FD}
+.hs-dn ul.tung{list-style:none;padding-left:0}.hs-dn ul.tung label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}.hs-dn ul.tung input{width:18px;height:18px;margin:2px 0 0;flex:none}
+.dnBo input{width:100%;padding:9px 10px;border:1px solid var(--vien);border-radius:8px;font-size:14px;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -2729,24 +2733,43 @@ function formBao(s){var nghi=s&&(s.nhom==='bo'||s.nhom==='di'),loai=s?(nghi?'lai
       if(loai==='bo')return o1('Hình thức',chon('bKieu',cung&&/^Thôi/.test(s.tt)?'Thôi học':'Bỏ học',[['Bỏ học','Bỏ học'],['Thôi học','Thôi học']]))+o1('Nghỉ từ ngày',oNgay('bNgay',cung?s.ngayTT:HS.homNay))+o1('Lý do',oChu('bLyDo',cung?s.noi:''),1);
       if(loai==='di')return o1('Chuyển đi từ ngày',oNgay('bNgay',cung?s.ngayTT:HS.homNay))+o1('Chuyển đến trường, địa phương nào',oChu('bNoi',cung?s.noi:''),1);
       if(loai==='lai')return o1('Học lại từ ngày',oNgay('bNgay',HS.homNay));
-      if(loai==='sua')return hoSo();
+      if(loai==='sua')return '<div class="full mo">Đang tải hồ sơ...</div>';
       return o1('Vào lớp',chon('bLop',L.lop||lopBao()[0],lopBao().map(function(l){return [l,l]})))+o1('Vào học từ ngày',oNgay('bNgay',HS.homNay))+hoSo()+o1('Chuyển từ tỉnh, thành phố',oChu('bTinh','','Tỉnh Cà Mau'))+o1('Chuyển từ xã, phường',oChu('bXa'))+
         o1('Mã học sinh'+(qt?'':' (chưa có thì để trống, Văn thư sẽ điền)'),oChu('bMa','','10 chữ số'),1)};
   moModal('<h3>'+(s?'Báo thay đổi: '+e(s.ten)+' · '+e(s.lop):'Báo học sinh chuyển đến')+'</h3><div class="form">'+(s?o1('Loại thay đổi',chon('bLoai',loai,LB),1):'')+'<div class="full form" id="bThan" style="padding:0"></div></div><div id="bLoi"></div>'+
    '<p class="mo">'+(qt?'Bấm Ghi vào Sheet là ghi ngay, chỉ ghi các ô thay đổi.':'Đề nghị được gửi tới Văn thư. Duyệt xong mới ghi vào Sheet học sinh.')+'</p>'+
    '<div class="chan"><button class="btn phu" onclick="dong()">Hủy</button><button class="btn" id="bGui">'+(qt?'Ghi vào Sheet':'Gửi đề nghị')+'</button></div>');
-  var veT=function(){$('bThan').innerHTML=than()};veT();if(s)$('bLoai').onchange=function(){loai=this.value;veT()};
+  var veT=function(){$('bThan').innerHTML=than();$('bGui').disabled=false;if(loai==='sua')hoSoSua(s,function(){return loai==='sua'})};veT();if(s)$('bLoai').onchange=function(){loai=this.value;veT()};
   var gt=function(id){var o=$(id);return o?o.value:''};
-  $('bGui').onclick=function(){var b=this,chu=b.textContent;b.disabled=true;b.textContent=qt?'Đang ghi...':'Đang gửi...';$('bLoi').innerHTML='';
-    goi('apiHsGui',[{loai:loai,ma:s?s.ma:'',lop:gt('bLop'),du:{kieu:gt('bKieu'),ngay:gt('bNgay'),lyDo:gt('bLyDo'),noiDi:gt('bNoi'),ten:gt('bTen'),ns:gt('bNs'),gt:gt('bGt'),dt:gt('bDt'),kt:gt('bKt'),cs:gt('bCs'),tuTinh:gt('bTinh'),tuXa:gt('bXa'),ma:gt('bMa')}},qt],
+  $('bGui').onclick=function(){var b=this,chu=b.textContent,du=loai==='sua'?daSua():{kieu:gt('bKieu'),ngay:gt('bNgay'),lyDo:gt('bLyDo'),noiDi:gt('bNoi'),ten:gt('bTen'),ns:gt('bNs'),gt:gt('bGt'),dt:gt('bDt'),kt:gt('bKt'),cs:gt('bCs'),tuTinh:gt('bTinh'),tuXa:gt('bXa'),ma:gt('bMa')};b.disabled=true;b.textContent=qt?'Đang ghi...':'Đang gửi...';$('bLoi').innerHTML='';
+    goi('apiHsGui',[{loai:loai,ma:s?s.ma:'',lop:gt('bLop'),du:du},qt],
       function(r){BAN=false;dong();nhanDN(r.ds);if(qt)CU=true;toast(qt?'Đã ghi vào Sheet học sinh ('+r.id+')':'Đã gửi đề nghị '+r.id);THE='dn';if(TRANG==='hocsinh')ve()},
       function(t){if($('bGui')!==b)return toast(t);b.disabled=false;b.textContent=chu;$('bLoi').innerHTML='<div class="bc-loi">'+e(t)+'</div>'})}}
+/* Phiếu Sửa thông tin: tải hồ sơ, chia nhóm, chỉ gửi ô đã sửa */
+function oHoSo(o){var id='h_'+o.k,v=o.v||'';
+  if(o.kieu==='ngay')return oNgay(id,v);
+  if(o.kieu==='gt')return chon(id,v,[['','Chọn'],['Nam','Nam'],['Nữ','Nữ']].concat(v&&v!=='Nam'&&v!=='Nữ'?[[v,v]]:[]));
+  if(o.kieu==='kt')return oChon(id,v,LKT);if(o.kieu==='cs')return oChon(id,v,CS);
+  if(o.kieu==='co')return chon(id,v,[['','Không'],['x','Có']].concat(v&&v!=='x'?[[v,v]]:[]));
+  var so=o.kieu==='so'||o.kieu==='nam';
+  return '<input id="'+id+'" value="'+e(v)+'" autocomplete="off"'+(so?' inputmode="numeric"':o.kieu==='dt'?' inputmode="tel"':'')+(o.goi&&o.goi.length?' list="g_'+o.k+'"':'')+'>'+(o.goi&&o.goi.length?'<datalist id="g_'+o.k+'">'+o.goi.map(function(x){return '<option value="'+e(x)+'">'}).join('')+'</datalist>':'')}
+function hoSoSua(s,con){var nut=$('bGui');nut.disabled=true;$('bLoi').innerHTML='';
+  goi('apiHsHoSo',[s.ma],function(r){if($('bGui')!==nut||!con())return;
+    $('bThan').innerHTML=(r.cho?'<div class="full bc-loi">Em này đang có đề nghị '+e(r.cho)+' chờ duyệt. '+(laQT()?'Anh/chị xử lý đề nghị đó trước.':'Thu hồi hoặc đợi duyệt xong rồi gửi tiếp.')+'</div>':'')+
+      r.nhom.map(function(n,i){return '<details class="full hs-nhom"'+(i?'':' open')+'><summary>'+e(n.ten)+' <span class="hs-dem"></span></summary><div class="form">'+n.o.map(function(o){return '<div data-o="'+o.k+'" data-ten="'+e(o.ten)+'"><label for="h_'+o.k+'">'+e(o.ten)+'</label>'+oHoSo(o)+'</div>'}).join('')+'</div></details>'}).join('')+'<div class="full mo" id="bDem"></div>';
+    $('bThan').querySelectorAll('[data-o]').forEach(function(d){var o=$('h_'+d.dataset.o);o.dataset.goc=o.value});
+    var dem=function(){var ten=[];$('bThan').querySelectorAll('.hs-nhom').forEach(function(n){var c=0;n.querySelectorAll('[data-o]').forEach(function(d){var o=$('h_'+d.dataset.o),k=o.value.trim()!==o.dataset.goc.trim();d.classList.toggle('sua',k);if(k){c++;ten.push(d.dataset.ten)}});n.querySelector('.hs-dem').textContent=c?'đã sửa '+c+' ô':''});
+      $('bDem').textContent=ten.length?'Sẽ gửi '+ten.length+' ô: '+ten.join(', ')+'.':'Chưa sửa ô nào. Phiếu chỉ gửi những ô đã sửa.';nut.disabled=!ten.length||!!r.cho};
+    $('bThan').oninput=dem;$('bThan').onchange=dem;dem()},
+   function(t){if($('bGui')===nut&&con())$('bThan').innerHTML='<div class="full bc-loi">'+e(t)+'</div>'})}
+function daSua(){var du={};$('bThan').querySelectorAll('[data-o]').forEach(function(d){var o=$('h_'+d.dataset.o);if(o.value.trim()!==o.dataset.goc.trim())du[d.dataset.o]=o.value.trim()});return du}
 function nhanDN(ds){DN=ds;if(HS)HS.cho=ds.filter(function(x){return x.tt==='Chờ duyệt'}).length}
 var MAU_DN={'Chờ duyệt':'di','Đã duyệt':'dang','Từ chối':'bo'};
-function theDN(x){var cho=x.tt==='Chờ duyệt',qt=laQT();
+function theDN(x){var cho=x.tt==='Chờ duyệt',qt=laQT(),tung=cho&&qt&&x.loai==='sua'&&x.doi.length>1;
   return '<div class="hs-dn" data-id="'+e(x.id)+'"><div class="hs-dn-d"><b>'+e(x.ten)+'</b> · '+e(x.lop)+' <span class="hs-n '+(MAU_DN[x.tt]||'')+'">'+e(x.tt)+'</span></div>'+
    '<div class="hs-nho">'+e(x.tenLoai)+' · '+e(x.id)+' · '+e(x.nguoi)+' gửi '+e(x.luc)+(x.xuLy&&!cho?' · '+e(x.xuLy)+' xử lý '+e(x.lucXL):'')+'</div>'+
-   '<ul>'+x.doi.map(function(d){return '<li>'+e(d.o)+': '+(x.loai==='den'?'':'<s>'+e(d.cu||'trống')+'</s> → ')+'<b>'+e(d.moi||'trống')+'</b></li>'}).join('')+'</ul>'+(x.ghiChu?'<div class="bc-loi">Lý do: '+e(x.ghiChu)+'</div>':'')+
+   '<ul'+(tung?' class="tung"':'')+'>'+x.doi.map(function(d){var nd=e(d.o)+': '+(d.kin?'<span class="hs-nho">đã đổi, chỉ chủ nhiệm và Văn thư xem được</span>':(x.loai==='den'?'':'<s>'+e(d.cu||'trống')+'</s> → ')+'<b>'+e(d.moi||'trống')+'</b>')+(d.bo?' <span class="hs-n bo">Không ghi</span>':'');
+     return '<li>'+(tung?'<label><input type="checkbox" class="dnO" value="'+e(d.k)+'" checked> <span>'+nd+'</span></label>':nd)+'</li>'}).join('')+'</ul>'+(tung?'<div class="dnBo" hidden><input class="dnLyDo" placeholder="Lý do không ghi các ô đã bỏ chọn"></div>':'')+(x.ghiChu?'<div class="bc-loi">'+(x.tt==='Từ chối'?'Lý do: ':'')+e(x.ghiChu)+'</div>':'')+
    '<div class="hs-dn-n">'+(cho&&qt?(x.loai==='den'?'<input class="dnMa" placeholder="Mã học sinh" value="'+e(x.ma)+'">':'')+'<button class="btn" data-v="duyet">Duyệt, ghi vào Sheet</button><button class="btn phu" data-v="tuchoi">Từ chối</button>':'')+
    (cho&&x.cuaToi?'<button class="btn phu" data-v="thuhoi">Thu hồi</button>':'')+(x.tt==='Đã duyệt'&&qt&&x.loai!=='den'?'<button class="btn phu" data-v="hoantac">Hoàn tác</button>':'')+'</div><div class="dnLoi"></div></div>'}
 function veDeNghi(){var o=$('hsThan');if(!DN){o.innerHTML='<div class="mo">Đang tải đề nghị...</div>';
@@ -2755,10 +2778,12 @@ function veDeNghi(){var o=$('hsThan');if(!DN){o.innerHTML='<div class="mo">Đang
   o.innerHTML='<div class="hs-xuat"><div class="mo">'+(lopBao().length?'Báo bỏ học, chuyển đi, học lại hoặc sửa thông tin: bấm vào tên học sinh ở thẻ Thống kê, rồi bấm Báo thay đổi.':'')+'</div>'+(lopBao().length?'<button class="btn" id="dnMoi">+ Học sinh chuyển đến</button>':'')+'</div>'+
    '<h3 class="bc-h">Chờ duyệt ('+cho.length+')</h3>'+(cho.map(theDN).join('')||'<p class="mo">Không có đề nghị nào đang chờ.</p>')+(xong.length?'<h3 class="bc-h">Đã xử lý</h3>'+xong.slice(0,50).map(theDN).join(''):'');
   var m=$('dnMoi');if(m)m.onclick=function(){formBao(null)};
+  o.onchange=function(v){if(!v.target.classList.contains('dnO'))return;var h=v.target.closest('.hs-dn'),n=h.querySelectorAll('.dnO:not(:checked)').length;h.querySelector('.dnBo').hidden=!n;h.querySelector('[data-v=duyet]').textContent=n?'Duyệt '+h.querySelectorAll('.dnO:checked').length+' ô, ghi vào Sheet':'Duyệt, ghi vào Sheet'};
   o.onclick=function(v){var b=v.target.closest('button[data-v]');if(!b)return;var h=b.closest('.hs-dn'),id=h.dataset.id,x=DN.filter(function(y){return y.id===id})[0];
     if(b.dataset.v==='tuchoi')return tuChoi(x);
     var ham={duyet:'apiHsDuyet',thuhoi:'apiHsThuHoi',hoantac:'apiHsHoanTac'}[b.dataset.v],ma=h.querySelector('.dnMa'),chu=b.textContent;h.querySelectorAll('button').forEach(function(y){y.disabled=true});b.textContent='Đang làm...';h.querySelector('.dnLoi').innerHTML='';
-    goi(ham,ma&&b.dataset.v==='duyet'?[id,ma.value]:[id],function(ds){nhanDN(ds);if(ham!=='apiHsThuHoi')CU=true;toast({apiHsDuyet:'Đã ghi vào Sheet học sinh',apiHsThuHoi:'Đã thu hồi',apiHsHoanTac:'Đã trả lại như cũ'}[ham]);if(TRANG==='hocsinh'&&THE==='dn')ve()},
+    var bo=[].map.call(h.querySelectorAll('.dnO:not(:checked)'),function(y){return y.value}),lyDo=h.querySelector('.dnLyDo');
+    goi(ham,b.dataset.v==='duyet'?[id,ma?ma.value:'',bo,lyDo?lyDo.value:'']:[id],function(ds){nhanDN(ds);if(ham!=='apiHsThuHoi')CU=true;toast({apiHsDuyet:'Đã ghi vào Sheet học sinh',apiHsThuHoi:'Đã thu hồi',apiHsHoanTac:'Đã trả lại như cũ'}[ham]);if(TRANG==='hocsinh'&&THE==='dn')ve()},
       function(t){h.querySelectorAll('button').forEach(function(y){y.disabled=false});b.textContent=chu;h.querySelector('.dnLoi').innerHTML='<div class="bc-loi">'+e(t)+'</div>'})}}
 function tuChoi(x){moModal('<h3>Từ chối đề nghị '+e(x.id)+'</h3><p>'+e(x.tenLoai)+': '+e(x.ten)+' · '+e(x.lop)+'</p><div class="form">'+o1('Lý do (GVCN sẽ thấy)',oChu('tcLyDo'),1)+'</div><div id="tcLoi"></div><div class="chan"><button class="btn phu" onclick="dong()">Hủy</button><button class="btn" id="tcGui">Từ chối</button></div>');
   $('tcGui').onclick=function(){var b=this;b.disabled=true;goi('apiHsTuChoi',[x.id,$('tcLyDo').value],function(ds){BAN=false;dong();nhanDN(ds);toast('Đã từ chối '+x.id);if(TRANG==='hocsinh')ve()},function(t){b.disabled=false;var l=$('tcLoi');if(l)l.innerHTML='<div class="bc-loi">'+e(t)+'</div>'})}}
