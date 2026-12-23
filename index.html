@@ -2326,14 +2326,14 @@ function moZalo(){
       '<p class="mo">Sau khi liên kết, anh/chị nhắn bot: <b>VIỆC</b> (việc chưa xong), <b>LỊCH</b> / <b>LỊCH MAI</b>, <b>XONG CV005</b>. Có thể nhắn tự nhiên, ví dụ "thêm lịch họp tổ 14h thứ Sáu". Bot nhắn khi có việc mới và 7h sáng nhắc việc sắp hạn.</p>'+
       (r.chayThu&&!r.duocNhan?'<p class="zl-canh">App đang chạy thử: bot chỉ trả lời khi anh/chị nhắn, chưa tự nhắn việc mới và nhắc 7h.</p>':'')+
       (r.daLienKet?'<p><button class="btn phu" id="zl_huy">Hủy liên kết Zalo</button></p>':'')+
-      (laQT()?'<hr><h4>⚙️ Quản trị bot</h4><div id="zl_qt" class="mo">Bấm "Kiểm tra" để xem trạng thái.</div><p><button class="btn phu" id="zl_kt">Kiểm tra bot + AI</button> <button class="btn" id="zl_cai">Bật bot (cài đọc tin mỗi phút, nhắc 7h)</button></p>':'');
+      (laQT()?'<hr><h4>⚙️ Quản trị bot</h4><div id="zl_qt" class="mo">Bấm "Kiểm tra" để xem trạng thái.</div><p><button class="btn phu" id="zl_kt">Kiểm tra bot + AI</button> <button class="btn" id="zl_cai">Bật bot (nhận tin + nhắc 7h)</button></p>':'');
     $('zl_nd').className='';$('zl_nd').innerHTML=h;
     if($('zl_huy'))$('zl_huy').onclick=function(){var b=this;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Bấm lần nữa để hủy';return}
       goiP('apiHuyZalo',null).then(function(){dong_();toast('Đã hủy liên kết Zalo.')}).catch(function(err){toast('Lỗi: '+(err&&err.message||err))})};
     function qt(x){$('zl_qt').textContent='Đang kiểm tra...';goiP('apiZaloBot',x).then(function(k){
       $('zl_qt').innerHTML='<ul class="zl-tt"><li>Token bot: '+(k.coToken?(k.botOk?'✅ đúng – bot "'+e(k.bot)+'"':'❌ '+e(k.bot||'sai')):'❌ chưa dán (ZALO_BOT_TOKEN)')+'</li>'+
         '<li>AI Gemini: '+(k.coAI?(k.ai?(k.ai==='OK'?'✅ trả lời được':'❌ '+e(k.ai)):'đã có khóa'):'⚪ chưa dán khóa (GEMINI_API_KEY) – bot vẫn chạy bằng lệnh')+'</li>'+
-        '<li>Đọc tin mỗi phút + nhắc 7h: '+(k.trigger.length>=2?'✅ đang bật':'⚪ chưa bật')+'</li>'+
+        '<li>Nhận tin Zalo (webhook): '+(/zb=/.test(k.webhookInfo||'')?'✅ đang bật':'⚪ chưa bật')+'</li><li>Nhắc 7h sáng: '+(k.trigger.indexOf('zaloNhacSang')>=0?'✅ đang bật':'⚪ chưa bật')+'</li>'+
         '<li>Đã liên kết ('+k.lienKet.length+'): '+e(k.lienKet.join(', ')||'chưa ai')+'</li>'+
         '<li>'+(k.chayThu?'🧪 Chạy thử: chỉ tự nhắn cho Quản trị và tài khoản test.':'Chạy thật: nhắn cho mọi người đã liên kết.')+'</li></ul>'}).catch(
       function(err){$('zl_qt').textContent='Lỗi: '+(err&&err.message||err)})}
