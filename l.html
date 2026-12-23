@@ -2,23 +2,75 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta property="og:type" content="website">
 <meta property="og:site_name" content="Sổ công việc THCS Lý Tự Trọng">
-<meta property="og:title" content="📅 Thêm vào Google Lịch">
-<meta property="og:description" content="Bấm để mở Google Lịch đã điền sẵn thời gian, nội dung công việc, rồi bấm Lưu để điện thoại tự nhắc.">
+<meta property="og:title" content="📅 Lưu vào lịch điện thoại">
+<meta property="og:description" content="Bấm để lưu vào Google Lịch hoặc lịch của điện thoại (iPhone, Samsung...), rồi bấm Lưu để điện thoại tự nhắc.">
 <meta property="og:image" content="https://lambangcamau-ship-it.github.io/so-cong-viec/og-lich.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<title>Thêm vào Google Lịch</title>
-<style>body{font-family:Arial,sans-serif;background:#0F2A4A;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center}
-.h{background:#fff;color:#1E2A38;border-radius:14px;padding:26px 22px;max-width:360px;margin:16px}a{display:inline-block;margin-top:14px;background:#2E75B6;color:#fff;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:bold}</style></head>
-<body><div class="h"><div style="font-size:34px">📅</div><p id="tb">Đang mở Google Lịch...</p><a id="nut" href="#" style="display:none">Mở Google Lịch</a></div>
+<title>Lưu vào lịch</title>
+<style>
+body{font-family:Arial,sans-serif;background:#0F2A4A;color:#1E2A38;margin:0;padding:14px;display:flex;justify-content:center}
+.h{background:#fff;border-radius:14px;padding:20px 18px;max-width:420px;width:100%}
+h1{font-size:19px;margin:0 0 10px;color:#0F2A4A}
+.sk{background:#EEF4FB;border-radius:10px;padding:12px;margin-bottom:14px;line-height:1.55;font-size:15px}
+.sk b{font-size:16px}
+.nut{display:block;width:100%;box-sizing:border-box;text-align:center;font-size:17px;font-weight:bold;text-decoration:none;color:#fff;padding:15px 10px;border-radius:10px;margin:10px 0 4px}
+.g{background:#1A73E8}.d{background:#1E8E3E}
+.hd{font-size:13.5px;color:#455;margin:0 0 12px;line-height:1.5}
+.zl{background:#FFF4D6;border:1px solid #F0C050;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;margin-bottom:12px;display:none}
+.phu{font-size:13.5px;color:#1A73E8}
+#tb{text-align:center}
+</style></head>
+<body><div class="h">
+<h1>📅 Lưu vào lịch để điện thoại tự nhắc</h1>
+<p id="tb">Đang tải...</p>
+<div id="nd" style="display:none">
+  <div class="sk" id="sk"></div>
+  <div class="zl" id="zl">⚠️ Anh/chị đang mở trong Zalo. Nếu bấm nút mà không thấy gì: bấm <b>⋮</b> hoặc <b>•••</b> ở góc trên bên phải, chọn <b>Mở bằng trình duyệt</b> (Chrome, Safari), rồi bấm lại nút.</div>
+  <a class="nut d" id="nd1" href="#">📱 Lịch của điện thoại</a>
+  <p class="hd" id="hd1"></p>
+  <a class="nut g" id="gg" href="#" target="_blank" rel="noopener">🗓️ Google Lịch</a>
+  <p class="hd">Mở Google Lịch đã điền sẵn tên, ngày giờ, địa điểm. Kiểm tra lại rồi bấm <b>Lưu</b>. (Cần đăng nhập tài khoản Google.)</p>
+  <p class="hd" id="tai" style="display:none">Không mở được lịch điện thoại? <a class="phu" id="ics" href="#">Tải tệp lịch (.ics)</a> rồi mở tệp vừa tải, chọn ứng dụng Lịch, bấm Lưu.</p>
+</div>
+</div>
 <script>
 var API_URL='https://script.google.com/macros/s/AKfycbyW_yerVpOw7ggY6JNMx49rdw0q7l-UiX1eO8Z-08p7YICtXcCY4anUMUUZ77hC5sOljQ/exec';
-(function(){var c=(location.search.match(/[?&]c=([A-Za-z0-9]{10})/)||[])[1],tb=document.getElementById('tb');
+(function(){
+  var c=(location.search.match(/[?&]c=([A-Za-z0-9]{10})/)||[])[1],tb=document.getElementById('tb'),ua=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),android=/Android/i.test(ua),zalo=/Zalo/i.test(ua);
   if(!c){tb.textContent='Link không đúng.';return}
+  var icsUrl=API_URL+'?ics='+c;
+  function esc(t){return String(t||'').replace(/[&<>"]/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})}
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({ham:'moLichNgan',ts:[c]})})
    .then(function(r){return r.json()}).then(function(k){
      if(!k.ok||!/^https:\/\/calendar\.google\.com\//.test(k.r)){tb.textContent=k.loi||'Không mở được lịch.';return}
-     var a=document.getElementById('nut');a.href=k.r;a.style.display='inline-block';tb.textContent='Nếu Google Lịch chưa tự mở, bấm nút bên dưới rồi bấm Lưu.';location.replace(k.r)})
+     var q={};k.r.split('?')[1].split('&').forEach(function(x){var i=x.indexOf('=');q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1).replace(/\+/g,' '))});
+     var d=String(q.dates||'').split('/'),gio=/T/.test(d[0]);
+     function ngay(v){return v.slice(6,8)+'/'+v.slice(4,6)+'/'+v.slice(0,4)}
+     function ms(v,cuoi){return gio?Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(9,11)-7,+v.slice(11,13)):Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8))}
+     var tg=gio?d[0].slice(9,11)+'h'+d[0].slice(11,13)+(d[1]?' – '+d[1].slice(9,11)+'h'+d[1].slice(11,13):'')+', ngày '+ngay(d[0]):'Cả ngày '+ngay(d[0]);
+     document.getElementById('sk').innerHTML='<b>'+esc(q.text)+'</b><br>⏰ '+esc(tg)+(q.location?'<br>📍 '+esc(q.location):'');
+     document.getElementById('gg').href=k.r;
+     document.getElementById('ics').href=icsUrl;
+     var n1=document.getElementById('nd1'),h1=document.getElementById('hd1');
+     if(android){
+       var it='intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/event;S.title='+encodeURIComponent(q.text||'')+
+         ';S.description='+encodeURIComponent(q.details||'')+(q.location?';S.eventLocation='+encodeURIComponent(q.location):'')+
+         ';l.beginTime='+ms(d[0])+';l.endTime='+ms(d[1]||d[0])+(gio?'':';B.allDay=true')+';end';
+       n1.href=it;
+       h1.innerHTML='Bấm nút → chọn ứng dụng <b>Lịch</b> (Lịch Samsung, Lịch...) → kiểm tra rồi bấm <b>Lưu</b>.';
+       document.getElementById('tai').style.display='block';
+     }else if(ios){
+       n1.href=icsUrl;
+       h1.innerHTML='Bấm nút → máy hiện sự kiện → bấm <b>Thêm vào Lịch</b> (hoặc <b>Thêm tất cả</b>) → <b>Xong</b>. Lịch iPhone sẽ nhắc trước 30 phút.';
+     }else{
+       n1.href=icsUrl;n1.textContent='📱 Lịch của máy (tải tệp lịch)';
+       h1.innerHTML='Tải tệp lịch về rồi mở tệp, chọn ứng dụng Lịch, bấm <b>Lưu</b>.';
+     }
+     if(zalo)document.getElementById('zl').style.display='block';
+     tb.style.display='none';document.getElementById('nd').style.display='block';
+   })
    .catch(function(){tb.textContent='Không kết nối được, anh/chị thử lại sau.'});
 })();
 </script></body></html>
