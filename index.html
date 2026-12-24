@@ -514,6 +514,21 @@ details.mo summary{cursor:pointer;padding:8px 0}
 .tk-ra{color:#C0392B}
 .tk-ds{border:1px solid #E1E7EF;border-radius:10px;padding:4px;margin:10px 0 14px}
 @media print{.tk-menu{display:none!important}}
+
+/* ===== Xem tệp văn bản trong app ===== */
+.xt{position:fixed;inset:0;z-index:9500;background:#4a5563;display:flex;flex-direction:column}
+.xt-dau{display:flex;align-items:center;gap:6px;background:#0B3A6E;color:#fff;padding:8px 10px;flex:none}
+.xt-ten{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xt-dau button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;min-width:40px;height:40px;font-size:18px;cursor:pointer;flex:none}
+.xt-dau button:hover{background:rgba(255,255,255,.26)}
+.xt-dau a{color:#cfe0f3;font-size:13px;white-space:nowrap;padding:0 6px}
+.xt-so{font-size:13px;opacity:.85;white-space:nowrap;padding:0 4px}
+.xt-than{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+.xt-tr{margin:0 auto 12px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.xt-tr canvas,.xt-tr img{display:block;width:100%;height:100%}
+.xt-bao{max-width:420px;margin:12vh auto 0;background:#fff;border-radius:12px;padding:20px;text-align:center;line-height:1.5}
+.xt-bao a{display:inline-block;margin-top:12px}
+@media(max-width:600px){.xt-than{padding:6px}.xt-tr{margin-bottom:6px}.xt-an{display:none}}
 </style>
 </head>
 <body>
@@ -3054,6 +3069,76 @@ window.hoiTB=function(ngay){if(!window.D||!D.toi||!D.tb||document.hidden||(ngay!
     D.tb=r.tb;D.hsTB=r.hs||[];chuong();
     if(moi.length)toast(moi[0].t+(moi.length>1?' (và '+(moi.length-1)+' thông báo khác)':''));else if(moiHS.length)toast('🎓 Có thông báo mới ở mục Học sinh. Bấm chuông để xem.')}).withFailureHandler(function(){}).apiTB(K)};
 setInterval(hoiTB,300000);document.addEventListener('visibilitychange',hoiTB);
+})();
+
+</script>
+<script>
+/* ===== Xem tệp văn bản đến, đi ngay trong app (24/12/2026): máy chủ kiểm quyền rồi trả tệp, Drive vẫn riêng tư ===== */
+(function(){
+var PDFJS='pdfjs/',LUOT=0,GIU=[],HT=null,thuVien=null;
+function maTep(u){var m=String(u||'').match(/\/d\/([-\w]{20,})/)||String(u||'').match(/[?&]id=([-\w]{20,})/);return m?m[1]:''}
+/* Chỉ nhận tệp của văn bản đang có trong sổ; link khác vẫn mở như cũ */
+function vanBan(id){var co=function(v){return [v.tep].concat(String(v.phuLuc||'').split('\n')).some(function(u){return maTep(u)===id})};return (D.den||[]).filter(co)[0]||(D.di||[]).filter(co)[0]}
+document.addEventListener('click',function(ev){
+  if(ev.button||ev.ctrlKey||ev.metaKey||ev.shiftKey||!window.D||!D.toi)return;
+  var a=ev.target.closest&&ev.target.closest('a[href]');if(!a||a.closest('.xt'))return;
+  if(!/^https:\/\/(drive|docs)\.google\.com\//.test(a.href))return;
+  var id=maTep(a.href),v=id&&vanBan(id);if(!v)return;
+  ev.preventDefault();ev.stopPropagation();mo(id,a.href,v)},true);
+window.addEventListener('keydown',function(ev){if(!HT||ev.key!=='Escape')return;ev.stopImmediatePropagation();dongXT()},true);
+/* Nút Quay lại của điện thoại đóng khung xem, không thoát app */
+window.addEventListener('popstate',function(){if(HT)go()});
+function dongXT(){if(!HT)return;if(history.state&&history.state.xt)history.back();else go()}
+function go(){LUOT++;var h=HT;HT=null;if(h.ob)h.ob.disconnect();if(h.pdf)h.pdf.destroy();if(h.url)URL.revokeObjectURL(h.url);h.o.remove();document.documentElement.style.overflow='';if(h.cu&&h.cu.focus)h.cu.focus()}
+function tao(the,lop,chu){var x=document.createElement(the);if(lop)x.className=lop;if(chu!=null)x.textContent=chu;return x}
+function nut(chu,ten,f,lop){var b=tao('button',lop,chu);b.type='button';b.title=ten;b.setAttribute('aria-label',ten);b.onclick=f;return b}
+function mo(id,link,v){
+  if(HT)go();var luot=++LUOT,o=tao('div','xt'),d=tao('div','xt-dau'),than=tao('div','xt-than'),so=tao('span','xt-so');
+  o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Xem tệp');than.tabIndex=0;
+  d.appendChild(tao('span','xt-ten',[v.soKH,v.trichYeu].filter(Boolean).join(' · ')||'Tệp văn bản'));d.appendChild(so);
+  d.appendChild(nut('−','Thu nhỏ',function(){phong(1/1.25)}));d.appendChild(nut('+','Phóng to',function(){phong(1.25)}));
+  if(D.toi.quyen==='Quản trị'){var l=tao('a','xt-an','Mở trên Drive');l.href=link;l.target='_blank';l.rel='noopener';d.appendChild(l)}
+  d.appendChild(nut('✕','Đóng',dongXT));o.appendChild(d);o.appendChild(than);
+  HT={o:o,than:than,so:so,ty:1,luot:luot,link:link,cu:document.activeElement};document.body.appendChild(o);document.documentElement.style.overflow='hidden';than.focus();
+  history.pushState({xt:1},'');bao('Đang mở tệp...');
+  tai(id,luot,function(t){if(luot===LUOT)hien(t).catch(function(x){if(luot===LUOT){console.error(x);bao('Tệp này bị lỗi hoặc có đặt mật khẩu nên app không hiện được.',1)}})})}
+function bao(chu,loi){var b=tao('div','xt-bao',chu);HT.than.textContent='';if(loi){b.appendChild(document.createElement('br'));var a=tao('a','','Thử mở trên Drive');a.href=HT.link;a.target='_blank';a.rel='noopener';b.appendChild(a)}HT.than.appendChild(b)}
+function byteTu(b64){var s=atob(b64),n=s.length,a=new Uint8Array(n);for(var i=0;i<n;i++)a[i]=s.charCodeAt(i);return a}
+/* Tải lần lượt từng phần; giữ 3 tệp gần nhất trong lúc app đang mở */
+function tai(id,luot,xong){
+  var c=GIU.filter(function(x){return x.id===id&&x.k===K})[0];if(c)return xong(c);
+  var ds=[];(function lay(i){
+    google.script.run.withSuccessHandler(function(r){if(luot!==LUOT)return;ds.push(byteTu(r.b64));
+      if(i+1<r.soPhan){bao('Đang mở tệp... '+Math.round((i+1)*100/r.soPhan)+'%');return lay(i+1)}
+      var t={id:id,k:K,mime:r.mime,blob:new Blob(ds,{type:r.mime})};GIU=[t].concat(GIU).slice(0,3);xong(t)
+    }).withFailureHandler(function(x){if(luot===LUOT)bao(String(x&&x.message||x),1)}).apiXemTep(K,{id:id,phan:i})})(0)}
+function hien(t){
+  if(t.mime!=='application/pdf')return new Promise(function(ok,no){var u=HT.url=URL.createObjectURL(t.blob),im=new Image();im.onload=function(){HT.trang=[{w:im.naturalWidth,h:im.naturalHeight,o:tao('div','xt-tr')}];im.alt='Tệp văn bản';HT.trang[0].o.appendChild(im);HT.than.textContent='';HT.than.appendChild(HT.trang[0].o);co();ok()};im.onerror=no;im.src=u});
+  var luot=LUOT;thuVien=thuVien||import(new URL(PDFJS+'pdf.min.mjs',document.baseURI).href).then(function(m){m.GlobalWorkerOptions.workerSrc=new URL(PDFJS+'pdf.worker.min.mjs',document.baseURI).href;return m});
+  thuVien.catch(function(){thuVien=null});
+  return Promise.all([thuVien,t.blob.arrayBuffer()]).then(function(r){return r[0].getDocument({data:r[1],isEvalSupported:false,standardFontDataUrl:new URL(PDFJS+'standard_fonts/',document.baseURI).href}).promise}).then(function(p){
+    if(luot!==LUOT){p.destroy();return}
+    HT.pdf=p;return p.getPage(1).then(function(g){if(luot!==LUOT)return;var v=g.getViewport({scale:1});HT.trang=[];HT.than.textContent='';
+      for(var i=1;i<=p.numPages;i++){var x={i:i,w:v.width,h:v.height,o:tao('div','xt-tr')};x.o._t=x;HT.trang.push(x);HT.than.appendChild(x.o)}
+      co();HT.than.onscroll=dem;dem();
+      /* Chỉ vẽ trang gần màn hình, trang đã xa thì bỏ hình cho nhẹ máy */
+      HT.ob=new IntersectionObserver(function(ds){ds.forEach(function(d){var x=d.target._t;x.gan=d.isIntersecting;if(x.gan)ve1(x);else xoa1(x)})},{root:HT.than,rootMargin:'120% 0px'});
+      HT.trang.forEach(function(x){HT.ob.observe(x.o)})})})}
+function rong(){return Math.max(200,HT.than.clientWidth-(innerWidth<=600?12:24))}
+function be(x){return Math.min(rong(),900)*HT.ty}
+function co(){HT.trang.forEach(function(x){var w=be(x);x.o.style.width=w+'px';x.o.style.height=w*x.h/x.w+'px'})}
+function dem(){if(!HT||!HT.pdf)return;var g=HT.than.scrollTop+HT.than.clientHeight/2,n=1;HT.trang.forEach(function(x){if(x.o.offsetTop-HT.than.offsetTop<=g)n=x.i});HT.so.textContent=n+'/'+HT.trang.length}
+function xoa1(x){if(x.viec){x.viec.cancel();x.viec=null}var c=x.o.firstChild;if(c){c.width=c.height=0;c.remove()}x.ve=0}
+function ve1(x){var h=HT,w=Math.round(be(x));if(x.ve===w)return;x.ve=w;
+  h.pdf.getPage(x.i).then(function(g){if(h!==HT||x.ve!==w||!x.gan)return;var v=g.getViewport({scale:1});if(v.width!==x.w||v.height!==x.h){x.w=v.width;x.h=v.height;x.o.style.height=w*x.h/x.w+'px'}
+    var ti=Math.min(window.devicePixelRatio||1,2),tr=Math.sqrt(12e6/(w*w*x.h/x.w));var s=g.getViewport({scale:w/x.w*Math.min(ti,tr)}),c=document.createElement('canvas');c.width=Math.floor(s.width);c.height=Math.floor(s.height);
+    if(x.viec)x.viec.cancel();var viec=x.viec=g.render({canvasContext:c.getContext('2d'),viewport:s});
+    return viec.promise.then(function(){if(h!==HT||x.ve!==w)return;x.viec=null;x.o.textContent='';x.o.appendChild(c)})
+  }).catch(function(e){if(e&&e.name!=='RenderingCancelledException'){x.ve=0;console.error(e)}})}
+function phong(k){if(!HT||!HT.trang)return;var t=HT.than,cu=HT.ty,m=Math.min(4,Math.max(.5,cu*k));if(m===cu)return;
+  var gy=(t.scrollTop+t.clientHeight/2)/t.scrollHeight,gx=(t.scrollLeft+t.clientWidth/2)/t.scrollWidth;HT.ty=m;co();t.scrollTop=gy*t.scrollHeight-t.clientHeight/2;t.scrollLeft=gx*t.scrollWidth-t.clientWidth/2;
+  if(HT.pdf)HT.trang.forEach(function(x){if(x.gan)ve1(x)})}
+var hen;window.addEventListener('resize',function(){clearTimeout(hen);hen=setTimeout(function(){if(HT&&HT.trang){co();if(HT.pdf)HT.trang.forEach(function(x){if(x.gan)ve1(x)})}},200)});
 })();
 
 </script>
