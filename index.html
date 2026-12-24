@@ -544,6 +544,11 @@ table.tt .tt-b th{width:auto;background:#F7F9FC;font-size:12px;color:var(--mo);p
 table.tt tbody th{text-transform:none}table.tt small i{font-style:normal}
 @media(max-width:600px){table.tt{min-width:0}table.tt th:first-child{width:46px}table.tt th,table.tt td{padding:6px 2px;font-size:11.5px;overflow-wrap:anywhere}table.tt tbody th{padding-left:5px}table.tt small{font-size:10px}table.tt small i{display:none}table.tt thead th{text-transform:none}.tt-loc{width:100%}}
 
+.dl-ds{display:grid;gap:12px;margin-bottom:12px}.dl-m{display:flex;gap:18px;align-items:center;margin:0}.dl-n{flex:1;min-width:0}.dl-n b{font-size:15px}
+.dl-n small{display:block;color:var(--mo);font-size:12.5px;margin-top:2px;overflow-wrap:anywhere}.dl-n p{margin:6px 0 0;line-height:1.5}.dl-n .dl-c{font-size:13px;color:#8A4B08}
+.dl-l{display:flex;flex-direction:column;gap:6px;flex:none;width:170px}.dl-l .btn{text-align:center;text-decoration:none;justify-content:center;box-sizing:border-box}
+@media(max-width:600px){.dl-m{flex-direction:column;align-items:stretch;gap:12px}.dl-l{width:auto}}
+
 .mn-tim{margin:0 0 8px}.mn-tim input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 12px;border-radius:8px}
 .side .mn-tim input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff}.side .mn-tim input::placeholder{color:rgba(255,255,255,.7)}
 .side .mn-tim input:focus{outline:2px solid var(--vangk);outline-offset:0}.side .mn-tim input::-webkit-search-cancel-button{filter:invert(1)}
@@ -3258,6 +3263,30 @@ var ve0=ve;ve=function(){
 
 </script>
 <script>
+/* ===== Dữ liệu gốc (anh duyệt 24/12/2026 19:56): link mở Sheet và thư mục tệp, chỉ Quản trị ===== */
+(function(){
+ICON.dulieu='<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V5.5M4.5 12v6.5c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V12"/>';
+MO_TA.dulieu=['Dữ liệu gốc','Mở thẳng các Sheet và thư mục mà app đang dùng. Chỉ Quản trị thấy mục này.'];
+var MUC={id:'dulieu',ic:SV('dulieu'),ten:'Dữ liệu gốc',ngan:'Dữ liệu'},DS=null,DANG=false,LOI='';
+var GHI={
+ cv:['Sheet Sổ công việc','Văn bản đến, văn bản đi, công việc, lịch, thời khóa biểu, thu báo cáo, người dùng, nhật ký.','Có mã truy cập của từng người và văn bản Hạn chế, không nên chia sẻ file này.','Mở Sheet'],
+ hs:['Sheet học sinh','Danh sách học sinh, đối chiếu sĩ số, sổ biến động, bản chốt tháng. App TK dùng chung Sheet này.','Có số định danh, điện thoại, thông tin cha mẹ, chỉ chia sẻ cho người phụ trách.','Mở Sheet'],
+ vb:['Thư mục văn bản','Tệp văn bản đến, văn bản đi, xếp theo năm và theo loại.','Đừng đổi tên hay chuyển thư mục, app đang lưu tệp vào đây.','Mở thư mục'],
+ kq:['Thư mục tệp của app','Tệp kết quả công việc thầy cô nộp và tệp tải lên của bản cũ.','','Mở thư mục'],
+ sl:['Thư mục sao lưu','Bản sao Sheet Sổ công việc, app tự tạo 6 giờ sáng Chủ nhật, giữ 8 bản gần nhất. Sheet học sinh không nằm trong bản sao này.','','Mở thư mục']};
+function link(u,t,c){return /^https:\/\/(docs|drive)\.google\.com\//.test(u)?'<a class="'+c+'" target="_blank" rel="noopener" href="'+e(u)+'">'+e(t)+'</a>':''}
+function tai(){if(DANG)return;DANG=true;LOI='';google.script.run.withSuccessHandler(function(r){DANG=false;DS=r;if(TRANG==='dulieu')ve()}).withFailureHandler(function(x){DANG=false;LOI=String(x&&x.message||x);if(TRANG==='dulieu')ve()}).apiDuLieuGoc(K)}
+function veDL(){var m=$('main'),h='<div class="top"><h2>Dữ liệu gốc</h2></div>';
+  if(!DS){if(LOI){m.innerHTML=h+'<div class="mo">Chưa tải được. '+e(LOI)+'</div><button class="btn" id="dl_lai" style="margin-top:12px">Tải lại</button>';$('dl_lai').onclick=function(){LOI='';ve()};return}
+    m.innerHTML=h+'<div class="mo">Đang tải...</div>';tai();return}
+  m.innerHTML=h+'<div class="dl-ds">'+DS.map(function(x){var g=GHI[x.id];if(!g)return '';return '<div class="khoi dl-m"><div class="dl-n"><b>'+g[0]+'</b>'+(x.ten?'<small>Tên trên Drive: '+e(x.ten)+'</small>':'')+'<p>'+g[1]+'</p>'+(g[2]?'<p class="dl-c">⚠️ '+g[2]+'</p>':'')+(x.luc?'<p class="mo">Lần sao lưu gần nhất: '+e(x.luc)+'</p>':'')+'</div><div class="dl-l">'+link(x.url,g[3],'btn')+(x.con||[]).map(function(c){return link(c.url,c.ten,'btn phu')}).join('')+'</div></div>'}).join('')+'</div>'+
+    '<p class="mo">Nếu Google báo cần quyền truy cập, anh chuyển Google sang tài khoản chủ file rồi mở lại.</p>'}
+var veMenu0=veMenu;veMenu=function(){if(D&&D.toi&&laQT()&&!MENU.some(function(m){return m.id==='dulieu'}))MENU=MENU.concat([MUC]);veMenu0()};
+var ve0=ve;ve=function(){if(TRANG==='dulieu'){if(!laQT()){TRANG='tongquan';veMenu();return ve0()}veDL();veTopbar();tieuDe();return}ve0()};
+})();
+
+</script>
+<script>
 /* ===== Menu 6 nhóm theo việc cần làm, thu gọn được, có ô Tìm mục (anh duyệt 24/12/2026 15:04) =====
  * MENU (các bản trước tự thêm mục theo quyền) vẫn là nguồn; ở đây chỉ xếp lại và thêm các chức năng mở bằng hộp thoại. */
 (function(){
@@ -3272,9 +3301,9 @@ var NHOM=[
  {id:'hsbc',ten:'Học sinh & báo cáo',muc:['hocsinh','thubc']},
  {id:'ql',ten:'Quản lý công việc',gon:1,muc:['congviec','bangtt','lich','tiendo','baocao']},
  {id:'tk',ten:'Tài khoản của tôi',muc:['ti_zalo','ti_day','ti_cai']},
- {id:'cd',ten:'Cài đặt',gon:1,muc:['ti_tkb','ti_gio','mau','nhom','nguoidung']}];
+ {id:'cd',ten:'Cài đặt',gon:1,muc:['ti_tkb','ti_gio','mau','nhom','nguoidung','dulieu']}];
 // Chữ hay dùng để tìm mà tên mục không có
-var TU={tongquan:'trang chu',viectoi:'nhiem vu duoc giao',lichtoi:'hop tap huan',tkb:'tkb tiet day lop giao vien',den:'cong van den vb',di:'cong van di vb cap so du thao',tracuu:'tim kiem huong dan',hocsinh:'si so lop chuyen den chuyen di',thubc:'nop bao cao danh sach so lieu',congviec:'nhiem vu giao viec',bangtt:'kanban',lich:'thang han',tiendo:'gantt',baocao:'bieu do',ti_zalo:'bot ma lien ket',ti_day:'chuong dien thoai',ti_cai:'app man hinh chinh',ti_tkb:'tkb vietschool',ti_gio:'gio hoc ra choi',mau:'viec lap lai',nhom:'loai cong viec',nguoidung:'tai khoan quyen giao vien ma khoi tao nam'};
+var TU={tongquan:'trang chu',viectoi:'nhiem vu duoc giao',lichtoi:'hop tap huan',tkb:'tkb tiet day lop giao vien',den:'cong van den vb',di:'cong van di vb cap so du thao',tracuu:'tim kiem huong dan',hocsinh:'si so lop chuyen den chuyen di',thubc:'nop bao cao danh sach so lieu',congviec:'nhiem vu giao viec',bangtt:'kanban',lich:'thang han',tiendo:'gantt',baocao:'bieu do',ti_zalo:'bot ma lien ket',ti_day:'chuong dien thoai',ti_cai:'app man hinh chinh',ti_tkb:'tkb vietschool',ti_gio:'gio hoc ra choi',mau:'viec lap lai',nhom:'loai cong viec',nguoidung:'tai khoan quyen giao vien ma khoi tao nam',dulieu:'google sheet drive thu muc tep sao luu hoc sinh'};
 var MO=null,CUA='',TAM='',TRUOC='',TIM='';
 function kd(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
 function khoa(){return 'qlcv_menu_'+D.toi.ten}
