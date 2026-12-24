@@ -3199,9 +3199,12 @@ function veXem(x){var lp=x.don.filter(function(d){return d.laLop}),ng=x.don.filt
 
 </script>
 <script>
-/* ===== Thời khóa biểu toàn trường trong Lịch của tôi (24/12/2026): xem theo lớp hoặc giáo viên ===== */
+/* ===== Thời khóa biểu toàn trường (24/12/2026), mục riêng ở menu: xem theo lớp hoặc giáo viên ===== */
 (function(){
-var TT={mo:false,kieu:'lop',lop:'',gv:'',ban:''},KHO={},DANG='',LOI='';
+ICON.tkb='<rect x="3.5" y="4" width="17" height="16.5" rx="2"/><path d="M3.5 9h17M9 9v11.5M14.8 9v11.5M3.5 14.7h17"/>';
+MO_TA.tkb=['Thời khóa biểu toàn trường','Xem theo lớp hoặc theo giáo viên. Mọi người cùng xem được.'];
+var MUC={id:'tkb',ic:SV('tkb'),ten:'Thời khóa biểu',ngan:'Thời khóa biểu'},TRUOC='';
+var TT={kieu:'lop',lop:'',gv:'',ban:''},KHO={},DANG='',LOI='';
 function tach(nd){var i=nd.indexOf('-');return i>0?[nd.slice(0,i).trim(),nd.slice(i+1).trim()]:['',nd]}
 function tenNgan(t){var a=String(t).trim().split(/\s+/);return a.length>2?a.slice(-2).join(' '):t}
 function xepTen(a,b){var x=a.split(' ').pop(),y=b.split(' ').pop();return x.localeCompare(y,'vi')||a.localeCompare(b,'vi')}
@@ -3209,17 +3212,16 @@ function gio(p){return p&&p[0]?p[0].replace(':','h')+'<i>–'+p[1].replace(':','
 function tai(ban){if(DANG===(ban||'moi'))return;DANG=ban||'moi';LOI='';var cua=DANG;
   google.script.run.withSuccessHandler(function(r){KHO[r.chon]=r;if(cua!==DANG)return;DANG='';TT.ban=r.chon;if(!r.ban.length)TT.rong=1;else TT.rong=0;veLai()})
    .withFailureHandler(function(x){if(cua!==DANG)return;DANG='';LOI=String(x&&x.message||x);veLai()}).apiTKBTruong(K,ban||'')}
-function veLai(){if(TT.mo&&TRANG==='lichtoi')ve()}
+function veLai(){if(TRANG==='tkb')ve()}
 function chonMac(r){var lop={},gv={};r.tiet.forEach(function(t){var l=tach(t[4])[0];if(l)lop[l]=1;gv[t[0]]=1});
   r.dsLop=Object.keys(lop).sort(function(a,b){return a.localeCompare(b,'vi',{numeric:true})});r.dsGV=Object.keys(gv).sort(xepTen);
   if(r.dsLop.indexOf(TT.lop)<0){var cn=(D.lopCN||[]).map(function(x){return String(x&&x.lop||x)}).filter(function(x){return r.dsLop.indexOf(x)>=0})[0];TT.lop=cn||r.dsLop[0]||''}
   if(r.dsGV.indexOf(TT.gv)<0)TT.gv=r.dsGV.indexOf(D.toi.ten)>=0?D.toi.ten:r.dsGV[0]||''}
 function veTruong(){
-  var m=$('main'),r=KHO[TT.ban],dau='<div class="top"><h2>Thời khóa biểu toàn trường</h2><div class="lt-nut"><button class="btn phu" id="tt_ve">‹ Lịch của tôi</button></div></div>';
-  function xong(){$('tt_ve').onclick=function(){TT.mo=false;ve()}}
+  var m=$('main'),r=KHO[TT.ban],dau='<div class="top"><h2>Thời khóa biểu toàn trường</h2></div>';
   if(!r){if(LOI){m.innerHTML=dau+'<div class="mo">Chưa tải được thời khóa biểu. '+e(LOI)+'</div><button class="btn" id="tt_lai" style="margin-top:12px">Tải lại</button>';$('tt_lai').onclick=function(){tai(TT.ban);ve()}}
-    else{m.innerHTML=dau+'<div class="mo">Đang tải thời khóa biểu...</div>';tai(TT.ban)}return xong()}
-  if(!r.ban.length){m.innerHTML=dau+'<div class="mo">Trường chưa có thời khóa biểu trên app.'+(laQTBGH()?' Anh/chị quay lại Lịch của tôi, bấm "Nhập thời khóa biểu".':'')+'</div>';return xong()}
+    else{m.innerHTML=dau+'<div class="mo">Đang tải thời khóa biểu...</div>';tai(TT.ban)}return}
+  if(!r.ban.length){m.innerHTML=dau+'<div class="mo">Trường chưa có thời khóa biểu trên app.'+(laQTBGH()?' Anh/chị vào Lịch của tôi, bấm "Nhập thời khóa biểu".':'')+'</div>';return}
   if(!r.dsLop)chonMac(r);else if(r.dsLop.indexOf(TT.lop)<0||r.dsGV.indexOf(TT.gv)<0)chonMac(r);
   var theoLop=TT.kieu==='lop',o={},so=0,cuoi={S:0,C:0},t7=0;
   r.tiet.forEach(function(t){var x=tach(t[4]);if(theoLop?x[0]!==TT.lop:t[0]!==TT.gv)return;so++;cuoi[t[2]]=Math.max(cuoi[t[2]],t[3]);if(t[1]>=7)t7=Math.max(t7,t[1]);
@@ -3234,15 +3236,16 @@ function veTruong(){
     (r.ban.length>1?'<label class="tt-l">Áp dụng từ '+sel('tt_ban',r.ban.map(function(b){return [b.ngay,ngayVN(b.ngay)+(b.tuan?' ('+b.tuan+')':'')]}),r.chon)+'</label>':'')+'</div></div>'+
     '<div class="tt-k"><table class="tt"><thead><tr><th></th>'+cot.map(function(c){return '<th'+(c===nay?' class="nay"':'')+'>'+(c===8?'CN':'Thứ '+c)+'</th>'}).join('')+'</tr></thead><tbody>'+buoi('S','Buổi sáng')+buoi('C','Buổi chiều')+'</tbody></table></div>'+
     '<div class="mo lt-ghi">📚 '+(theoLop?'Lớp '+e(TT.lop):e(TT.gv))+': '+so+' tiết. Thời khóa biểu'+(((r.ban.filter(function(b){return b.ngay===r.chon})[0]||{}).tuan)?' '+e(r.ban.filter(function(b){return b.ngay===r.chon})[0].tuan.toLowerCase()):'')+', áp dụng từ '+ngayVN(r.chon)+'.</div>';
-  xong();[].forEach.call(m.querySelectorAll('.tt-loc [data-k]'),function(b){b.onclick=function(){TT.kieu=b.dataset.k;ve()}});
+  [].forEach.call(m.querySelectorAll('.tt-loc [data-k]'),function(b){b.onclick=function(){TT.kieu=b.dataset.k;ve()}});
   $('tt_chon').onchange=function(){TT[theoLop?'lop':'gv']=this.value;ve()};if($('tt_ban'))$('tt_ban').onchange=function(){TT.ban=this.value;ve()}}
+var veMenu0=veMenu;veMenu=function(){
+  function co(id){return MENU.map(function(m){return m.id}).indexOf(id)}
+  if(D&&D.toi&&co('tkb')<0){if(co('lichtoi')<0)veMenu0();var i=co('lichtoi');if(i<0)i=co('tongquan');MENU=MENU.slice(0,i+1).concat([MUC],MENU.slice(i+1))}
+  veMenu0()};
 var ve0=ve;ve=function(){
-  if(TRANG!=='lichtoi')TT.mo=false;
-  if(TT.mo){veTruong();veTopbar();tieuDe();var h=$('main').querySelector('.top h2');if(h)h.textContent='Thời khóa biểu toàn trường';[].forEach.call($('main').querySelectorAll('.top p,.top .mota,.mo-ta'),function(x){x.textContent='Xem theo lớp hoặc theo giáo viên. Mọi người cùng xem được.'});return}
-  ve0();
-  if(TRANG==='lichtoi'){var n=document.querySelector('.lt-nut'),t=$('lt_them');if(n&&t&&!$('lt_truong')){var b=document.createElement('button');b.className='btn phu';b.id='lt_truong';b.textContent='📚 Thời khóa biểu trường';b.onclick=moTKBTruong;t.after(b)}
-    var l=$('lt_xemtruong');if(l)l.onclick=moTKBTruong}};
-window.moTKBTruong=function(){TT.mo=true;TT.ban='';KHO={};LOI='';DANG='';ve();window.scrollTo(0,0)};
+  var moi=TRUOC!==TRANG;TRUOC=TRANG;
+  if(TRANG==='tkb'){if(moi){TT.ban='';KHO={};LOI='';DANG=''}veTruong();veTopbar();tieuDe();return}
+  ve0();var l=$('lt_xemtruong');if(l)l.onclick=function(){den('tkb')}};
 })();
 
 </script>
