@@ -686,7 +686,7 @@ function dsNho(arr,f){return arr.length?arr.map(f).join(''):'<div class="rong">K
 function veTQBoPhan(){
   var dm=D.danhMuc,ten=D.toi.ten,vt=D.viecToi||[],mo=vt.filter(function(c){return c.trangThai!==dm.xong});
   var qh=mo.filter(function(c){return canhBaoCV(c).qh}),sh=mo.filter(function(c){return canhBaoCV(c).sh});
-  var di=D.di,dem=function(f){return di.filter(f).length};
+  var di=D.di.filter(function(v){return v.nguoiSoan===ten}),dem=function(f){return di.filter(f).length};
   var chuaBH=dem(function(v){return v.trangThai==='Dự thảo'||v.trangThai==='Chờ ký'}),cho=dem(function(v){return v.trangThai===TT_CHO&&!v.so}),
       bh=dem(function(v){return !!v.so});
   mo.sort(function(a,b){return (a.han||'9999')<(b.han||'9999')?-1:1});
@@ -900,12 +900,12 @@ function zaloDi(dongSo){var v=D.di.filter(function(x){return x.dong===dongSo})[0
   var ds=(v.tep?[{nhan:'Văn bản',url:v.tep}]:[]).concat(dsPL(v.phuLuc));
   zaloMo('Gửi văn bản đi qua Zalo',function(co){return nd.replace(/\n?§$/,co?'':'\nBản đầy đủ xin liên hệ Văn thư.')},'xemDi('+v.dong+')',ds.length?'':'Văn bản này chưa có tệp trên Drive.',{so:'di',dong:v.dong,ds:ds});
 }
-// Thư giao việc có nút "Thêm vào Google Lịch" (giai đoạn thử: thư chỉ về mail Văn thư)
+// Thư giao việc có nút "Thêm vào Google Lịch" 
 function nguoiNhanGV(c){return [c.nguoiLam,c.phoiHop1,c.phoiHop2].filter(Boolean).join(', ')}
 function guiThuGV(dongSo,xong){goi('apiGuiThuGiaoViec',dongSo,function(r){toast((r.thu?'Thư thử đã gửi về mail anh (khi chạy thật sẽ gửi '+r.da.join(', ')+')':'Đã gửi thư giao việc tới '+r.da.join(', '))+(r.thieu.length?'. Chưa có email: '+r.thieu.join(', '):''));if(xong)xong()})}
 function xemThuGV(dongSo){var c=D.congViec.filter(function(x){return x.dong===dongSo})[0];if(!c)return;
   goi('apiXemThuGiaoViec',dongSo,function(r){
-    moModal('<h3>Xem trước thư giao việc</h3><dl class="xem"><dt>Người nhận</dt><dd>'+e(nguoiNhanGV(c))+'<br><span class="mo">Đang chạy thử: thư chỉ gửi về mail anh.</span></dd><dt>Tiêu đề</dt><dd><b>'+e(r.tieuDe)+'</b></dd></dl><div class="thu" id="thu"></div>'+
+    moModal('<h3>Xem trước thư giao việc</h3><dl class="xem"><dt>Người nhận</dt><dd>'+e(nguoiNhanGV(c))+'</dd><dt>Tiêu đề</dt><dd><b>'+e(r.tieuDe)+'</b></dd></dl><div class="thu" id="thu"></div>'+
       '<div class="chan"><a class="btn phu" href="'+e(r.lich)+'" target="_blank">📅 Thử nút Thêm vào Lịch</a><button class="btn phu" onclick="xemCV('+c.dong+')">Quay lại</button><button class="btn" id="guiGV">📧 Gửi thư này</button></div>');
     var f=document.createElement('iframe');f.setAttribute('sandbox','');f.style.cssText='width:100%;border:0;min-height:380px';f.srcdoc=r.html;$('thu').appendChild(f);
     $('guiGV').onclick=function(){var n=this;n.disabled=true;n.textContent='Đang gửi...';guiThuGV(c.dong,function(){xemCV(c.dong)})};
@@ -951,7 +951,7 @@ function suaCV(dongSo){
    truong('Kết quả xử lý','<textarea id="f_kq">'+e(c.ketQua||'')+'</textarea>',1)+
    truong('File kết quả',inp('f_fkq',c.fileKQ,'url','placeholder="Link tệp kết quả trên Drive"'),1)+
    truong('Ghi chú','<textarea id="f_gc">'+e(c.ghiChu||'')+'</textarea>',1)+
-   (xemHet()?'<div class="full"><label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" id="f_gui" style="width:auto"> 📧 Lưu xong gửi thư giao việc (thư có nút "Thêm vào Google Lịch"; đang chạy thử: chỉ gửi về mail anh)</label></div>':'')+
+   (xemHet()?'<div class="full"><label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" id="f_gui" style="width:auto"> 📧 Lưu xong gửi thư giao việc (thư có nút "Thêm vào Google Lịch")</label></div>':'')+
    '</div><div class="chan">'+(c.link?'<a class="btn phu" href="'+e(c.link)+'" target="_blank">Mở văn bản</a>':'')+(c.fileKQ?'<a class="btn phu" href="'+e(c.fileKQ)+'" target="_blank">Mở kết quả</a>':'')+'<button class="btn phu" onclick="'+(c.dong?'xemCV('+c.dong+')':'dong()')+'">Hủy</button><button class="btn" id="luu">Lưu</button></div>');
   $('f_tt').onchange=function(){if(this.value===dm.xong)$('f_td').value=100};
   $('f_lam').onchange=function(){var cb=dm.canBo.filter(function(x){return x.ten===$('f_lam').value})[0];if(cb&&cb.to)$('f_to').value=cb.to};
@@ -1062,7 +1062,7 @@ function veTraCuu(){
 function veTim(){
   var L=LOC;
   $('v4').innerHTML='<div class="loc"><input id="tq" placeholder="Gõ số ký hiệu, trích yếu, tên việc, người, cơ quan... (gõ không dấu cũng được)" value="'+e(L.tq||'')+'">'+
-   '<select id="tl"><option value="">Tất cả</option>'+(xemHet()?'<option value="cv"'+(L.tl==='cv'?' selected':'')+'>Công việc</option><option value="den"'+(L.tl==='den'?' selected':'')+'>Văn bản đến</option>':'')+'<option value="di"'+(L.tl==='di'?' selected':'')+'>Văn bản đi</option></select>'+
+   '<select id="tl"><option value="">Tất cả</option>'+(xemHet()?'<option value="cv"'+(L.tl==='cv'?' selected':'')+'>Công việc</option>':'')+'<option value="den"'+(L.tl==='den'?' selected':'')+'>Văn bản đến</option>'+'<option value="di"'+(L.tl==='di'?' selected':'')+'>Văn bản đi</option></select>'+
    '<input id="tt1" type="date" title="Từ ngày" value="'+e(L.tt1||'')+'" style="flex:0 0 150px;min-width:0"><input id="tt2" type="date" title="Đến ngày" value="'+e(L.tt2||'')+'" style="flex:0 0 150px;min-width:0"></div><div id="tkq"></div>';
   ['tq','tl','tt1','tt2'].forEach(function(id){$(id).oninput=locTim});locTim();$('tq').focus();
 }
@@ -1134,7 +1134,7 @@ function veHuongDan(){
    qt&&['Lịch & tiến độ',['Lịch tháng: hạn công việc và hạn xử lý văn bản đến theo màu (đỏ quá hạn, vàng sắp hạn, xanh còn hạn).','Kanban: kéo thẻ sang cột khác để đổi trạng thái; trên điện thoại chọn ở ô cuối thẻ. Lỡ tay thì bấm "Hoàn tác" trên thông báo trong 10 giây.','Gantt: thanh từ ngày giao đến hạn chót, phần đậm là % tiến độ, vạch đỏ là hôm nay.']],
    ['Văn bản đi',['Bộ phận: thêm dự thảo, tải tệp; khi đã ký thì tải bản đã ký và chọn "Đã ký, chờ cấp số". App báo Văn thư qua email.','Văn thư bấm Cấp số: app cấp số theo loại, đổi tên tệp và báo lại người soạn.','Chỉ văn bản "Đã ban hành" mới có số; Hủy thì dòng bị gạch ngang.']],
    ['Tra cứu & báo cáo',['Tra cứu: gõ một phần số ký hiệu, trích yếu, tên việc hoặc tên người (không dấu cũng được), có thể lọc theo loại và khoảng ngày; bấm kết quả để mở.'].concat(qt?['Báo cáo: chọn kỳ (tháng, quý, năm, năm học hoặc tùy chọn) để xem số văn bản đến/đi theo loại, công việc theo người và tổ, tỷ lệ đúng hạn; bấm "In báo cáo" để in hoặc lưu PDF.']:[])],
-   qt&&['Thư giao việc + Google Lịch',['Trong form công việc nhập Giờ bắt đầu, Giờ kết thúc, Địa điểm (ví dụ lịch họp 13:00 ngày 18/12). Lịch Google của anh tạo sự kiện đúng giờ đó.','Tick "📧 Lưu xong gửi thư giao việc", hoặc mở công việc và bấm "📧 Gửi thư giao việc" để xem trước rồi gửi. Thư có nút "📅 Thêm vào Google Lịch": người nhận bấm, kiểm tra rồi bấm Lưu là lịch nhắc vào điện thoại.','Đang chạy thử: thư chỉ gửi về mail anh, đầu thư ghi sẽ gửi cho ai khi chạy thật.']],
+   qt&&['Thư giao việc + Google Lịch',['Trong form công việc nhập Giờ bắt đầu, Giờ kết thúc, Địa điểm (ví dụ lịch họp 13:00 ngày 18/12). Lịch Google của anh tạo sự kiện đúng giờ đó.','Tick "📧 Lưu xong gửi thư giao việc", hoặc mở công việc và bấm "📧 Gửi thư giao việc" để xem trước rồi gửi. Thư có nút "📅 Thêm vào Google Lịch": người nhận bấm, kiểm tra rồi bấm Lưu là lịch nhắc vào điện thoại.']],
    qt&&['Email nhắc việc',['7 giờ sáng mỗi ngày app gửi một thư tổng hợp (việc quá hạn, sắp hạn, văn bản chưa giao, văn bản chờ cấp số) về email ở ô J3 trang Danh mục (trống = email chủ file). Không có việc thì không gửi.','Nút "📧 Gửi email nhắc ngay" ở Tổng quan: xem trước nội dung thư, bấm "Gửi thư này" mới gửi.']],
    qt&&['Danh mục và cài đặt (trong Google Sheet)',['Trang Danh mục: cán bộ, tổ, loại việc, trạng thái (giữ nguyên thứ tự), ưu tiên, mức độ văn bản (cột G), lãnh đạo chỉ đạo (cột H).','J2: số ngày cảnh báo trước hạn. J3: email nhận nhắc việc.','Trang Người dùng: quyền Quản trị / Ban giám hiệu / Bộ phận / Khóa và link cá nhân của từng người.','Hạn dùng link: cột H trang Người dùng (trống = không hạn). Ô J2 trang Người dùng là số ngày hiệu lực đặt sẵn khi tạo hoặc đổi mã (trống = không đặt hạn). Link hết hạn thì người dùng không vào được; Tổng quan của Quản trị báo trước 7 ngày.','Sao lưu: 6 giờ sáng Chủ nhật hằng tuần app tạo một bản sao file Sheet trong thư mục "Sao lưu - Quản lý công việc" (cùng thư mục với file), giữ 8 bản gần nhất. Nút "💾 Sao lưu ngay" ở Tổng quan để sao lưu bất cứ lúc nào.']]
   ].filter(Boolean);
@@ -1164,7 +1164,7 @@ function veLich(){
   var y=+THANG.slice(0,4),m=+THANG.slice(5,7),dau=new Date(y,m-1,1),lui=(dau.getDay()+6)%7,bd=iso(new Date(y,m-1,1-lui)),ev={};
   function them(ng,h){(ev[ng]=ev[ng]||[]).push(h)}
   cvLoc().forEach(function(c){if(c.han)them(c.han,'<span class="ev '+canhBaoCV(c).k+'" title="'+e(c.ten+' · '+c.nguoiLam+' · '+c.trangThai)+'" onclick="xemCV('+c.dong+')">'+e(c.ten)+'</span>')});
-  if(!LOC.to)D.den.forEach(function(v){if(v.han&&(!LOC.ng||v.nguoiXuLy===LOC.ng))them(v.han,'<span class="ev vb '+canhBaoDen(v).k+'" title="'+e(v.soKH+' · '+v.trichYeu)+'" onclick="xemDen('+v.dong+')">📥 '+e((v.soKH||'Đến số '+v.so)+' '+v.trichYeu)+'</span>')});
+  if(!LOC.to)D.den.forEach(function(v){if(v.han&&(xemHet()||v.lienQuan)&&(!LOC.ng||v.nguoiXuLy===LOC.ng))them(v.han,'<span class="ev vb '+canhBaoDen(v).k+'" title="'+e(v.soKH+' · '+v.trichYeu)+'" onclick="xemDen('+v.dong+')">📥 '+e((v.soKH||'Đến số '+v.so)+' '+v.trichYeu)+'</span>')});
   var o='',ds='',thu=['T2','T3','T4','T5','T6','T7','CN'];
   for(var i=0;i<42;i++){var s=themNgay(bd,i),trong=s.slice(0,7)===THANG;
     if(i>=28&&i%7===0&&!trong)break;
@@ -1557,7 +1557,7 @@ suaCV=function(dongSo){suaCVGoc(dongSo);var tt=$('f_tt');if(!tt)return;var c=D.c
   o.parentNode.insertBefore(div.firstChild,o.nextSibling);
 };
 var goiGoc=goi;
-goi=function(ham,arg,ok){if(ham==='apiLuuCongViec'&&arg&&$('f_lap')&&$('modal').classList.contains('on'))arg.lapLai=$('f_lap').value;
+goi=function(ham,arg,ok){if(ham==='apiLuuCongViec'&&arg&&$('f_gui')&&$('f_gui').checked&&$('modal').classList.contains('on'))arg._thu=1;if(ham==='apiLuuCongViec'&&arg&&$('f_lap')&&$('modal').classList.contains('on'))arg.lapLai=$('f_lap').value;
   var n=D&&D.congViec?D.congViec.length:0;
   return goiGoc(ham,arg,function(r){ok(r);if(ham==='apiLuuCongViec'&&Array.isArray(r)&&r.length>n&&arg&&arg.dong&&arg.lapLai)toast('Đã hoàn thành và tạo kỳ tiếp theo ('+arg.lapLai.toLowerCase()+').')})};
 var xemCVGoc=xemCV;
@@ -1585,7 +1585,7 @@ var MO_TA={
  bangtt:['Bảng trạng thái','Xem công việc theo trạng thái; kéo thẻ hoặc chọn trạng thái để cập nhật.'],
  lich:['Lịch công việc','Chọn một ngày để xem các nhiệm vụ đến hạn.'],
  tiendo:['Tiến độ','Biểu đồ Gantt: từ ngày giao đến hạn, kèm % tiến độ.'],
- den:['Văn bản đến','Vào sổ, giao việc và theo dõi hạn xử lý văn bản đến.'],
+ den:['Văn bản đến','Tra cứu và theo dõi hạn xử lý văn bản đến.'],
  di:['Văn bản đi','Theo dõi trạng thái phát hành, cấp số và tệp văn bản đi.'],
  tracuu:['Tra cứu & báo cáo','Tìm văn bản, lập báo cáo theo kỳ và xem hướng dẫn.']};
 var veGoc0=veGoc;
@@ -1648,7 +1648,7 @@ veLich=function(){
   var tdv=$('tdv');if(!tdv)return;
   tdv.querySelectorAll('.lich .o').forEach(function(o,i){var s=themNgay(bd,i);o.setAttribute('data-d',s);if(s===NGAY_CHON)o.classList.add('chon');
     o.onclick=function(ev){if(ev.target.closest('.ev'))return;NGAY_CHON=s;veTD()}});
-  var s=NGAY_CHON,cv=cvLoc().filter(function(c){return c.han===s}),vb=LOC.to?[]:D.den.filter(function(v){return v.han===s&&(!LOC.ng||v.nguoiXuLy===LOC.ng)});
+  var s=NGAY_CHON,cv=cvLoc().filter(function(c){return c.han===s}),vb=LOC.to?[]:D.den.filter(function(v){return v.han===s&&(xemHet()||v.lienQuan)&&(!LOC.ng||v.nguoiXuLy===LOC.ng)});
   var h='<div class="khoi ngaychon"><div class="nch"><h3>Ngày '+ngayVN(s)+(s===D.homNay?' (hôm nay)':'')+'</h3>'+(xemHet()?'<button class="btn phu" onclick="themNgayCV(\''+s+'\')">+ Thêm nhiệm vụ</button>':'')+'</div>'+
    (cv.length||vb.length?cv.map(function(c){return '<div class="dong-nho" style="cursor:pointer" onclick="xemCV('+c.dong+')"><div><b>'+e(c.ten)+'</b><div class="mo">'+e(c.nguoiLam)+(c.gioBD?' · '+e(c.gioBD):'')+(c.diaDiem?' · '+e(c.diaDiem):'')+'</div></div><div>'+nhanTT(c.trangThai)+'</div></div>'}).join('')+
      vb.map(function(v){return '<div class="dong-nho" style="cursor:pointer" onclick="xemDen('+v.dong+')"><div>📥 <b>'+e(v.soKH)+'</b> '+e(v.trichYeu)+'<div class="mo">Hạn xử lý · '+e(v.nguoiXuLy)+'</div></div></div>'}).join('')
@@ -1803,7 +1803,7 @@ veMenu=function(){
   if(D&&D.toi){
     khoiDong35();
     var co=function(id){return MENU.some(function(m){return m.id===id})};
-    if(laTT())MENU=MENU.filter(function(m){return ['nguoidung','nhom'].concat((D.den||[]).length?[]:['den']).indexOf(m.id)<0});
+    if(laTT())MENU=MENU.filter(function(m){return ['nguoidung','nhom'].indexOf(m.id)<0});
     if(!co('viectoi')){var i=MENU.map(function(m){return m.id}).indexOf('tongquan');MENU=MENU.slice(0,i+1).concat([MUC_TOI],MENU.slice(i+1))}
     if(xemHet()&&!co('baocao')){var j=MENU.map(function(m){return m.id}).indexOf('tracuu');MENU=j<0?MENU.concat([MUC_BC]):MENU.slice(0,j).concat([MUC_BC],MENU.slice(j))}
     if(laQTBGH()&&!co('mau')){var l=MENU.map(function(m){return m.id}).indexOf('nhom');MENU=l<0?MENU.concat([MUC_MAU]):MENU.slice(0,l+1).concat([MUC_MAU],MENU.slice(l+1))}
@@ -2002,22 +2002,22 @@ Object.assign(QUYEN_MT,{
  'Quản trị':'Toàn quyền: người dùng, nhóm, cấp số văn bản đi, sao lưu, nhật ký, mẫu nhiệm vụ, gửi nhắc.',
  'Hiệu trưởng':'Xem tất cả việc và VB đến/đi; giao việc cho mọi người; chỉ đạo VB đến; xác nhận "Đã ký" VB đi; thống kê toàn trường; xem nhật ký thay đổi. Không sửa người dùng, không cấp số.',
  'Phó Hiệu trưởng':'Xem tất cả; giao việc cho mọi người; cập nhật VB đến mình được giao chỉ đạo; xác nhận "Đã ký" VB mình ký; thống kê toàn trường. Không sửa việc do Hiệu trưởng giao.',
- 'Tổ trưởng':'Xem, giao và sửa việc trong tổ; thống kê tổ; xem VB đến đã giao cho người trong tổ.',
- 'Tổ phó':'Xem việc của tổ (chỉ xem); cập nhật việc của mình; xem VB đến gắn với việc của tổ.',
- 'Nhân viên':'Việc của tôi; xem VB đến gắn với việc mình; soạn VB đi của mình và báo chờ cấp số.',
- 'Giáo viên':'Việc của tôi (cập nhật, nộp file, trao đổi); xem VB đến gắn với việc mình; tra cứu VB đi của mình.'});
+ 'Tổ trưởng':'Xem, giao và sửa việc trong tổ; thống kê tổ; xem sổ VB đến, VB đi.',
+ 'Tổ phó':'Xem việc của tổ (chỉ xem); cập nhật việc của mình; xem sổ VB đến, VB đi.',
+ 'Nhân viên':'Việc của tôi; xem sổ VB đến, VB đi; soạn VB đi của mình và báo chờ cấp số.',
+ 'Giáo viên':'Việc của tôi (cập nhật, nộp file, trao đổi); xem sổ VB đến, VB đi.'});
 // Nhãn vai trò ở thanh đầu trang
 var veTopbar36=veTopbar;veTopbar=function(){veTopbar36();var t=vt();if(!t||t===D.toi.quyen)return;
   [].slice.call(document.querySelectorAll('.topbar small,.mhead small,.nguoi small,.user small')).forEach(function(x){if(x.textContent.trim()===D.toi.quyen)x.textContent=t})};
 // Menu: VB đến chỉ xem cho người ngoài BGH khi có văn bản liên quan
 var MUC_DEN36=MENU_DU.filter(function(m){return m.id==='den'})[0];
 var veMenu36=veMenu;veMenu=function(){
-  if(D&&D.toi&&!laQTBGH()&&MUC_DEN36&&(D.den||[]).length&&!MENU.some(function(m){return m.id==='den'})){
+  if(D&&D.toi&&!laQTBGH()&&MUC_DEN36&&!MENU.some(function(m){return m.id==='den'})){
     var i=MENU.map(function(m){return m.id}).indexOf('di');MENU=i<0?MENU.concat([MUC_DEN36]):MENU.slice(0,i).concat([MUC_DEN36],MENU.slice(i))}
   veMenu36()};
 function coSuaDen(v){return laQTBGH()&&(!laPHT()||(v&&v.lanhDao===D.toi.ten))}
 var veDen36=veDen;veDen=function(){veDen36();if(!laQTBGH()||laPHT()){var b=document.querySelector('#main .top .btn');if(b&&/suaDen/.test(b.getAttribute('onclick')||''))b.remove()}
-  if(!laQTBGH()){[].slice.call(document.querySelectorAll('#main p')).forEach(function(p){if(/^Vào sổ, giao việc/.test(p.textContent))p.textContent='Văn bản đến liên quan đến công việc của '+(laTT()||laTP()?'tổ':'anh/chị')+'.'});var t=document.querySelector('#main .top');if(t&&!document.querySelector('.ghichu36'))t.insertAdjacentHTML('afterend','<div class="ghichu36">Chỉ hiện văn bản đến gắn với công việc của '+(laTT()||laTP()?'tổ':'anh/chị')+' (chỉ xem).</div>')}};
+  if(!laQTBGH()){[].slice.call(document.querySelectorAll('#main p')).forEach(function(p){if(/^Vào sổ, giao việc/.test(p.textContent))p.textContent='Sổ văn bản đến của trường.'});var t=document.querySelector('#main .top');if(t&&!document.querySelector('.ghichu36'))t.insertAdjacentHTML('afterend','<div class="ghichu36">Sổ văn bản đến của trường, anh/chị chỉ xem.</div>')}};
 var xemDen36=xemDen;xemDen=function(d){xemDen36(d);var v=D.den.filter(function(x){return x.dong===d})[0];if(coSuaDen(v))return;
   [].slice.call(document.querySelectorAll('#hop .chan button')).forEach(function(b){var o=b.getAttribute('onclick')||'';if(b.id==='xgiao'||/suaDen|zaloDen/.test(o))b.remove()})};
 // Công việc: Phó HT không sửa việc Hiệu trưởng giao
@@ -2476,7 +2476,7 @@ var goi44=goi;goi=function(ham,arg,ok){
   if(GN.kieu==='nhieu'&&!x.ten.length)return loi('anh/chị chưa chọn người.');
   google.script.run.withSuccessHandler(function(r){GN={kieu:'mot',ten:[],nhom:''};BAN=false;
       var g=window.guiThuGV;window.guiThuGV=function(){};try{ok(r.cv)}finally{window.guiThuGV=g}
-      toast('Đã giao cho '+r.tao.length+' người'+(r.bo.length?' (bỏ '+r.bo.length+' người đã có việc này)':'')+(r.zalo.length?', nhắn Zalo '+r.zalo.length+' người':'')+(r.thu.length?', gửi thư '+r.thu.length+' người':'')+(r.thuBo||r.zaloThu.length?'. Đang chạy thử nên chưa gửi cho thầy cô.':'.'))})
+      toast('Đã giao cho '+r.tao.length+' người'+(r.bo.length?' (bỏ '+r.bo.length+' người đã có việc này)':'')+(r.zalo.length?', nhắn Zalo '+r.zalo.length+' người':'')+(r.thu.length?', gửi thư '+r.thu.length+' người':'')+(r.thuBo||r.zaloThu.length?'. Có người chưa gửi được thư.':'.'))})
     .withFailureHandler(function(err){loi(err&&err.message||err)}).apiGiaoNhieu(K,x)};
 })();
 
@@ -2804,7 +2804,19 @@ function hoSoSua(s){var nut=$('bGui');nut.disabled=true;$('bLoi').innerHTML='';
     $('bThan').oninput=dem;$('bThan').onchange=dem;dem()},
    function(t){if($('bGui')===nut)$('bThan').innerHTML='<div class="full bc-loi">'+e(t)+'</div>'})}
 function daSua(){var du={};$('bThan').querySelectorAll('[data-o]').forEach(function(d){var o=$('h_'+d.dataset.o);if(o.value.trim()!==o.dataset.goc.trim())du[d.dataset.o]=o.value.trim()});return du}
-function nhanDN(ds){DN=ds;if(HS)HS.cho=ds.filter(function(x){return x.tt==='Chờ duyệt'}).length}
+function nhanDN(ds){DN=ds;if(HS)HS.cho=ds.filter(function(x){return x.tt==='Chờ duyệt'}).length;
+  if(laQT()&&D.hsTB){D.hsTB=D.hsTB.filter(function(t){return t.tt!=='Chờ duyệt'||ds.some(function(x){return x.id===t.id&&x.tt==='Chờ duyệt'})})}}
+/* ---------- Thông báo trong app: chuông ---------- */
+function khoaTB(t){return t.id+t.tt+t.tg}
+var thongBao0=thongBao;thongBao=function(){var ds=thongBao0();if(!D||!D.toi||!D.hsTB)return ds;var kh=khoTB().hs||[];
+  return D.hsTB.map(function(t){var cho=t.tt==='Chờ duyệt';return {moi:cho||kh.indexOf(khoaTB(t))<0?1:0,ic:cho?'🎓':t.tt==='Đã duyệt'?'✅':t.tt==='Từ chối'?'❌':'↩️',
+    t:cho?'Đề nghị học sinh chờ duyệt · '+t.lop:'Đề nghị '+t.id+': '+(t.phan?'đã duyệt một phần':t.tt.toLowerCase()),nd:t.loai+': '+t.ten+(cho?' · '+t.nguoi+' gửi':' · '+t.lop),mo:'hsdn:0',tg:t.tg}})
+    .concat(ds).sort(function(a,b){return (b.moi-a.moi)||String(b.tg||'').localeCompare(String(a.tg||''))})};
+var daDocTB0=daDocTB;daDocTB=function(){daDocTB0();if(D.hsTB){var kh=khoTB();kh.hs=D.hsTB.map(khoaTB);luuKhoTB(kh)}};
+function moDN(){THE='dn';DN=null;KT=null;if(TRANG==='hocsinh')ve();else den('hocsinh')}
+var moMuc0=moMuc;moMuc=function(s){if(String(s).indexOf('hsdn')===0){dong();CU=true;moDN();return}moMuc0(s)};
+/* Bấm thông báo của điện thoại: mở thẳng thẻ Đề nghị */
+if(location.hash==='#hocsinh'){var lanH=0,ivH=setInterval(function(){if(window.D&&D.toi){clearInterval(ivH);history.replaceState(null,'',location.pathname+location.search);if(duoc())moDN()}else if(++lanH>240)clearInterval(ivH)},500)}
 /* Đề nghị vừa ghi (hay vừa hoàn tác) có ngày nằm trong tháng đã chốt thì nhắc chốt lại */
 function nhacChot(id){var x=(DN||[]).filter(function(y){return y.id===id})[0],n='';if(x)x.doi.forEach(function(d){if(d.k==='ngay'&&x.loai!=='sua'||d.k==='tuNgay')n=d.moi.split('/').reverse().join('-')});
   var t={};if(n&&HS)(HS.daChot||[]).forEach(function(c){if(c>=n)t[tenThang(c)]=1});t=Object.keys(t);return t.length?'. Tháng '+t.join(', ')+' đã chốt rồi, anh/chị chốt lại':''}
@@ -3011,6 +3023,37 @@ window.tkMo=function(nut){
 document.addEventListener('click',function(ev){if(!ev.target.closest('#tkMenu,.tk-nut'))dong()});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape')dong()});
 window.addEventListener('scroll',dong,{passive:true});window.addEventListener('resize',dong);
+})();
+
+</script>
+<script>
+/* ===== Thông báo toàn app (24/12/2026): chuông đọc trang "Thông báo" trên máy chủ ===== */
+(function(){
+function khoaHS(t){return t.id+t.tt+t.tg}
+/* Việc mới và bình luận: chuông cũ đã có khi việc nằm trong Việc của tôi, không hiện hai lần */
+function hien(t,ds){var m=/^moi:(.+)$/.exec(t.g);return !(m&&(D.viecToi||[]).some(function(c){return c.ma===m[1]&&ds.some(function(x){return x.mo==='cv:'+c.dong})}))}
+var tb0=thongBao;thongBao=function(){var ds=tb0();if(!D||!D.toi||!D.tb)return ds;var moc=khoTB().tb||'';
+  return D.tb.filter(function(t){return hien(t,ds)}).map(function(t){var m=String(t.t).match(/^(\S+)\s+([\s\S]*)$/)||['','🔔',t.t];return {moi:t.tg>moc?1:0,ic:m[1],t:m[2],nd:t.b.replace(/\n/g,' · '),mo:'tb:'+t.mo,tg:t.tg}})
+    .concat(ds).sort(function(a,b){return (b.moi-a.moi)||String(b.tg||'').localeCompare(String(a.tg||''))})};
+var doc0=daDocTB;daDocTB=function(){doc0();if(D.tb&&D.tb.length){var kh=khoTB();kh.tb=D.tb[0].tg;luuKhoTB(kh)}};
+function moDuoc(mo){var p=String(mo).split(':'),v=p.slice(1).join(':'),d=Number(v),co=function(a){return (a||[]).some(function(x){return x.dong===d})};
+  if(p[0]==='cvma'){var c=(D.congViec||[]).filter(function(x){return x.ma===v})[0];if(c&&xemHet()){xemCV(c.dong);return true}c=c||(D.viecToi||[]).filter(function(x){return x.ma===v})[0];if(c){moViecToi(c.dong);return true}return false}
+  if(p[0]==='den'){if(!d){if(MENU.some(function(m){return m.id==='den'})){den('den');return true}return false}if(!co(D.den))return false;xemDen(d);return true}
+  if(p[0]==='di'){if(!co(D.di))return false;xemDi(d);return true}
+  if(p[0]==='bc'){den('thubc');return true}
+  if(p[0]==='lich'){den('lichtoi');return true}
+  if(p[0]==='hsdn'){moMuc('hsdn:0');return true}
+  return false}
+var mo0=moMuc;moMuc=function(s){s=String(s);if(s.indexOf('tb:')!==0)return mo0(s);var mo=s.slice(3);dong();veTopbar();if(!mo||moDuoc(mo))return;
+  toast('Đang mở...');google.script.run.withSuccessHandler(function(d){D=d;ve();if(!moDuoc(mo))toast('Mục này không còn, hoặc anh/chị chưa có quyền mở.')}).withFailureHandler(function(x){toast('Có lỗi: '+(x&&x.message||x))}).apiTaiDuLieu(K)};
+/* App đang mở thì 5 phút hỏi lại một lần, và khi quay lại app */
+var LUC=Date.now();
+function chuong(){var n=thongBao().filter(function(x){return x.moi}).length;document.querySelectorAll('.chuong').forEach(function(c){var b=c.querySelector('b');if(!n){if(b)b.remove();return}if(!b){b=document.createElement('b');c.appendChild(b)}b.textContent=n>99?'99+':n})}
+window.hoiTB=function(ngay){if(!window.D||!D.toi||!D.tb||document.hidden||(ngay!==1&&Date.now()-LUC<240000))return;LUC=Date.now();
+  google.script.run.withSuccessHandler(function(r){if(!r||!D||!D.tb)return;var cu=D.tb.length?D.tb[0].tg:'',cuHS=(D.hsTB||[]).map(khoaHS),moi=r.tb.filter(function(t){return t.tg>cu}),moiHS=(r.hs||[]).filter(function(t){return cuHS.indexOf(khoaHS(t))<0});
+    D.tb=r.tb;D.hsTB=r.hs||[];chuong();
+    if(moi.length)toast(moi[0].t+(moi.length>1?' (và '+(moi.length-1)+' thông báo khác)':''));else if(moiHS.length)toast('🎓 Có thông báo mới ở mục Học sinh. Bấm chuông để xem.')}).withFailureHandler(function(){}).apiTB(K)};
+setInterval(hoiTB,300000);document.addEventListener('visibilitychange',hoiTB);
 })();
 
 </script>
