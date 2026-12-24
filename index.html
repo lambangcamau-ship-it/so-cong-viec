@@ -788,15 +788,15 @@ function khoiVaiTro(){
   }
   if(laQT()){
     var sl=D.saoLuu||{},c=sl.cuoi,ms=D.maSapHet||[];
-    h+='<div class="khoi"><h3>💾 Sao lưu dữ liệu</h3><div class="dong-nho"><div>'+(c?'Lần gần nhất: <b>'+e(c.t)+'</b> · <a href="'+e(c.url)+'" target="_blank">Mở bản sao</a> · <a href="'+e(c.thuMuc)+'" target="_blank">Thư mục sao lưu</a>':'Chưa có bản sao lưu nào.')+
-     '<div class="mo">'+(sl.lich?'Tự động sao lưu 6 giờ sáng Chủ nhật hằng tuần, giữ 8 bản gần nhất.':'Chưa bật sao lưu tự động. Bấm "Sao lưu ngay" để sao lưu và bật lịch hằng tuần.')+'</div></div>'+
+    h+='<div class="khoi"><h3>💾 Sao lưu dữ liệu</h3><div class="dong-nho"><div>'+(c?'Lần gần nhất: <b>'+e(c.t)+'</b> · <a href="'+e(c.url)+'" target="_blank">Bản sao Sổ công việc</a> · '+(c.hs&&c.hs.url?'<a href="'+e(c.hs.url)+'" target="_blank">Bản sao Sheet học sinh</a>'+(c.hs.t!==c.t?' ('+e(c.hs.t)+')':'')+' · ':'')+'<a href="'+e(c.thuMuc)+'" target="_blank">Thư mục sao lưu</a>':'Chưa có bản sao lưu nào.')+(c&&c.hs&&c.hs.loi?'<div class="loi">Chưa sao lưu được Sheet học sinh: '+e(c.hs.loi)+'</div>':'')+
+     '<div class="mo">'+(sl.lich?'Tự động sao lưu Sheet Sổ công việc và Sheet học sinh 6 giờ sáng Chủ nhật hằng tuần, mỗi Sheet giữ 8 bản gần nhất.':'Chưa bật sao lưu tự động. Bấm "Sao lưu ngay" để sao lưu và bật lịch hằng tuần.')+'</div></div>'+
      '<div><button class="btn phu" id="nutSL" onclick="saoLuuNgay()">💾 Sao lưu ngay</button></div></div>'+
      (ms.length?'<div class="dong-nho"><div>⏳ Link cá nhân '+ms.map(function(x){return '<b>'+e(x.ten)+'</b> '+(x.het?'<span class="nhan n-do">đã hết hạn '+ngayVN(x.han)+'</span>':'<span class="nhan n-vang">hết hạn '+ngayVN(x.han)+'</span>')}).join(', ')+'<div class="mo">Gia hạn: sửa ngày ở cột H trang Người dùng, hoặc chọn dòng rồi dùng menu Đổi mã.</div></div></div>':'')+'</div>';
   }
   return h;
 }
 function saoLuuNgay(){var b=$('nutSL');b.disabled=true;b.textContent='Đang sao lưu...';
-  goi('apiSaoLuuNgay',null,function(r){D.saoLuu=r;toast('Đã sao lưu lúc '+(r.cuoi&&r.cuoi.t||''));if(TRANG==='tongquan')ve()})}
+  goi('apiSaoLuuNgay',null,function(r){D.saoLuu=r;toast(r.cuoi&&r.cuoi.hs&&r.cuoi.hs.loi?'Đã sao lưu Sổ công việc, chưa sao lưu được Sheet học sinh: '+r.cuoi.hs.loi:'Đã sao lưu lúc '+(r.cuoi&&r.cuoi.t||''));if(TRANG==='tongquan')ve()})}
 function veTongQuan(){
   if(!xemHet())return veTQBoPhan();
   var cv=D.congViec,dm=D.danhMuc,dem={};
@@ -1209,7 +1209,7 @@ function veHuongDan(){
    ['Tra cứu & báo cáo',['Tra cứu: gõ một phần số ký hiệu, trích yếu, tên việc hoặc tên người (không dấu cũng được), có thể lọc theo loại và khoảng ngày; bấm kết quả để mở.'].concat(qt?['Báo cáo: chọn kỳ (tháng, quý, năm, năm học hoặc tùy chọn) để xem số văn bản đến/đi theo loại, công việc theo người và tổ, tỷ lệ đúng hạn; bấm "In báo cáo" để in hoặc lưu PDF.']:[])],
    qt&&['Thư giao việc + Google Lịch',['Trong form công việc nhập Giờ bắt đầu, Giờ kết thúc, Địa điểm (ví dụ lịch họp 13:00 ngày 18/12). Lịch Google của anh tạo sự kiện đúng giờ đó.','Tick "📧 Lưu xong gửi thư giao việc", hoặc mở công việc và bấm "📧 Gửi thư giao việc" để xem trước rồi gửi. Thư có nút "📅 Thêm vào Google Lịch": người nhận bấm, kiểm tra rồi bấm Lưu là lịch nhắc vào điện thoại.','Đang chạy thử: thư chỉ gửi về mail anh, đầu thư ghi sẽ gửi cho ai khi chạy thật.']],
    qt&&['Email nhắc việc',['7 giờ sáng mỗi ngày app gửi một thư tổng hợp (việc quá hạn, sắp hạn, văn bản chưa giao, văn bản chờ cấp số) về email ở ô J3 trang Danh mục (trống = email chủ file). Không có việc thì không gửi.','Nút "📧 Gửi email nhắc ngay" ở Tổng quan: xem trước nội dung thư, bấm "Gửi thư này" mới gửi.']],
-   qt&&['Danh mục và cài đặt (trong Google Sheet)',['Trang Danh mục: cán bộ, tổ, loại việc, trạng thái (giữ nguyên thứ tự), ưu tiên, mức độ văn bản (cột G), lãnh đạo chỉ đạo (cột H).','J2: số ngày cảnh báo trước hạn. J3: email nhận nhắc việc.','Trang Người dùng: quyền Quản trị / Ban giám hiệu / Bộ phận / Khóa và link cá nhân của từng người.','Hạn dùng link: cột H trang Người dùng (trống = không hạn). Ô J2 trang Người dùng là số ngày hiệu lực đặt sẵn khi tạo hoặc đổi mã (trống = không đặt hạn). Link hết hạn thì người dùng không vào được; Tổng quan của Quản trị báo trước 7 ngày.','Sao lưu: 6 giờ sáng Chủ nhật hằng tuần app tạo một bản sao file Sheet trong thư mục "Sao lưu - Quản lý công việc" (cùng thư mục với file), giữ 8 bản gần nhất. Nút "💾 Sao lưu ngay" ở Tổng quan để sao lưu bất cứ lúc nào.']]
+   qt&&['Danh mục và cài đặt (trong Google Sheet)',['Trang Danh mục: cán bộ, tổ, loại việc, trạng thái (giữ nguyên thứ tự), ưu tiên, mức độ văn bản (cột G), lãnh đạo chỉ đạo (cột H).','J2: số ngày cảnh báo trước hạn. J3: email nhận nhắc việc.','Trang Người dùng: quyền Quản trị / Ban giám hiệu / Bộ phận / Khóa và link cá nhân của từng người.','Hạn dùng link: cột H trang Người dùng (trống = không hạn). Ô J2 trang Người dùng là số ngày hiệu lực đặt sẵn khi tạo hoặc đổi mã (trống = không đặt hạn). Link hết hạn thì người dùng không vào được; Tổng quan của Quản trị báo trước 7 ngày.','Sao lưu: 6 giờ sáng Chủ nhật hằng tuần app tạo bản sao Sheet Sổ công việc và Sheet học sinh trong thư mục "Sao lưu - Quản lý công việc" (cùng thư mục với file), giữ 8 bản gần nhất. Nút "💾 Sao lưu ngay" ở Tổng quan để sao lưu bất cứ lúc nào.']]
   ].filter(Boolean);
   $('v4').innerHTML='<div class="hd">'+muc.map(function(m,i){return '<details'+(i===0?' open':'')+'><summary>'+e(m[0])+'</summary><ul>'+m[1].map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul></details>'}).join('')+'</div>';
 }
@@ -3273,7 +3273,7 @@ var GHI={
  hs:['Sheet học sinh','Danh sách học sinh, đối chiếu sĩ số, sổ biến động, bản chốt tháng. App TK dùng chung Sheet này.','Có số định danh, điện thoại, thông tin cha mẹ, chỉ chia sẻ cho người phụ trách.','Mở Sheet'],
  vb:['Thư mục văn bản','Tệp văn bản đến, văn bản đi, xếp theo năm và theo loại.','Đừng đổi tên hay chuyển thư mục, app đang lưu tệp vào đây.','Mở thư mục'],
  kq:['Thư mục tệp của app','Tệp kết quả công việc thầy cô nộp và tệp tải lên của bản cũ.','','Mở thư mục'],
- sl:['Thư mục sao lưu','Bản sao Sheet Sổ công việc, app tự tạo 6 giờ sáng Chủ nhật, giữ 8 bản gần nhất. Sheet học sinh không nằm trong bản sao này.','','Mở thư mục']};
+ sl:['Thư mục sao lưu','Bản sao Sheet Sổ công việc và Sheet học sinh, app tự tạo 6 giờ sáng Chủ nhật, mỗi Sheet giữ 8 bản gần nhất.','Có thông tin riêng của học sinh, không chia sẻ thư mục này. Đã chia sẻ thì app ngừng sao lưu Sheet học sinh.','Mở thư mục']};
 function link(u,t,c){return /^https:\/\/(docs|drive)\.google\.com\//.test(u)?'<a class="'+c+'" target="_blank" rel="noopener" href="'+e(u)+'">'+e(t)+'</a>':''}
 function tai(){if(DANG)return;DANG=true;LOI='';google.script.run.withSuccessHandler(function(r){DANG=false;DS=r;if(TRANG==='dulieu')ve()}).withFailureHandler(function(x){DANG=false;LOI=String(x&&x.message||x);if(TRANG==='dulieu')ve()}).apiDuLieuGoc(K)}
 function veDL(){var m=$('main'),h='<div class="top"><h2>Dữ liệu gốc</h2></div>';
