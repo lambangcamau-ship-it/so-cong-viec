@@ -774,7 +774,7 @@ function veTQBoPhan(){
   var chuaBH=dem(function(v){return v.trangThai==='Dự thảo'||v.trangThai==='Chờ ký'}),cho=dem(function(v){return v.trangThai===TT_CHO&&!v.so}),
       bh=dem(function(v){return !!v.so});
   mo.sort(function(a,b){return (a.han||'9999')<(b.han||'9999')?-1:1});
-  $('main').innerHTML='<div class="top"><h2>Tổng quan của tôi</h2><div class="dh"><span class="mo">Hôm nay '+ngayVN(D.homNay)+'</span>'+(laGV()?'':'<button class="btn" onclick="suaDi()">+ Thêm văn bản đi</button>')+'</div></div>'+khoiHanMa()+
+  $('main').innerHTML='<div class="top"><h2>Tổng quan của tôi</h2><div class="dh"><span class="mo">Hôm nay '+ngayVN(D.homNay)+'</span>'+(chiXemVB()?'':'<button class="btn" onclick="suaDi()">+ Thêm văn bản đi</button>')+'</div></div>'+khoiHanMa()+
    '<div class="kpis">'+kpi('Việc đang làm',mo.length,'','tongquan',{},vt.length+' việc được giao')+kpi('Quá hạn',qh.length,'do','tongquan',{})+kpi('Sắp đến hạn',sh.length,'vang','tongquan',{})+
    kpi('VB đi chưa ký',chuaBH,'','di',{})+kpi('Chờ cấp số',cho,'vang','di',{tt:TT_CHO})+kpi('Đã có số',bh,'la','di',{})+'</div>'+
    '<div class="grid2"><div class="khoi"><h3>✅ Việc của tôi</h3>'+
@@ -1216,7 +1216,7 @@ function veHuongDan(){
    qt&&['Văn bản đến',['Bấm "+ Thêm văn bản đến", tải tệp PDF/ảnh/Word: app tự đọc số ký hiệu, ngày, cơ quan, trích yếu (ô tô vàng). Kiểm tra lại rồi bấm Lưu; số đến tự cấp, tệp tự đổi tên theo quy tắc.','Có phụ lục thì chọn cùng lúc nhiều tệp: app nhận ra phụ lục và chèn link vào cột Phụ lục.','Chọn Mức độ (Thường/Khẩn/Thượng khẩn/Hỏa tốc), Lãnh đạo chỉ đạo, Người xử lý chính, Hạn xử lý.','Bấm "➕ Giao công việc từ văn bản này" để giao việc; bấm nhiều lần để giao nhiều việc. Cột Công việc tự hiện: Chưa giao việc / Đang xử lý (x/y) / Đã xử lý xong.']],
    qt&&['Công việc',['Mỗi việc có 1 người chủ trì và tối đa 2 người phối hợp, % tiến độ, kết quả xử lý, link file kết quả.','Có hạn chót thì app tự tạo nhắc trên Google Lịch (điện thoại cũng báo).','Chọn trạng thái Hoàn thành thì tiến độ tự thành 100% và ghi ngày hoàn thành.']],
    qt&&['Lịch & tiến độ',['Lịch tháng: hạn công việc và hạn xử lý văn bản đến theo màu (đỏ quá hạn, vàng sắp hạn, xanh còn hạn).','Kanban: kéo thẻ sang cột khác để đổi trạng thái; trên điện thoại chọn ở ô cuối thẻ. Lỡ tay thì bấm "Hoàn tác" trên thông báo trong 10 giây.','Gantt: thanh từ ngày giao đến hạn chót, phần đậm là % tiến độ, vạch đỏ là hôm nay.']],
-   laGV()?['Văn bản đến, văn bản đi',['Anh/chị xem được sổ văn bản đến và văn bản đi, bấm vào văn bản để mở tệp.','Cần thêm hoặc sửa văn bản, anh/chị liên hệ Văn thư.']]:['Văn bản đi',['Bộ phận: thêm dự thảo, tải tệp; khi đã ký thì tải bản đã ký và chọn "Đã ký, chờ cấp số". App báo Văn thư qua email.','Văn thư bấm Cấp số: app cấp số theo loại, đổi tên tệp và báo lại người soạn.','Chỉ văn bản "Đã ban hành" mới có số; Hủy thì dòng bị gạch ngang.']],
+   chiXemVB()?['Văn bản đến, văn bản đi',['Anh/chị xem được sổ văn bản đến và văn bản đi, bấm vào văn bản để mở tệp.','Cần thêm hoặc sửa văn bản, anh/chị liên hệ Văn thư.']]:['Văn bản đi',['Bộ phận: thêm dự thảo, tải tệp; khi đã ký thì tải bản đã ký và chọn "Đã ký, chờ cấp số". App báo Văn thư qua email.','Văn thư bấm Cấp số: app cấp số theo loại, đổi tên tệp và báo lại người soạn.','Chỉ văn bản "Đã ban hành" mới có số; Hủy thì dòng bị gạch ngang.']],
    ['Tra cứu & báo cáo',['Tra cứu: gõ một phần số ký hiệu, trích yếu, tên việc hoặc tên người (không dấu cũng được), có thể lọc theo loại và khoảng ngày; bấm kết quả để mở.'].concat(qt?['Báo cáo: chọn kỳ (tháng, quý, năm, năm học hoặc tùy chọn) để xem số văn bản đến/đi theo loại, công việc theo người và tổ, tỷ lệ đúng hạn; bấm "In báo cáo" để in hoặc lưu PDF.']:[])],
    qt&&['Thư giao việc + Google Lịch',['Trong form công việc nhập Giờ bắt đầu, Giờ kết thúc, Địa điểm (ví dụ lịch họp 13:00 ngày 18/12). Lịch Google của anh tạo sự kiện đúng giờ đó.','Tick "📧 Lưu xong gửi thư giao việc", hoặc mở công việc và bấm "📧 Gửi thư giao việc" để xem trước rồi gửi. Thư có nút "📅 Thêm vào Google Lịch": người nhận bấm, kiểm tra rồi bấm Lưu là lịch nhắc vào điện thoại.','Đang chạy thử: thư chỉ gửi về mail anh, đầu thư ghi sẽ gửi cho ai khi chạy thật.']],
    qt&&['Email nhắc việc',['7 giờ sáng mỗi ngày app gửi một thư tổng hợp (việc quá hạn, sắp hạn, văn bản chưa giao, văn bản chờ cấp số) về email ở ô J3 trang Danh mục (trống = email chủ file). Không có việc thì không gửi.','Nút "📧 Gửi email nhắc ngay" ở Tổng quan: xem trước nội dung thư, bấm "Gửi thư này" mới gửi.']],
@@ -1320,7 +1320,7 @@ function locDen(){
    '<div class="cards">'+arr.map(function(v){var c=canhBaoDen(v);return '<div class="card '+c.k+'" onclick="xemDen('+v.dong+')"><div class="t">'+e(v.soKH)+mucDo(v)+' · '+e(v.trichYeu)+'</div><div class="m"><span>Số đến '+e(v.so)+'</span>'+(v.tinhTrang?'<span>'+e(v.tinhTrang)+'</span>':'')+''+(v.ngayDen?'<span>📅 '+ngayVN(v.ngayDen)+'</span>':'')+(v.coQuan?'<span>'+e(v.coQuan)+'</span>':'')+nhan(c)+'</div>'+lkThe(v)+'</div>'}).join('')+'</div>'+nutThem(tat,'locDen');
 }
 function suaDen(dongSo){
-  if(laGV()){toast('Tài khoản giáo viên chỉ xem văn bản đến, văn bản đi. Cần thêm hoặc sửa văn bản, anh/chị liên hệ Văn thư.');return}
+  if(chiXemVB()){toast('Tài khoản của anh/chị chỉ xem văn bản đến, văn bản đi. Cần thêm hoặc sửa văn bản, anh/chị liên hệ Văn thư.');return}
   var dm=D.danhMuc,v=D.den.filter(function(x){return x.dong===dongSo})[0]||{ngayDen:D.homNay};
   moModal('<h3>'+(v.dong?'Văn bản đến số '+e(v.so):'Thêm văn bản đến')+'</h3><div class="form">'+oTaiTep()+
    truong('Số đến',inp('d_so',v.so||'Tự cấp khi lưu','text','readonly'))+truong('Ngày đến *',inp('d_nden',v.ngayDen,'date'))+
@@ -1382,7 +1382,7 @@ function locDi(){
    '<div class="cards">'+arr.map(function(v){return '<div class="card" onclick="xemDi('+v.dong+')"><div class="t">'+(e(v.soKH)||'Chưa lấy số')+hanChe(v)+' · '+e(v.trichYeu)+'</div><div class="m">'+nhanTT(v.trangThai)+'<span>'+e(v.tenLoai)+'</span>'+(v.ngay?'<span>📅 '+ngayVN(v.ngay)+'</span>':'')+(v.nguoiSoan?'<span>✍ '+e(v.nguoiSoan)+'</span>':'')+'</div>'+lkThe(v)+'</div>'}).join('')+'</div>'+nutThem(tat,'locDi');
 }
 function suaDi(dongSo){
-  if(laGV()){toast('Tài khoản giáo viên chỉ xem văn bản đến, văn bản đi. Cần thêm hoặc sửa văn bản, anh/chị liên hệ Văn thư.');return}
+  if(chiXemVB()){toast('Tài khoản của anh/chị chỉ xem văn bản đến, văn bản đi. Cần thêm hoặc sửa văn bản, anh/chị liên hệ Văn thư.');return}
   var dm=D.danhMuc,qt=laQT(),v=D.di.filter(function(x){return x.dong===dongSo})[0]||{trangThai:qt?TT_BH:'Dự thảo'};
   var coSo=!!v.so,khoa=khoaDi(v);
   var dsTT=qt?dm.trangThaiDi:dm.trangThaiDi.filter(function(t){return t!==TT_BH||v.trangThai===TT_BH});
@@ -2073,12 +2073,13 @@ function laHT(){return vt()==='Hiệu trưởng'}
 function laPHT(){return vt()==='Phó Hiệu trưởng'}
 function laTP(){return vt()==='Tổ phó'}
 function laGV(){return vt()==='Giáo viên'}
+function chiXemVB(){return !laQT()&&(laGV()||vt()==='Tổ trưởng')}
 Object.assign(QUYEN_MAU,{'Hiệu trưởng':'n-xanh','Phó Hiệu trưởng':'n-xanh','Tổ phó':'n-vang','Nhân viên':'n-la','Giáo viên':'n-la'});
 Object.assign(QUYEN_MT,{
  'Quản trị':'Toàn quyền: người dùng, nhóm, cấp số văn bản đi, sao lưu, nhật ký, mẫu nhiệm vụ, gửi nhắc.',
  'Hiệu trưởng':'Xem tất cả việc và VB đến/đi; giao việc cho mọi người; chỉ đạo VB đến; xác nhận "Đã ký" VB đi; thống kê toàn trường; xem nhật ký thay đổi. Không sửa người dùng, không cấp số.',
  'Phó Hiệu trưởng':'Xem tất cả; giao việc cho mọi người; cập nhật VB đến mình được giao chỉ đạo; xác nhận "Đã ký" VB mình ký; thống kê toàn trường. Không sửa việc do Hiệu trưởng giao.',
- 'Tổ trưởng':'Xem, giao và sửa việc trong tổ; thống kê tổ; xem sổ VB đến, VB đi.',
+ 'Tổ trưởng':'Xem, giao và sửa việc trong tổ; thống kê tổ; chỉ xem sổ VB đến, VB đi, không thêm, không sửa.',
  'Tổ phó':'Xem việc của tổ (chỉ xem); cập nhật việc của mình; xem sổ VB đến, VB đi.',
  'Nhân viên':'Việc của tôi; xem sổ VB đến, VB đi; soạn VB đi của mình và báo chờ cấp số.',
  'Giáo viên':'Việc của tôi (cập nhật, nộp file, trao đổi); chỉ xem sổ VB đến, VB đi, không thêm, không sửa.'});
@@ -2104,8 +2105,8 @@ var xemCV36=xemCV;xemCV=function(d){xemCV36(d);var c=D.congViec.filter(function(
 // Nhật ký thay đổi: Quản trị và Hiệu trưởng
 nutLS=function(so,d){return laQT()||laHT()?'<button class="btn phu" onclick="lichSu(\''+so+'\','+d+',this)">🕘 Lịch sử</button>':''};
 // Văn bản đi: giáo viên chỉ tra cứu; BGH xác nhận đã ký
-var veDi36=veDi;veDi=function(){veDi36();if(laGV()){var b=document.querySelector('#main .top .btn');if(b&&/suaDi/.test(b.getAttribute('onclick')||''))b.remove()}};
-var khoaDi36=khoaDi;khoaDi=function(v){return laGV()||khoaDi36(v)};
+var veDi36=veDi;veDi=function(){veDi36();if(chiXemVB()){var b=document.querySelector('#main .top .btn');if(b&&/suaDi/.test(b.getAttribute('onclick')||''))b.remove()}};
+var khoaDi36=khoaDi;khoaDi=function(v){return chiXemVB()||khoaDi36(v)};
 function coXacNhanKy(v){return D.toi.quyen==='Ban giám hiệu'&&v&&!v.so&&[TT_CHO,TT_BH,'Hủy'].indexOf(v.trangThai)<0&&(laHT()||v.nguoiKy===D.toi.ten)}
 var xemDi36=xemDi;xemDi=function(d){xemDi36(d);var v=D.di.filter(function(x){return x.dong===d})[0];if(!coXacNhanKy(v))return;
   var ch=document.querySelector('#hop .chan');if(ch)ch.insertAdjacentHTML('afterbegin','<button class="btn" style="background:#2F855A" id="xnKy">✍️ Xác nhận đã ký</button>');
