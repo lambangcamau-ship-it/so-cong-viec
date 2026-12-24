@@ -515,6 +515,21 @@ details.mo summary{cursor:pointer;padding:8px 0}
 .tk-ds{border:1px solid #E1E7EF;border-radius:10px;padding:4px;margin:10px 0 14px}
 @media print{.tk-menu{display:none!important}}
 
+/* Thu báo cáo: phiếu tạo yêu cầu */
+.bt{display:flex;flex-direction:column;gap:14px}.bt-o{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bt-o>label,.bt-nh{font-weight:600;font-size:14px}.bt .bt-goi{font-size:13px;font-weight:400}.bt-hai{align-items:end}
+.bt input:not([type=checkbox]),.bt select{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--vien);border-radius:8px;font-size:15px;font-family:inherit;background:var(--the);color:inherit;min-width:0}
+.bt-cot{display:flex;gap:8px;align-items:center;margin-bottom:6px}.bt-cot .bt-ten{flex:1}
+.bt-so,.bt .bt-tick{display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:400;font-size:14px;cursor:pointer;min-height:36px}.bt-tick{white-space:normal!important}
+.bt input[type=checkbox]{width:18px;height:18px;margin:0;flex:none}
+#btThem{align-self:flex-start}
+.bt-muc{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:8px 0 6px}.bt-ds{display:flex;flex-wrap:wrap;gap:6px}
+.bt-the{border:1px solid var(--vien);background:var(--the);color:inherit;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.bt-the.bat{background:#0B3A6E;border-color:#0B3A6E;color:#fff}
+#btTim{margin:8px 0}.bt-nguoi{max-height:170px;overflow:auto}
+.bt-hai{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+.bt-xem p{margin:8px 0;line-height:1.5}
+
 /* ===== Xem tệp văn bản trong app ===== */
 .xt{position:fixed;inset:0;z-index:9500;background:#4a5563;display:flex;flex-direction:column}
 .xt-dau{display:flex;align-items:center;gap:6px;background:#0B3A6E;color:#fff;padding:8px 10px;flex:none}
@@ -2580,7 +2595,7 @@ function theXem(x){var pt=x.soDon?Math.round(x.daNop*100/x.soDon):0;
    '<div class="mo">'+(x.kieu==='so'?'Số liệu':'Danh sách')+' · ⏰ Hạn '+hanTxt(x)+' · ✍️ '+e(x.nguoiYC)+'</div>'+
    '<div class="vtf"><div class="vtbar"><i style="width:'+pt+'%"></i></div><span class="mo">Đã nộp <b>'+x.daNop+'/'+x.soDon+'</b> '+(x.laLop?'lớp':'người')+'</span></div></div>'}
 function veBaoCao(){
-  var m=$('main'),top='<div class="top"><h2>Thu báo cáo</h2><button class="btn phu" onclick="BC=null;ve()">⟳ Tải lại</button></div>';
+  var m=$('main'),top='<div class="top"><h2>Thu báo cáo</h2>'+(duocTaoBC()?'<button class="btn" onclick="taoBC()">+ Tạo yêu cầu</button>':'')+'<button class="btn phu" onclick="BC=null;ve()">⟳ Tải lại</button></div>';
   if(!BC){m.innerHTML=top+'<div class="mo">Đang tải báo cáo...</div>';taiBC(function(){if(TRANG==='thubc')ve()});return}
   var toi=BC.toi.slice().sort(function(a,b){var k=function(x){return x.mo&&!x.daNop?0:x.mo?1:2};return k(a)-k(b)||String(a.han||'9').localeCompare(String(b.han||'9'))}),
       mo=BC.xem.filter(function(x){return x.mo}),dg=BC.xem.filter(function(x){return !x.mo}),h=top;
@@ -2588,7 +2603,7 @@ function veBaoCao(){
   if(BC.xem.length)h+='<h3 class="bc-h">📊 Yêu cầu báo cáo đang thu</h3><div class="vtds">'+(mo.length?mo.map(theXem).join(''):'<div class="mo">Không có yêu cầu nào đang thu.</div>')+'</div>'+
     (dg.length?'<details class="bc-dg"'+(MO_DONG?' open':'')+' ontoggle="BC_MO_DONG(this.open)"><summary>🔒 Đã đóng ('+dg.length+')</summary><div class="vtds">'+dg.map(theXem).join('')+'</div></details>':'');
   if(!toi.length&&!BC.xem.length)h+='<div class="rongdep"><div class="ric">'+SV('thubc')+'</div><b>Chưa có yêu cầu báo cáo nào</b><p>Khi Văn thư, Ban giám hiệu hoặc tổ trưởng cần anh/chị báo danh sách, số liệu, yêu cầu sẽ hiện ở đây để nộp ngay trên app (hoặc nhắn qua bot Zalo).</p></div>';
-  if(xemHet()||D.toi.quyen==='Tổ trưởng')h+='<p class="mo bc-hd">💡 Tạo yêu cầu mới: nhắn bot Zalo, ví dụ "thu danh sách học sinh nghèo từ GVCN: họ tên, hoàn cảnh, điểm TB, hạn 16h thứ Sáu". Giáo viên nộp ở app hoặc qua bot đều được.</p>';
+  if(xemHet()||D.toi.quyen==='Tổ trưởng')h+='<p class="mo bc-hd">💡 Ngoài nút "+ Tạo yêu cầu", anh/chị có thể tạo bằng cách nhắn bot Zalo, ví dụ "thu danh sách học sinh nghèo từ GVCN: họ tên, hoàn cảnh, điểm TB, hạn 16h thứ Sáu". Giáo viên nộp ở app hoặc qua bot đều được.</p>';
   m.innerHTML=h}
 window.BC_MO_DONG=function(v){MO_DONG=v};
 // ---------- Xem chi tiết (người yêu cầu, Quản trị, BGH) ----------
@@ -3078,6 +3093,94 @@ window.hoiTB=function(ngay){if(!window.D||!D.toi||!D.tb||document.hidden||(ngay!
     D.tb=r.tb;D.hsTB=r.hs||[];chuong();
     if(moi.length)toast(moi[0].t+(moi.length>1?' (và '+(moi.length-1)+' thông báo khác)':''));else if(moiHS.length)toast('🎓 Có thông báo mới ở mục Học sinh. Bấm chuông để xem.')}).withFailureHandler(function(){}).apiTB(K)};
 setInterval(hoiTB,300000);document.addEventListener('visibilitychange',hoiTB);
+})();
+
+</script>
+<script>
+/* ===== Thu báo cáo: tạo yêu cầu ngay trên app (24/12) ===== */
+(function(){
+var F=null,P=null;
+function moi(){return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),tieuDe:'',kieu:'ds',cot:[{ten:'',so:false},{ten:'',so:false},{ten:'',so:false}],lop:{},nguoi:{},han:'',gio:'',luu:false,luuMau:'',tim:'',mau:''}}
+function api(ham,ts,ok,loi){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(x){loi(String(x&&x.message||x))});r[ham].apply(r,[K].concat(ts))}
+function duoc(){return !!(D&&D.toi)&&(xemHet()||D.toi.quyen==='Tổ trưởng')}
+window.duocTaoBC=duoc;
+function chon(o){return Object.keys(o).filter(function(k){return o[k]})}
+function loi(t){var b=$('btLoi');if(b){b.innerHTML=t?'<div class="bc-loi">'+e(t)+'</div>':'';if(t)b.scrollIntoView({block:'nearest'})}}
+window.taoBC=function(){if(!duoc())return;P=P||moi();
+  if(F)return vePhieu();
+  moModal('<h3>+ Tạo yêu cầu báo cáo</h3><p class="mo">Đang tải danh sách lớp và cán bộ...</p>');
+  api('apiFormBC',[],function(r){F=r;if($('modal').classList.contains('on')&&$('hop').innerHTML.indexOf('Đang tải danh sách lớp')>=0)vePhieu()},
+    function(t){$('hop').innerHTML='<h3>+ Tạo yêu cầu báo cáo</h3><div class="bc-loi">'+e(t)+'</div><div class="chan"><button class="btn" onclick="dong()">Đóng</button></div>'})};
+function dongCot(c,i){return '<div class="bt-cot"><input data-i="'+i+'" class="bt-ten" maxlength="60" placeholder="'+(i===0?'Ví dụ: Họ tên':i===1?'Ví dụ: Hoàn cảnh':'Tên cột')+'" value="'+e(c.ten)+'">'+
+  '<label class="bt-so"><input type="checkbox" data-i="'+i+'"'+(c.so?' checked':'')+'> Số</label><button type="button" class="bc-xoa" data-i="'+i+'" title="Xóa cột">✕</button></div>'}
+function the(nhom,k,chu,bat){return '<button type="button" class="bt-the'+(bat?' bat':'')+'" aria-pressed="'+!!bat+'" data-n="'+nhom+'" data-k="'+e(k)+'">'+(bat?'✓ ':'')+e(chu)+'</button>'}
+function kd(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
+function cacNhom(){var a=[];if(F.het)a.push({ten:'Ban giám hiệu',loc:function(x){return x.bgh}});
+  F.nguoi.map(function(x){return x.to}).filter(function(t,i,l){return t&&l.indexOf(t)===i}).forEach(function(t){a.push({ten:t,loc:function(x){return x.to===t&&x.ten!=='test'}})});
+  if(F.het)a.push({ten:'Toàn trường',loc:function(x){return x.ten!=='test'}});
+  return a.filter(function(n){return F.nguoi.some(n.loc)})}
+function veNhan(){var o=$('btNhan');if(!o)return;var sl=chon(P.lop).length,sn=chon(P.nguoi).length,h='';
+  if(F.lop.length){var het=sl===F.lop.length;
+    h+='<div class="bt-muc"><b>Lớp (giáo viên chủ nhiệm nộp)</b><span class="mo">đã chọn '+sl+'/'+F.lop.length+'</span></div><div class="bt-ds">'+the('lophet','1','Cả '+F.lop.length+' lớp',het)+F.lop.map(function(x){return the('lop',x.lop,x.lop,P.lop[x.lop])}).join('')+'</div>'}
+  h+='<div class="bt-muc"><b>Cán bộ, giáo viên</b><span class="mo">đã chọn '+sn+'</span></div><div class="bt-ds">'+cacNhom().map(function(n,i){return the('nhom',i,n.ten,F.nguoi.filter(n.loc).every(function(x){return P.nguoi[x.ten]}))}).join('')+'</div>'+
+   '<input id="btTim" placeholder="Tìm tên để chọn từng người" value="'+e(P.tim)+'"><div class="bt-ds bt-nguoi" id="btNguoi"></div>';
+  o.innerHTML=h;veNguoi();$('btTim').oninput=function(){P.tim=this.value;veNguoi()}}
+function veNguoi(){var t=kd(P.tim).trim(),ds=F.nguoi.filter(function(x){return P.nguoi[x.ten]||(t?kd(x.ten).indexOf(t)>=0:F.nguoi.length<=12)});
+  ds.sort(function(a,b){return (P.nguoi[b.ten]?1:0)-(P.nguoi[a.ten]?1:0)});
+  $('btNguoi').innerHTML=ds.map(function(x){return the('nguoi',x.ten,x.ten,P.nguoi[x.ten])}).join('')||'<span class="mo">'+(t?'Không có ai tên như vậy.':'Gõ tên để tìm, hoặc chọn cả nhóm ở trên.')+'</span>'}
+function veCot(){$('btCot').innerHTML=P.cot.map(dongCot).join('')}
+function vePhieu(){
+  moModal('<h3>+ Tạo yêu cầu báo cáo</h3><div class="bt">'+
+   (F.mau.length?'<div class="bt-o"><label for="btMau">Dùng mẫu đã lưu</label><select id="btMau"><option value="">Không dùng mẫu</option>'+F.mau.map(function(m,i){return '<option value="'+i+'"'+(P.mau===String(i)?' selected':'')+'>'+e(m.ten)+' ('+(m.kieu==='so'?'số liệu':'danh sách')+')</option>'}).join('')+'</select></div>':'')+
+   '<div class="bt-o"><label for="btTD">Tiêu đề báo cáo *</label><input id="btTD" maxlength="200" placeholder="Ví dụ: Danh sách học sinh nghèo" value="'+e(P.tieuDe)+'"></div>'+
+   '<div class="bt-o"><label for="btKieu">Kiểu báo cáo</label><select id="btKieu"><option value="ds">Danh sách (nộp nhiều dòng)</option><option value="so">Số liệu (một dòng, tự cộng tổng)</option></select></div>'+
+   '<div class="bt-o"><span class="bt-nh">Các cột cần nộp *</span><div class="mo bt-goi">Tích "Số" với cột chỉ ghi số. Cột STT và Lớp được điền tự động.</div><div id="btCot"></div><button type="button" class="btn phu" id="btThem">+ Thêm cột</button></div>'+
+   '<div class="bt-o"><span class="bt-nh">Người nộp *</span><div id="btNhan"></div></div>'+
+   '<div class="bt-hai"><div class="bt-o"><label for="btHan">Hạn nộp (có thể để trống)</label><input type="date" id="btHan" min="'+e(D.homNay||'')+'" value="'+e(P.han)+'"></div><div class="bt-o"><span class="bt-nh">Giờ</span><div id="btGioK">'+oGio('btGio',P.gio)+'</div></div></div>'+
+   '<div class="bt-o"><label class="bt-tick"><input type="checkbox" id="btLuu"'+(P.luu?' checked':'')+'> Lưu thành mẫu để lần sau dùng lại</label><input id="btTenMau" maxlength="60" placeholder="Tên mẫu" value="'+e(P.luuMau)+'"'+(P.luu?'':' style="display:none"')+'></div>'+
+   '</div><div id="btLoi"></div><div class="chan"><button class="btn phu" id="btXoa">Làm lại từ đầu</button><button class="btn phu" onclick="dong()">Để sau</button><button class="btn" id="btXem">Xem lại</button></div>');
+  $('btKieu').value=P.kieu;veCot();veNhan();
+  $('btTD').oninput=function(){P.tieuDe=this.value};$('btKieu').onchange=function(){P.kieu=this.value};
+  $('btHan').onchange=function(){P.han=this.value};$('btGioK').onchange=function(){P.gio=layGio('btGio')};
+  $('btLuu').onchange=function(){P.luu=this.checked;var t=$('btTenMau');t.style.display=P.luu?'':'none';if(P.luu){if(!P.luuMau)t.value=P.luuMau=P.tieuDe.trim().slice(0,60);t.focus()}};
+  $('btTenMau').oninput=function(){P.luuMau=this.value};
+  if($('btMau'))$('btMau').onchange=function(){P.mau=this.value;var m=F.mau[+this.value];if(this.value===''||!m)return;
+    P.kieu=m.kieu;$('btKieu').value=m.kieu;P.cot=m.cot.map(function(c){return {ten:c.ten,so:!!c.so}});veCot();if(!P.tieuDe.trim()){P.tieuDe=m.ten;$('btTD').value=m.ten}};
+  $('btThem').onclick=function(){if(P.cot.length>=20)return loi('Tối đa 20 cột.');P.cot.push({ten:'',so:P.kieu==='so'});veCot();var l=$('btCot').querySelectorAll('.bt-ten');l[l.length-1].focus()};
+  $('btCot').oninput=function(ev){var t=ev.target;if(t.classList.contains('bt-ten'))P.cot[+t.dataset.i].ten=t.value};
+  $('btCot').onchange=function(ev){var t=ev.target;if(t.type==='checkbox')P.cot[+t.dataset.i].so=t.checked};
+  $('btCot').onclick=function(ev){var t=ev.target.closest('.bc-xoa');if(!t)return;P.cot.splice(+t.dataset.i,1);if(!P.cot.length)P.cot.push({ten:'',so:false});veCot()};
+  $('btNhan').onclick=function(ev){var t=ev.target.closest('.bt-the');if(!t)return;var n=t.dataset.n,k=t.dataset.k,bat=t.classList.contains('bat');
+    if(n==='lop')P.lop[k]=!bat;else if(n==='lophet')F.lop.forEach(function(x){P.lop[x.lop]=!bat});
+    else if(n==='nguoi')P.nguoi[k]=!bat;else F.nguoi.filter(cacNhom()[+k].loc).forEach(function(x){P.nguoi[x.ten]=!bat});veNhan()};
+  $('btXoa').onclick=function(){if(!this.dataset.ok){this.dataset.ok=1;this.textContent='Bấm lần nữa để xóa hết';return}P=moi();vePhieu()};
+  $('btXem').onclick=xem}
+function goiDi(xemThoi){return {id:P.id,tieuDe:P.tieuDe,kieu:P.kieu,cot:P.cot.filter(function(c){return c.ten.trim()}),lop:chon(P.lop),nguoi:chon(P.nguoi),han:P.han,gio:P.gio,luuMau:P.luu?P.luuMau:'',xem:!!xemThoi}}
+function xem(){loi('');
+  if(!P.tieuDe.trim()){$('btTD').focus();return loi('Anh/chị ghi tiêu đề báo cáo.')}
+  if(!P.cot.some(function(c){return c.ten.trim()}))return loi('Anh/chị ghi ít nhất một cột cần nộp.');
+  if(!chon(P.lop).length&&!chon(P.nguoi).length)return loi('Anh/chị chọn lớp hoặc người nộp.');
+  if(P.luu&&!P.luuMau.trim()){$('btTenMau').focus();return loi('Anh/chị ghi tên mẫu, hoặc bỏ tích "Lưu thành mẫu".')}
+  var b=$('btXem');b.disabled=true;b.textContent='Đang kiểm tra...';
+  api('apiTaoBC',[goiDi(true)],function(r){if($('btXem')===b)veXem(r.xem)},function(t){if($('btXem')!==b)return;b.disabled=false;b.textContent='Xem lại';loi(t)})}
+function ten(ds){return ds.length>12?e(ds.slice(0,12).join(', '))+' và '+(ds.length-12)+' người khác':e(ds.join(', '))}
+function veXem(x){var lp=x.don.filter(function(d){return d.laLop}),ng=x.don.filter(function(d){return !d.laLop}),pl=x.pl;
+  $('hop').innerHTML='<h3>Xem lại trước khi gửi</h3><div class="bt-xem">'+
+   '<p><b>'+e(x.tieuDe)+'</b><br><span class="mo">'+(x.kieu==='so'?'Số liệu, mỗi nơi một dòng':'Danh sách, mỗi nơi nhiều dòng')+' · Hạn '+(x.han?(x.gio?x.gio.replace(':','h')+' ':'')+ngayVN(x.han):'chưa có')+'</span></p>'+
+   '<p><b>Các cột:</b> '+x.cot.map(function(c){return e(c.ten)+(c.so?' (số)':'')}).join(' · ')+'</p>'+
+   (lp.length?'<p><b>'+lp.length+' lớp nộp:</b> '+lp.map(function(d){return e(d.don+' – '+d.nguoi)}).join('; ')+'</p>':'')+
+   (ng.length?'<p><b>'+ng.length+' người nộp:</b> '+e(ng.map(function(d){return d.nguoi}).join(', '))+'</p>':'')+
+   '<div class="bc-kq">'+(pl.duoc.length?'📱 Nhận tin Zalo hoặc thông báo máy ngay: '+ten(pl.duoc)+'\n':'')+(pl.chuaLK.length?'✉️ Báo trong app và email: '+ten(pl.chuaLK)+'\n':'')+(pl.thu.length?'🔒 Chưa nhận tin vì tài khoản đang tạm đóng: '+ten(pl.thu):'')+'</div>'+
+   (x.luuMau?'<p>💾 '+(x.mauCu?'Mẫu "'+e(x.luuMau)+'" đã có, sẽ được thay bằng các cột này.':'Lưu thành mẫu "'+e(x.luuMau)+'".')+'</p>':'')+
+   (x.cb.length?'<div class="bc-loi">⚠️ '+x.cb.map(e).join('\n⚠️ ')+'</div>':'')+
+   '</div><div id="btLoi"></div><div class="chan"><button class="btn phu" id="btSua">← Sửa lại</button><button class="btn" id="btGui">Gửi yêu cầu</button></div>';
+  $('hop').scrollTop=0;$('btSua').onclick=vePhieu;
+  $('btGui').onclick=function(){var b=this,s=$('btSua'),gd=goiDi(false);b.disabled=s.disabled=true;b.textContent='Đang gửi...';
+    api('apiTaoBC',[gd],function(r){if(P&&P.id===gd.id)P=null;F=null;BC=r.bc;if(TRANG==='thubc')ve();
+      if($('btGui')!==b)return toast('✅ Đã tạo '+r.ma);
+      $('hop').innerHTML='<h3>Đã gửi yêu cầu '+e(r.ma)+'</h3><div class="bc-kq">'+e(r.tb)+'</div><div class="chan"><button class="btn phu" id="btCT">Xem tình hình nộp</button><button class="btn" onclick="dong()">Xong</button></div>';
+      $('btCT').onclick=function(){moBC(r.ma)}},
+     function(t){if($('btGui')!==b)return toast(t);b.disabled=s.disabled=false;b.textContent='Gửi yêu cầu';loi(t)})}}
 })();
 
 </script>
