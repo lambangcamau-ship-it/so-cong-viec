@@ -2623,7 +2623,7 @@ var ve59=ve;ve=function(){if(TRANG==='thubc'){veBaoCao();veTopbar();tieuDe();ret
 /* ===== Học sinh (23/12): GVCN xem lớp mình, Quản trị và BGH xem toàn trường. 
    Thẻ: Thống kê, Đề nghị thay đổi, Danh sách và xuất Excel, Đối chiếu và chốt tháng, Lịch sử chốt, Kiểm tra dữ liệu. ===== */
 (function(){
-var CHI_XEM=true;   // true: app chính Bước 1, chỉ xem (mk_chinh.py bật); máy chủ cũng không mở các lệnh ghi
+var CHI_XEM=false;   // true: ẩn hết các nút ghi (app chính lúc ở Bước 1)
 ICON.hocsinh='<path d="M12 4 2.5 8.5 12 13l9.5-4.5z"/><path d="M6.5 10.5V16c0 1.4 2.5 2.7 5.5 2.7s5.5-1.3 5.5-2.7v-5.5"/><path d="M21.5 8.5V14"/>';
 MO_TA.hocsinh=['Học sinh','Danh sách và sĩ số lớp, lấy từ Sheet học sinh. '+(CHI_XEM?'Mục này chỉ xem.':'Thay đổi chỉ được ghi vào Sheet sau khi Văn thư duyệt.')];
 var MUC={id:'hocsinh',ic:SV('hocsinh'),ten:'Học sinh',ngan:'Học sinh'},HS=null,DT=false,LOI='',L={lop:'',tt:'dang',dien:'',q:''},
@@ -2705,7 +2705,7 @@ function xem(s,sua){var d=function(n,v){return v?'<span>'+n+'</span><div>'+v+'</
 function chon(id,v,ds){return '<select id="'+id+'">'+ds.map(function(x){return '<option value="'+e(x[0])+'"'+(x[0]===v?' selected':'')+'>'+e(x[1])+'</option>'}).join('')+'</select>'}
 function veHS(){if(CU&&THE!=='dn'){HS=KT=DC=null;X.ds=null;CU=false}
   var m=$('main'),h='<div class="top"><h2>Học sinh</h2><button class="btn phu" onclick="taiHS()">⟳ Tải lại</button></div>'+
-   '<div class="tabs" id="hsThe">'+[['tk','Thống kê'],['dn','Đề nghị thay đổi'+(HS&&HS.cho?' ('+HS.cho+')':'')],['xuat','Danh sách, xuất Excel'],['ct',CHI_XEM?'Đối chiếu sĩ số':'Đối chiếu, chốt tháng'],['ls','Lịch sử chốt'],['kt','Kiểm tra dữ liệu']].filter(function(x){return (x[0]!=='ct'||xemHet())&&(x[0]!=='dn'||!CHI_XEM)}).map(function(x){return '<button data-the="'+x[0]+'"'+(THE===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
+   '<div class="tabs" id="hsThe">'+[['tk','Thống kê'],['dn','Đề nghị thay đổi'+(HS&&HS.cho?' ('+HS.cho+')':'')],['xuat','Danh sách, xuất Excel'],['ct',CHI_XEM?'Đối chiếu sĩ số':'Đối chiếu, chốt tháng'],['ls','Lịch sử chốt'],['kt','Kiểm tra dữ liệu']].filter(function(x){return (x[0]!=='ct'||xemHet())&&(x[0]!=='dn'||!CHI_XEM&&(xemHet()||HS&&(HS.lopBao||[]).length))}).map(function(x){return '<button data-the="'+x[0]+'"'+(THE===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
   if(LOI){m.innerHTML=h+'<div class="bc-loi">'+e(LOI)+'</div>';ganThe();return}
   if(!HS){m.innerHTML=h+'<div class="mo">Đang tải danh sách học sinh...</div>';ganThe();tai();return}
   if(THE!=='tk'){m.innerHTML=h+'<div id="hsThan"></div>';ganThe();({dn:veDeNghi,xuat:veXuat,ct:veChot,ls:veLichSu,kt:veKiemTra})[THE]();return}
@@ -2730,7 +2730,7 @@ function ganThe(){$('hsThe').onclick=function(v){var t=v.target.dataset.the;if(t
 /* ---------- Đề nghị thay đổi: GVCN gửi, Quản trị duyệt ---------- */
 var CS=['','Thuộc diện hộ nghèo theo quy định','Thuộc hộ cận nghèo theo quy định'],
   LKT=['','Khuyết tật vận động','Khuyết tật nhìn','Khuyết tật nghe, nói','Khuyết tật trí tuệ','Khuyết tật thần kinh, tâm thần','Khuyết tật khác'];
-function baoDuoc(l){return !CHI_XEM&&(laQT()||HS.lopToi.indexOf(l)>=0||(D.lopCN||[]).indexOf(l)>=0)}
+function baoDuoc(l){return !CHI_XEM&&(laQT()||(HS.lopBao||[]).indexOf(l)>=0)}
 function lopBao(){return lops().filter(baoDuoc)}
 function o1(ten,ruot,full){return '<div'+(full?' class="full"':'')+'><label>'+ten+'</label>'+ruot+'</div>'}
 function oChu(id,v,goiY){return '<input id="'+id+'" value="'+e(v||'')+'"'+(goiY?' placeholder="'+e(goiY)+'"':'')+'>'}
