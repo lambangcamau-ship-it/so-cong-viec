@@ -544,6 +544,12 @@ table.tt .tt-b th{width:auto;background:#F7F9FC;font-size:12px;color:var(--mo);p
 table.tt tbody th{text-transform:none}table.tt small i{font-style:normal}
 @media(max-width:600px){table.tt{min-width:0}table.tt th:first-child{width:46px}table.tt th,table.tt td{padding:6px 2px;font-size:11.5px;overflow-wrap:anywhere}table.tt tbody th{padding-left:5px}table.tt small{font-size:10px}table.tt small i{display:none}table.tt thead th{text-transform:none}.tt-loc{width:100%}}
 
+#navTI{margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
+#navTI .nhh{font-size:11px;font-weight:700;letter-spacing:.8px;opacity:.6;margin:0 12px 6px}
+.ti-t{font-size:12px;font-weight:700;color:var(--mo);padding:16px 6px 6px;border-bottom:1px solid var(--vien)}
+.side .chan-side{margin:16px 12px 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:12px}
+@media print{#navTI{display:none!important}}
+
 /* ===== Xem tệp văn bản trong app ===== */
 .xt{position:fixed;inset:0;z-index:9500;background:#4a5563;display:flex;flex-direction:column}
 .xt-dau{display:flex;align-items:center;gap:6px;background:#0B3A6E;color:#fff;padding:8px 10px;flex:none}
@@ -567,7 +573,7 @@ table.tt tbody th{text-transform:none}table.tt small i{font-style:normal}
  <aside class="side">
   <div class="brand"><div class="logo">LTT</div><div><div class="bt">THCS LÝ TỰ TRỌNG</div><div class="bs">Quản lý văn bản &amp; công việc</div></div></div><div class="sub" id="toi"></div>
   <div class="nav" id="nav"></div>
-  <div style="position:absolute;bottom:16px;left:20px;font-size:12px"><a href="#" onclick="dangXuat();return false" style="color:#cfe0f3;display:block;margin-bottom:6px">Đăng xuất</a><a id="linkSheet" target="_blank" style="color:#cfe0f3">Mở Google Sheet</a></div>
+  <div class="chan-side"><a href="#" onclick="dangXuat();return false" style="color:#cfe0f3;display:block;margin-bottom:6px">Đăng xuất</a><a id="linkSheet" target="_blank" style="color:#cfe0f3">Mở Google Sheet</a></div>
  </aside>
  <main class="main" id="main"></main>
 </div>
@@ -2329,7 +2335,7 @@ function veLichToi(){
   if(LICH_LOI){m.innerHTML=dau+'<div class="mo">Chưa tải được lịch. '+e(LICH_LOI)+'</div><button class="btn" id="lt_lai" style="margin-top:12px">Tải lại lịch</button>';$('lt_lai').onclick=function(){LICH_LOI='';ve()};return}
   m.innerHTML=dau+'<div class="mo">Đang tải lịch...</div>';taiLich(function(){if(TRANG==='lichtoi')ve()});return}
   LT.ngay=LT.ngay||hn();SKS=[];var d=LT.ngay,qt=laQTBGH(),h='';
-  var nut='<div class="lt-nut"><button class="btn" id="lt_them">➕ Thêm lịch</button>'+(qt?'<button class="btn phu" id="lt_tkb">📥 Nhập thời khóa biểu</button><button class="btn phu" id="lt_gio">⏱ Giờ tiết</button>':'')+
+  var nut='<div class="lt-nut"><button class="btn" id="lt_them">➕ Thêm lịch</button>'+
    ('Notification' in window&&Notification.permission!=='granted'?'<button class="btn phu" id="lt_tb">🔔 Bật nhắc trên máy</button>':'')+'</div>';
   var tab='<div class="lt-tab">'+[['ngay','Ngày'],['tuan','Tuần'],['thang','Tháng']].map(function(x){return '<button class="'+(LT.xem===x[0]?'on':'')+'" data-x="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
   var buoc=LT.xem==='ngay'?1:LT.xem==='tuan'?7:0,tieu;
@@ -2344,7 +2350,7 @@ function veLichToi(){
       h+='<div class="lt-o'+(x.slice(0,7)!==thg?' ngoai':'')+(x===hn()?' nay':'')+'" data-d="'+x+'"><div class="lt-so">'+Number(x.slice(8))+'</div>'+(day?'<div class="lt-dem">📚 '+day+' tiết</div>':'')+
         kh.slice(0,2).map(function(s){return '<div class="lt-mini lt-'+(MAU[s.loai]||'khac')+'">'+e(String(s.ten).slice(0,22))+'</div>'}).join('')+(kh.length>2?'<div class="lt-dem">+'+(kh.length-2)+' lịch</div>':'')+'</div>'}
     h+='</div></div>'}
-  var v=banTKB(LT.xem==='thang'?d.slice(0,8)+'28':d),cap=v?'<div class="mo lt-ghi">📚 Thời khóa biểu áp dụng từ '+ngayVN(v)+'. Lịch anh/chị tự thêm chỉ mình anh/chị xem được.</div>':'<div class="mo lt-ghi">'+((LICH.tkb||[]).length?'Chưa có thời khóa biểu áp dụng cho thời gian này.':LICH.coTKB?'Anh/chị không có tiết dạy trong thời khóa biểu '+(LT.xem==='tuan'?'tuần này':'của trường')+'. <button type="button" class="lt-lk" id="lt_xemtruong">Xem thời khóa biểu trường</button>.':'Trường chưa có thời khóa biểu'+(qt?' (bấm "Nhập thời khóa biểu").':'.'))+' Lịch anh/chị tự thêm chỉ mình anh/chị xem được.</div>';
+  var v=banTKB(LT.xem==='thang'?d.slice(0,8)+'28':d),cap=v?'<div class="mo lt-ghi">📚 Thời khóa biểu áp dụng từ '+ngayVN(v)+'. Lịch anh/chị tự thêm chỉ mình anh/chị xem được.</div>':'<div class="mo lt-ghi">'+((LICH.tkb||[]).length?'Chưa có thời khóa biểu áp dụng cho thời gian này.':LICH.coTKB?'Anh/chị không có tiết dạy trong thời khóa biểu '+(LT.xem==='tuan'?'tuần này':'của trường')+'. <button type="button" class="lt-lk" id="lt_xemtruong">Xem thời khóa biểu trường</button>.':'Trường chưa có thời khóa biểu'+(qt?' (bấm "Nhập thời khóa biểu" trong nhóm Tiện ích ở menu).':'.'))+' Lịch anh/chị tự thêm chỉ mình anh/chị xem được.</div>';
   m.innerHTML='<div class="top"><h2>Lịch của tôi</h2>'+nut+'</div><div class="lt-thanh">'+tab+'<div class="lt-dhg"><button class="btn phu" id="lt_lui">‹</button><button class="btn phu" id="lt_nay">Hôm nay</button><button class="btn phu" id="lt_toi">›</button><b>'+e(tieu)+'</b></div></div>'+
    '<div class="lt-chu">'+['Giảng dạy','Họp','Tập huấn','Việc riêng','Việc được giao'].map(function(l){return '<span><span class="lt-cham lt-'+MAU[l]+'"></span>'+(l==='Tập huấn'?'Tập huấn, bồi dưỡng':l)+'</span>'}).join('')+'</div>'+h+cap;
   [].forEach.call(m.querySelectorAll('.lt-tab button'),function(b){b.onclick=function(){LT.xem=b.dataset.x;ve()}});
@@ -2352,7 +2358,6 @@ function veLichToi(){
   $('lt_toi').onclick=function(){LT.ngay=buoc?cong(d,buoc):(function(){var t=new Date(d.slice(0,8)+'01T00:00:00Z');t.setUTCMonth(t.getUTCMonth()+1);return t.toISOString().slice(0,10)})();ve()};
   $('lt_nay').onclick=function(){LT.ngay=hn();ve()};
   $('lt_them').onclick=function(){formLich({ngay:LT.xem==='ngay'?d:hn()})};
-  if($('lt_tkb'))$('lt_tkb').onclick=moNhapTKB;if($('lt_gio'))$('lt_gio').onclick=moGioTiet;
   if($('lt_tb'))$('lt_tb').onclick=function(){Notification.requestPermission().then(function(p){toast(p==='granted'?'Đã bật nhắc trên máy. App sẽ nhắc khi đang mở.':'Máy chưa cho phép thông báo.');ve()})};
   [].forEach.call(m.querySelectorAll('[data-d]'),function(o){o.onclick=function(){LT.ngay=o.dataset.d;LT.xem='ngay';ve()}});
   [].forEach.call(m.querySelectorAll('.lt-sk'),function(o){o.onclick=function(ev){ev.stopPropagation();moSK(SKS[+o.dataset.i])}});
@@ -2425,13 +2430,15 @@ function xemTKB(k){
     var rows=k.rows.filter(function(r){return m2[r.gv]}).map(function(r){return {gv:m2[r.gv],thu:r.thu,buoi:r.buoi,tiet:r.tiet,nd:r.nd}});
     if(!rows.length){toast('Chưa có giáo viên nào được chọn.');return}
     b.disabled=true;b.textContent='Đang nhập '+rows.length+' tiết...';
-    goi('apiNhapTKB',{apDung:ngay,tuan:$('tk_tuan').value.trim(),rows:rows},function(r){dong_();toast('Đã nhập '+r.soTiet+' tiết của '+r.soGV+' giáo viên, áp dụng từ '+ngayVN(ngay)+'.');LICH=null;taiLich(function(){if(TRANG==='lichtoi')ve()})})}}
+    goi('apiNhapTKB',{apDung:ngay,tuan:$('tk_tuan').value.trim(),rows:rows},function(r){dong_();toast('Đã nhập '+r.soTiet+' tiết của '+r.soGV+' giáo viên, áp dụng từ '+ngayVN(ngay)+'.');LICH=null;taiLich(function(){if(TRANG==='lichtoi')ve()});tkbDoi()})}}
+window.moNhapTKB=moNhapTKB;
+window.moGioTiet=function(){layLich();if(LICH)return moGioTiet();toast('Đang tải giờ tiết...');taiLich(function(){if(LICH)moGioTiet();else toast('Chưa tải được giờ tiết. '+LICH_LOI)})};
 function moGioTiet(){var g=(LICH&&LICH.gioTiet)||{S:[],C:[]},o=function(b,i){var p=(g[b]||[])[i]||['',''];return '<tr><td>Tiết '+(i+1)+'</td><td><input id="gt_'+b+i+'a" value="'+e(p[0])+'" placeholder="07:00"></td><td><input id="gt_'+b+i+'b" value="'+e(p[1])+'" placeholder="07:45"></td></tr>'};
   var bang=function(b,t){var h='<table class="lt-gt"><thead><tr><th>'+t+'</th><th>Bắt đầu</th><th>Kết thúc</th></tr></thead><tbody>';for(var i=0;i<5;i++)h+=o(b,i);return h+'</tbody></table>'};
   moModal('<h3>⏱ Giờ các tiết học</h3><p class="mo">Dùng để hiện giờ của từng tiết trong lịch giáo viên. Ghi dạng 07:00.</p><div class="lt-gtw">'+bang('S','Buổi sáng')+bang('C','Buổi chiều')+'</div>'+
    '<div class="chan"><button class="btn phu" onclick="dong()">Hủy</button><button class="btn" id="gt_luu">Lưu</button></div>');
   $('gt_luu').onclick=function(){var v={S:[],C:[]},loi='';['S','C'].forEach(function(b){for(var i=0;i<5;i++){var a=$('gt_'+b+i+'a').value.trim(),c=$('gt_'+b+i+'b').value.trim();if(a||c)v[b].push([a,c])}});
-    var b=this;b.disabled=true;goi('apiLuuGioTiet',v,function(r){if(LICH)LICH.gioTiet=r;dong_();toast('Đã lưu giờ tiết.');if(TRANG==='lichtoi')ve()})}}
+    var b=this;b.disabled=true;goi('apiLuuGioTiet',v,function(r){if(LICH)LICH.gioTiet=r;dong_();toast('Đã lưu giờ tiết.');if(TRANG==='lichtoi')ve();tkbDoi()})}}
 // ---------- Nhắc lịch: chuông trên app + thông báo trên máy khi app đang mở ----------
 var DA_NHAC={};try{DA_NHAC=JSON.parse(localStorage.getItem('qlcv_nhac')||'{}')}catch(x){}
 function nhacKiemTra(dau){if(!LICH||!D||!D.toi)return;var now=new Date(),d=hn(),pm=now.getHours()*60+now.getMinutes();
@@ -2483,8 +2490,6 @@ function moZalo(){
     if($('zl_cai'))$('zl_cai').onclick=function(){qt({cai:true,thuAI:true})};
   }).catch(function(err){$('zl_nd').textContent='Lỗi: '+(err&&err.message||err)})}
 window.moZalo=moZalo;
-var ve43=ve;ve=function(){ve43.apply(this,arguments);
-  if(TRANG==='lichtoi'){var n=document.querySelector('.lt-nut');if(n&&!$('lt_zalo')){var b=document.createElement('button');b.className='btn phu';b.id='lt_zalo';b.textContent='📱 Liên kết Zalo';b.onclick=moZalo;n.appendChild(b)}}};
 })();
 /* Bản 43d: báo có bản mới khi trang để mở lâu (nút ⟳ chỉ tải lại dữ liệu, không tải lại giao diện) */
 (function(){var goc=null,daBao=false;
@@ -2563,12 +2568,8 @@ function moDay(){
   }).catch(function(err){nd('Lỗi: '+e(String(err&&err.message||err)))});
 }
 window.moDay=moDay;
-// Nút ở Lịch của tôi + đường dẫn ở menu trái
 var ve47=ve;ve=function(){ve47.apply(this,arguments);
-  if(TRANG==='lichtoi'){var n=document.querySelector('.lt-nut');if(n&&!$('lt_day')){var b=document.createElement('button');b.className='btn phu';b.id='lt_day';b.textContent='🔔 Thông báo trên máy này';b.onclick=moDay;n.appendChild(b)}
-    var cu=$('lt_tb');if(cu&&hoTro())cu.style.display='none'}};
-function themMenu(){var a=Array.prototype.filter.call(document.querySelectorAll('a'),function(x){return x.textContent==='Đăng xuất'})[0];
-  if(a&&!$('mn_day')){var l=document.createElement('a');l.href='#';l.id='mn_day';l.textContent='🔔 Thông báo trên máy này';l.style.cssText=a.style.cssText;l.onclick=function(ev){ev.preventDefault();moDay()};a.parentNode.insertBefore(l,a)}}
+  if(TRANG==='lichtoi'){var cu=$('lt_tb');if(cu&&hoTro())cu.style.display='none'}};
 // Đã cài app (mở toàn màn hình) mà chưa bật thông báo: nhắc 1 lần/ngày
 function goiY(){
   if(!hoTro()||!(window.D&&D.toi)||Notification.permission==='denied')return;
@@ -2577,7 +2578,7 @@ function goiY(){
   dangKyHienTai().then(function(x){if(x.s&&Notification.permission==='granted')return;localStorage.setItem(kh,hn);
     var d=document.createElement('div');d.className='ban-moi';d.innerHTML='🔔 Bật thông báo để nhận việc mới, giấy mời họp khi đã đóng app. <button class="btn">Bật</button> <button class="btn phu">Để sau</button>';
     var bs=d.querySelectorAll('button');bs[0].onclick=function(){d.remove();moDay()};bs[1].onclick=function(){d.remove()};document.body.appendChild(d)}).catch(function(){})}
-var t=0;var iv=setInterval(function(){themMenu();if(window.D&&D.toi){clearInterval(iv);setTimeout(goiY,2500)}if(++t>120)clearInterval(iv)},1000);
+var t=0;var iv=setInterval(function(){if(window.D&&D.toi){clearInterval(iv);setTimeout(goiY,2500)}if(++t>120)clearInterval(iv)},1000);
 })();
 
 /* ===== Bản 59 (23/12): Thu báo cáo trên app – nộp ở app hay qua bot Zalo đều vào chung bảng BCxx ===== */
@@ -3221,7 +3222,7 @@ function veTruong(){
   var m=$('main'),r=KHO[TT.ban],dau='<div class="top"><h2>Thời khóa biểu toàn trường</h2></div>';
   if(!r){if(LOI){m.innerHTML=dau+'<div class="mo">Chưa tải được thời khóa biểu. '+e(LOI)+'</div><button class="btn" id="tt_lai" style="margin-top:12px">Tải lại</button>';$('tt_lai').onclick=function(){tai(TT.ban);ve()}}
     else{m.innerHTML=dau+'<div class="mo">Đang tải thời khóa biểu...</div>';tai(TT.ban)}return}
-  if(!r.ban.length){m.innerHTML=dau+'<div class="mo">Trường chưa có thời khóa biểu trên app.'+(laQTBGH()?' Anh/chị vào Lịch của tôi, bấm "Nhập thời khóa biểu".':'')+'</div>';return}
+  if(!r.ban.length){m.innerHTML=dau+'<div class="mo">Trường chưa có thời khóa biểu trên app.'+(laQTBGH()?' Anh/chị bấm "Nhập thời khóa biểu" trong nhóm Tiện ích ở menu.':'')+'</div>';return}
   if(!r.dsLop)chonMac(r);else if(r.dsLop.indexOf(TT.lop)<0||r.dsGV.indexOf(TT.gv)<0)chonMac(r);
   var theoLop=TT.kieu==='lop',o={},so=0,cuoi={S:0,C:0},t7=0;
   r.tiet.forEach(function(t){var x=tach(t[4]);if(theoLop?x[0]!==TT.lop:t[0]!==TT.gv)return;so++;cuoi[t[2]]=Math.max(cuoi[t[2]],t[3]);if(t[1]>=7)t7=Math.max(t7,t[1]);
@@ -3238,6 +3239,7 @@ function veTruong(){
     '<div class="mo lt-ghi">📚 '+(theoLop?'Lớp '+e(TT.lop):e(TT.gv))+': '+so+' tiết. Thời khóa biểu'+(((r.ban.filter(function(b){return b.ngay===r.chon})[0]||{}).tuan)?' '+e(r.ban.filter(function(b){return b.ngay===r.chon})[0].tuan.toLowerCase()):'')+', áp dụng từ '+ngayVN(r.chon)+'.</div>';
   [].forEach.call(m.querySelectorAll('.tt-loc [data-k]'),function(b){b.onclick=function(){TT.kieu=b.dataset.k;ve()}});
   $('tt_chon').onchange=function(){TT[theoLop?'lop':'gv']=this.value;ve()};if($('tt_ban'))$('tt_ban').onchange=function(){TT.ban=this.value;ve()}}
+window.tkbDoi=function(){KHO={};TT.ban='';DANG='';if(TRANG==='tkb')ve()};
 var veMenu0=veMenu;veMenu=function(){
   function co(id){return MENU.map(function(m){return m.id}).indexOf(id)}
   if(D&&D.toi&&co('tkb')<0){if(co('lichtoi')<0)veMenu0();var i=co('lichtoi');if(i<0)i=co('tongquan');MENU=MENU.slice(0,i+1).concat([MUC],MENU.slice(i+1))}
@@ -3246,6 +3248,23 @@ var ve0=ve;ve=function(){
   var moi=TRUOC!==TRANG;TRUOC=TRANG;
   if(TRANG==='tkb'){if(moi){TT.ban='';KHO={};LOI='';DANG=''}veTruong();veTopbar();tieuDe();return}
   ve0();var l=$('lt_xemtruong');if(l)l.onclick=function(){den('tkb')}};
+})();
+
+</script>
+<script>
+/* ===== Nhóm "Tiện ích" ở menu (anh yêu cầu 24/12/2026 14:52): 4 nút trước đây nằm trong Lịch của tôi ===== */
+(function(){
+ICON.ti_tkb='<path d="M12 3v11M8 10.5l4 4 4-4"/><path d="M4 15.5V20h16v-4.5"/>';
+ICON.ti_gio='<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>';
+ICON.ti_zalo='<path d="M20.5 11.5a8 8 0 0 1-11.8 7L4 20l1.4-4.3a8 8 0 1 1 15.1-4.2z"/><path d="M9.5 9h5l-5 5.5h5"/>';
+ICON.ti_day='<path d="M18 9a6 6 0 0 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/>';
+function ds(){return (laQTBGH()?[['ti_tkb','Nhập thời khóa biểu','moNhapTKB'],['ti_gio','Giờ tiết','moGioTiet']]:[]).concat([['ti_zalo','Liên kết Zalo','moZalo'],['ti_day','Thông báo trên máy này','moDay']])}
+function nut(x,truoc){return '<button type="button" onclick="'+truoc+x[2]+'()"><span class="ic">'+SV(x[0])+'</span>'+x[1]+'</button>'}
+var veMenu0=veMenu;veMenu=function(){veMenu0();var n=$('nav'),cu=$('navTI');if(cu)cu.remove();if(!n||!(D&&D.toi))return;
+  n.insertAdjacentHTML('afterend','<div id="navTI"><div class="nhh">TIỆN ÍCH</div><div class="nav">'+ds().map(function(x){return nut(x,'')}).join('')+'</div></div>')};
+var menuThem0=menuThem;menuThem=function(){menuThem0();var h=document.querySelector('#hop .menuthem');if(!h||!(D&&D.toi))return;
+  var cai=h.querySelector('[onclick*="caiApp"]'),m='<div class="ti-t">Tiện ích</div>'+ds().map(function(x){return nut(x,'dong();')}).join('');
+  if(cai)cai.insertAdjacentHTML('beforebegin',m);else h.insertAdjacentHTML('beforeend',m)};
 })();
 
 </script>
