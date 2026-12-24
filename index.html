@@ -3251,6 +3251,11 @@ function phong(k){if(!HT||!HT.trang)return;var t=HT.than,cu=HT.ty,m=Math.min(4,M
   var gy=(t.scrollTop+t.clientHeight/2)/t.scrollHeight,gx=(t.scrollLeft+t.clientWidth/2)/t.scrollWidth;HT.ty=m;co();t.scrollTop=gy*t.scrollHeight-t.clientHeight/2;t.scrollLeft=gx*t.scrollWidth-t.clientWidth/2;
   if(HT.pdf)HT.trang.forEach(function(x){if(x.gan)ve1(x)})}
 var hen;window.addEventListener('resize',function(){clearTimeout(hen);hen=setTimeout(function(){if(HT&&HT.trang){co();if(HT.pdf)HT.trang.forEach(function(x){if(x.gan)ve1(x)})}},200)});
+/* Link từ bot Zalo: #tep=<mã tệp>. Chưa đăng nhập thì nhớ lại, đăng nhập xong mở; máy chủ kiểm quyền ở apiXemTep */
+var CHO='xt_cho';function layLink(){var m=location.hash.match(/^#tep=([-\w]{20,})$/);if(!m)return;try{sessionStorage.setItem(CHO,m[1]+'|'+Date.now())}catch(x){}history.replaceState(null,'',location.pathname+location.search);doi(m[1])}
+var hoi=0;function doi(id){clearInterval(hoi);var lan=0;hoi=setInterval(function(){if(window.D&&D.toi){clearInterval(hoi);try{sessionStorage.removeItem(CHO)}catch(x){}mo(id,'https://drive.google.com/file/d/'+id+'/view',vanBan(id)||{})}else if(++lan>1200)clearInterval(hoi)},500)}
+window.addEventListener('hashchange',layLink);layLink();
+try{var nho=(sessionStorage.getItem(CHO)||'').split('|');if(nho[0]&&!hoi){if(Date.now()-nho[1]<9e5)doi(nho[0]);else sessionStorage.removeItem(CHO)}}catch(x){}
 })();
 
 </script>
