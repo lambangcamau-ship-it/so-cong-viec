@@ -915,12 +915,12 @@ function zaloDi(dongSo){var v=D.di.filter(function(x){return x.dong===dongSo})[0
   var ds=(v.tep?[{nhan:'Văn bản',url:v.tep}]:[]).concat(dsPL(v.phuLuc));
   zaloMo('Gửi văn bản đi qua Zalo',function(co){return nd.replace(/\n?§$/,co?'':'\nBản đầy đủ xin liên hệ Văn thư.')},'xemDi('+v.dong+')',ds.length?'':'Văn bản này chưa có tệp trên Drive.',{so:'di',dong:v.dong,ds:ds});
 }
-// Thư giao việc có nút "Thêm vào Google Lịch" 
+// Thư giao việc có nút "Thêm vào Google Lịch" (giai đoạn thử: thư chỉ về mail Văn thư)
 function nguoiNhanGV(c){return [c.nguoiLam,c.phoiHop1,c.phoiHop2].filter(Boolean).join(', ')}
 function guiThuGV(dongSo,xong){goi('apiGuiThuGiaoViec',dongSo,function(r){toast((r.thu?'Thư thử đã gửi về mail anh (khi chạy thật sẽ gửi '+r.da.join(', ')+')':'Đã gửi thư giao việc tới '+r.da.join(', '))+(r.thieu.length?'. Chưa có email: '+r.thieu.join(', '):''));if(xong)xong()})}
 function xemThuGV(dongSo){var c=D.congViec.filter(function(x){return x.dong===dongSo})[0];if(!c)return;
   goi('apiXemThuGiaoViec',dongSo,function(r){
-    moModal('<h3>Xem trước thư giao việc</h3><dl class="xem"><dt>Người nhận</dt><dd>'+e(nguoiNhanGV(c))+'</dd><dt>Tiêu đề</dt><dd><b>'+e(r.tieuDe)+'</b></dd></dl><div class="thu" id="thu"></div>'+
+    moModal('<h3>Xem trước thư giao việc</h3><dl class="xem"><dt>Người nhận</dt><dd>'+e(nguoiNhanGV(c))+'<br><span class="mo">Đang chạy thử: thư chỉ gửi về mail anh.</span></dd><dt>Tiêu đề</dt><dd><b>'+e(r.tieuDe)+'</b></dd></dl><div class="thu" id="thu"></div>'+
       '<div class="chan"><a class="btn phu" href="'+e(r.lich)+'" target="_blank">📅 Thử nút Thêm vào Lịch</a><button class="btn phu" onclick="xemCV('+c.dong+')">Quay lại</button><button class="btn" id="guiGV">📧 Gửi thư này</button></div>');
     var f=document.createElement('iframe');f.setAttribute('sandbox','');f.style.cssText='width:100%;border:0;min-height:380px';f.srcdoc=r.html;$('thu').appendChild(f);
     $('guiGV').onclick=function(){var n=this;n.disabled=true;n.textContent='Đang gửi...';guiThuGV(c.dong,function(){xemCV(c.dong)})};
@@ -966,7 +966,7 @@ function suaCV(dongSo){
    truong('Kết quả xử lý','<textarea id="f_kq">'+e(c.ketQua||'')+'</textarea>',1)+
    truong('File kết quả',inp('f_fkq',c.fileKQ,'url','placeholder="Link tệp kết quả trên Drive"'),1)+
    truong('Ghi chú','<textarea id="f_gc">'+e(c.ghiChu||'')+'</textarea>',1)+
-   (xemHet()?'<div class="full"><label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" id="f_gui" style="width:auto"> 📧 Lưu xong gửi thư giao việc (thư có nút "Thêm vào Google Lịch")</label></div>':'')+
+   (xemHet()?'<div class="full"><label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" id="f_gui" style="width:auto"> 📧 Lưu xong gửi thư giao việc (thư có nút "Thêm vào Google Lịch"; đang chạy thử: chỉ gửi về mail anh)</label></div>':'')+
    '</div><div class="chan">'+(c.link?'<a class="btn phu" href="'+e(c.link)+'" target="_blank">Mở văn bản</a>':'')+(c.fileKQ?'<a class="btn phu" href="'+e(c.fileKQ)+'" target="_blank">Mở kết quả</a>':'')+'<button class="btn phu" onclick="'+(c.dong?'xemCV('+c.dong+')':'dong()')+'">Hủy</button><button class="btn" id="luu">Lưu</button></div>');
   $('f_tt').onchange=function(){if(this.value===dm.xong)$('f_td').value=100};
   $('f_lam').onchange=function(){var cb=dm.canBo.filter(function(x){return x.ten===$('f_lam').value})[0];if(cb&&cb.to)$('f_to').value=cb.to};
@@ -1149,7 +1149,7 @@ function veHuongDan(){
    qt&&['Lịch & tiến độ',['Lịch tháng: hạn công việc và hạn xử lý văn bản đến theo màu (đỏ quá hạn, vàng sắp hạn, xanh còn hạn).','Kanban: kéo thẻ sang cột khác để đổi trạng thái; trên điện thoại chọn ở ô cuối thẻ. Lỡ tay thì bấm "Hoàn tác" trên thông báo trong 10 giây.','Gantt: thanh từ ngày giao đến hạn chót, phần đậm là % tiến độ, vạch đỏ là hôm nay.']],
    ['Văn bản đi',['Bộ phận: thêm dự thảo, tải tệp; khi đã ký thì tải bản đã ký và chọn "Đã ký, chờ cấp số". App báo Văn thư qua email.','Văn thư bấm Cấp số: app cấp số theo loại, đổi tên tệp và báo lại người soạn.','Chỉ văn bản "Đã ban hành" mới có số; Hủy thì dòng bị gạch ngang.']],
    ['Tra cứu & báo cáo',['Tra cứu: gõ một phần số ký hiệu, trích yếu, tên việc hoặc tên người (không dấu cũng được), có thể lọc theo loại và khoảng ngày; bấm kết quả để mở.'].concat(qt?['Báo cáo: chọn kỳ (tháng, quý, năm, năm học hoặc tùy chọn) để xem số văn bản đến/đi theo loại, công việc theo người và tổ, tỷ lệ đúng hạn; bấm "In báo cáo" để in hoặc lưu PDF.']:[])],
-   qt&&['Thư giao việc + Google Lịch',['Trong form công việc nhập Giờ bắt đầu, Giờ kết thúc, Địa điểm (ví dụ lịch họp 13:00 ngày 18/12). Lịch Google của anh tạo sự kiện đúng giờ đó.','Tick "📧 Lưu xong gửi thư giao việc", hoặc mở công việc và bấm "📧 Gửi thư giao việc" để xem trước rồi gửi. Thư có nút "📅 Thêm vào Google Lịch": người nhận bấm, kiểm tra rồi bấm Lưu là lịch nhắc vào điện thoại.']],
+   qt&&['Thư giao việc + Google Lịch',['Trong form công việc nhập Giờ bắt đầu, Giờ kết thúc, Địa điểm (ví dụ lịch họp 13:00 ngày 18/12). Lịch Google của anh tạo sự kiện đúng giờ đó.','Tick "📧 Lưu xong gửi thư giao việc", hoặc mở công việc và bấm "📧 Gửi thư giao việc" để xem trước rồi gửi. Thư có nút "📅 Thêm vào Google Lịch": người nhận bấm, kiểm tra rồi bấm Lưu là lịch nhắc vào điện thoại.','Đang chạy thử: thư chỉ gửi về mail anh, đầu thư ghi sẽ gửi cho ai khi chạy thật.']],
    qt&&['Email nhắc việc',['7 giờ sáng mỗi ngày app gửi một thư tổng hợp (việc quá hạn, sắp hạn, văn bản chưa giao, văn bản chờ cấp số) về email ở ô J3 trang Danh mục (trống = email chủ file). Không có việc thì không gửi.','Nút "📧 Gửi email nhắc ngay" ở Tổng quan: xem trước nội dung thư, bấm "Gửi thư này" mới gửi.']],
    qt&&['Danh mục và cài đặt (trong Google Sheet)',['Trang Danh mục: cán bộ, tổ, loại việc, trạng thái (giữ nguyên thứ tự), ưu tiên, mức độ văn bản (cột G), lãnh đạo chỉ đạo (cột H).','J2: số ngày cảnh báo trước hạn. J3: email nhận nhắc việc.','Trang Người dùng: quyền Quản trị / Ban giám hiệu / Bộ phận / Khóa và link cá nhân của từng người.','Hạn dùng link: cột H trang Người dùng (trống = không hạn). Ô J2 trang Người dùng là số ngày hiệu lực đặt sẵn khi tạo hoặc đổi mã (trống = không đặt hạn). Link hết hạn thì người dùng không vào được; Tổng quan của Quản trị báo trước 7 ngày.','Sao lưu: 6 giờ sáng Chủ nhật hằng tuần app tạo một bản sao file Sheet trong thư mục "Sao lưu - Quản lý công việc" (cùng thư mục với file), giữ 8 bản gần nhất. Nút "💾 Sao lưu ngay" ở Tổng quan để sao lưu bất cứ lúc nào.']]
   ].filter(Boolean);
@@ -2491,7 +2491,7 @@ var goi44=goi;goi=function(ham,arg,ok){
   if(GN.kieu==='nhieu'&&!x.ten.length)return loi('anh/chị chưa chọn người.');
   google.script.run.withSuccessHandler(function(r){GN={kieu:'mot',ten:[],nhom:''};BAN=false;
       var g=window.guiThuGV;window.guiThuGV=function(){};try{ok(r.cv)}finally{window.guiThuGV=g}
-      toast('Đã giao cho '+r.tao.length+' người'+(r.bo.length?' (bỏ '+r.bo.length+' người đã có việc này)':'')+(r.zalo.length?', nhắn Zalo '+r.zalo.length+' người':'')+(r.thu.length?', gửi thư '+r.thu.length+' người':'')+(r.thuBo||r.zaloThu.length?'. Có người chưa gửi được thư.':'.'))})
+      toast('Đã giao cho '+r.tao.length+' người'+(r.bo.length?' (bỏ '+r.bo.length+' người đã có việc này)':'')+(r.zalo.length?', nhắn Zalo '+r.zalo.length+' người':'')+(r.thu.length?', gửi thư '+r.thu.length+' người':'')+(r.thuBo||r.zaloThu.length?'. Đang chạy thử nên chưa gửi cho thầy cô.':'.'))})
     .withFailureHandler(function(err){loi(err&&err.message||err)}).apiGiaoNhieu(K,x)};
 })();
 
