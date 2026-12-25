@@ -2725,25 +2725,27 @@ var ve59=ve;ve=function(){if(TRANG==='thubc'){veBaoCao();veTopbar();tieuDe();ret
 
 </script>
 <script>
-/* ===== Học sinh (23/12): GVCN xem lớp mình, Quản trị và BGH xem toàn trường. 
+/* ===== Học sinh (23/12): GVCN xem danh sách lớp mình, Quản trị và BGH xem toàn trường; ai cũng xem bảng thống kê số liệu (25/12).
    Thẻ: Thống kê, Đề nghị thay đổi, Danh sách và xuất Excel, Đối chiếu và chốt tháng, Lịch sử chốt, Kiểm tra dữ liệu. ===== */
 (function(){
 var CHI_XEM=false;   // true: ẩn hết các nút ghi (app chính lúc ở Bước 1)
 ICON.hocsinh='<path d="M12 4 2.5 8.5 12 13l9.5-4.5z"/><path d="M6.5 10.5V16c0 1.4 2.5 2.7 5.5 2.7s5.5-1.3 5.5-2.7v-5.5"/><path d="M21.5 8.5V14"/>';
 MO_TA.hocsinh=['Học sinh','Danh sách và sĩ số lớp, lấy từ Sheet học sinh. '+(CHI_XEM?'Mục này chỉ xem.':'Thay đổi chỉ được ghi vào Sheet sau khi Văn thư duyệt.')];
+var MO_TA_DS=MO_TA.hocsinh[1];
 var MUC={id:'hocsinh',ic:SV('hocsinh'),ten:'Học sinh',ngan:'Học sinh'},HS=null,DT=false,LOI='',L={lop:'',tt:'dang',dien:'',q:''},
   THE='tk',LS=null,KT=null,DN=null,CU=false,DC=null,DCngay='',X={kind:'bo',tu:'',den:'',lop:'',q:'',ds:null,nguon:'',loi:'',lan:0};
-function duoc(){return !!(D&&D.toi&&(xemHet()||(D.lopCN||[]).length))}
+/* Được xem danh sách học sinh (máy chủ chặn bằng hsQuyen_); người khác chỉ có bảng thống kê số liệu */
+function duoc(){return !!(D&&D.toi&&(laQTBGH()||(D.lopCN||[]).length))}
 function kd(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
 function tai(){if(DT)return;DT=true;LOI='';
   google.script.run.withSuccessHandler(function(r){DT=false;HS=r;HS.homNay=r.ngay;if(!r.het&&r.lopToi.length===1)L.lop=r.lopToi[0];if(TRANG==='hocsinh')ve()})
    .withFailureHandler(function(x){DT=false;LOI=String(x&&x.message||x);if(TRANG==='hocsinh')ve()}).apiHocSinh(K)}
-window.taiHS=function(){HS=LS=KT=DN=DC=null;CU=false;X.ds=null;X.den='';LOI='';ve()};
+window.taiHS=function(){TT=null;HS=LS=KT=DN=DC=null;CU=false;X.ds=null;X.den='';LOI='';ve()};
 function goi(ham,ds,xong,hong){var r=google.script.run.withSuccessHandler(xong).withFailureHandler(function(x){hong(String(x&&x.message||x))});r[ham].apply(r,[K].concat(ds))}
 /* Đếm như app TK: biến động chỉ tính trong tháng của ngày xét; tăng/giảm (tg) cộng dồn từ mốc đầu năm. [tổng, nữ] */
 var KHOA=['ts','dt','ngheo','can','kt','bo','di','den','lai','tg'];
 /* l = một lớp, không có l = mọi lớp người xem được phép xem */
-function dem(l){var c={},dau=HS.ngay.slice(0,8)+'01';KHOA.forEach(function(k){c[k]=[0,0]});if(l===0)return c;
+function dem(l){var c={};KHOA.forEach(function(k){c[k]=[0,0]});if(l===0)return c;var dau=HS.ngay.slice(0,8)+'01';
   function cong(k,s,n){c[k][0]+=n;if(s.nu)c[k][1]+=n}
   function trong(x){return l?x===l:xemLop(x)}
   HS.hs.forEach(function(s){if(s.dang&&trong(s.lop)){cong('ts',s,1);cong('tg',s,1);if(s.dtts)cong('dt',s,1);['ngheo','can','kt'].forEach(function(k){if(s[k])cong(k,s,1)})}
@@ -2808,9 +2810,19 @@ function xem(s,sua){var d=function(n,v){return v?'<span>'+n+'</span><div>'+v+'</
   var b=$('hsBao'),tt=$('hsTT');if(b)b.onclick=function(){xem(s,true)};if(tt)tt.onclick=function(){formBao(s)};
   if(sua){$('hsHuy').onclick=function(){xem(s)};hoSoSua(s);$('bGui').onclick=function(){guiDN(this,{loai:'sua',ma:s.ma,lop:'',du:daSua()})}}}
 function chon(id,v,ds){return '<select id="'+id+'">'+ds.map(function(x){return '<option value="'+e(x[0])+'"'+(x[0]===v?' selected':'')+'>'+e(x[1])+'</option>'}).join('')+'</select>'}
-function veHS(){if(CU&&THE!=='dn'){HS=KT=DC=null;X.ds=null;CU=false}
+/* ---------- Thống kê toàn trường cho người không xem được danh sách ---------- */
+var TT=null,TTngay='',TTloi='';
+function veTT(){var o=$('hsThan');if(TTloi){o.innerHTML='<div class="bc-loi">'+e(TTloi)+'</div><p><button class="btn phu" id="ttLai">Về hôm nay</button></p>';$('ttLai').onclick=function(){TTloi=TTngay='';TT=null;veTT()};return}
+  if(!TT){o.innerHTML='<div class="mo">Đang tính số liệu...</div>';var d=TTngay;
+    return goi('apiHsThongKe',[d],function(r){if(d!==TTngay)return;TT=r;TTngay=r.ngay;if(THE==='tt'&&TRANG==='hocsinh'&&$('hsThan'))veTT()},function(t){if(d!==TTngay)return;TTloi=t;if(THE==='tt'&&TRANG==='hocsinh'&&$('hsThan'))veTT()})}
+  var s=function(i){return tong(TT.dong,i)},g=s(24);
+  o.innerHTML='<div class="hs-loc hs-ngay"><label>Ngày xét <input type="date" id="ttNgay" max="'+TT.homNay+'" value="'+TT.ngay+'"></label></div><p class="mo">Toàn trường, tính đến '+ngayVN(TT.ngay)+'. Bảng này chỉ có số liệu.</p>'+
+   '<div class="hs-tk">'+oTK(s(8),'Sĩ số')+oTK(s(9),'Nữ')+oTK(s(10),'Dân tộc thiểu số')+oTK(s(12),'Hộ nghèo')+oTK(s(13),'Cận nghèo')+oTK(s(14),'Khuyết tật')+oTK((g>0?'+':'')+g,'So với đầu năm')+'</div>'+bangSo('hsTT',TT.dong,TT.ngay,true);
+  $('ttNgay').onchange=function(){if(!this.value||this.value===TTngay)return;TTngay=this.value;TT=null;veTT()}}
+function veHS(){if(!duoc())THE='tt';else if(THE==='tt'&&laQTBGH())THE='tk';if(CU&&THE!=='dn'){HS=KT=DC=null;X.ds=null;CU=false}
   var m=$('main'),h='<div class="top"><h2>Học sinh</h2><button class="btn phu" onclick="taiHS()">⟳ Tải lại</button></div>'+
-   '<div class="tabs" id="hsThe">'+[['tk','Thống kê'],['dn','Đề nghị thay đổi'+(HS&&HS.cho?' ('+HS.cho+')':'')],['xuat','Danh sách, xuất Excel'],['ct',CHI_XEM?'Đối chiếu sĩ số':'Đối chiếu, chốt tháng'],['ls','Lịch sử chốt'],['kt','Kiểm tra dữ liệu']].filter(function(x){return (x[0]!=='ct'||xemHet())&&(x[0]!=='dn'||!CHI_XEM&&(xemHet()||HS&&(HS.lopBao||[]).length))}).map(function(x){return '<button data-the="'+x[0]+'"'+(THE===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
+   '<div class="tabs" id="hsThe">'+[['tk',laQTBGH()?'Thống kê':'Lớp chủ nhiệm'],['tt','Thống kê toàn trường'],['dn','Đề nghị thay đổi'+(HS&&HS.cho?' ('+HS.cho+')':'')],['xuat','Danh sách, xuất Excel'],['ct',CHI_XEM?'Đối chiếu sĩ số':'Đối chiếu, chốt tháng'],['ls','Lịch sử chốt'],['kt','Kiểm tra dữ liệu']].filter(function(x){if(x[0]==='tt')return !laQTBGH();return duoc()&&(x[0]!=='ct'||laQTBGH())&&(x[0]!=='dn'||!CHI_XEM&&(laQTBGH()||HS&&(HS.lopBao||[]).length))}).map(function(x){return '<button data-the="'+x[0]+'"'+(THE===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
+  if(THE==='tt'){m.innerHTML=h+'<div id="hsThan"></div>';ganThe();veTT();return}
   if(LOI){m.innerHTML=h+'<div class="bc-loi">'+e(LOI)+'</div>';ganThe();return}
   if(!HS){m.innerHTML=h+'<div class="mo">Đang tải danh sách học sinh...</div>';ganThe();tai();return}
   if(THE!=='tk'){m.innerHTML=h+'<div id="hsThan"></div>';ganThe();({dn:veDeNghi,xuat:veXuat,ct:veChot,ls:veLichSu,kt:veKiemTra})[THE]();return}
@@ -3076,7 +3088,8 @@ function veKiemTra(){var o=$('hsThan');if(!KT){o.innerHTML='<div class="mo">Đan
      return '<tr class="hs-tinh"><td><span class="hs-n '+(x.nang?'bo':'di')+'">'+(x.nang?'Lỗi':'Xem lại')+'</span></td><td><b>'+e(x.ten||'(chưa có tên)')+'</b><div class="hs-phu">'+e(x.lop)+' · dòng '+x.dong+' · '+e(x.o)+': '+e(x.giaTri)+'</div></td><td class="hs-an">'+e(x.lop)+'</td><td class="hs-an">'+x.dong+'</td><td class="hs-an">'+e(x.o)+'</td><td class="hs-an">'+e(x.giaTri)+'</td><td>'+e(x.cach)+'</td></tr>'}).join('')+'</tbody></table></div>'
      :'<p class="mo">Không thấy lỗi nào.</p>')+'<p class="mo">Mục này không đọc số định danh cá nhân nên không kiểm tra trùng số định danh. Phần đó xem ở app TK.</p>'}
 var veMenu0=veMenu;veMenu=function(){
-  if(duoc()&&!MENU.some(function(m){return m.id==='hocsinh'})){var ids=MENU.map(function(m){return m.id}),i=ids.indexOf('thubc');if(i<0)i=ids.indexOf('lichtoi');if(i<0)i=ids.indexOf('tongquan');
+  if(D&&D.toi)MO_TA.hocsinh[1]=duoc()?MO_TA_DS:'Số liệu học sinh toàn trường, lấy từ Sheet học sinh.';
+  if(D&&D.toi&&!MENU.some(function(m){return m.id==='hocsinh'})){var ids=MENU.map(function(m){return m.id}),i=ids.indexOf('thubc');if(i<0)i=ids.indexOf('lichtoi');if(i<0)i=ids.indexOf('tongquan');
     MENU=MENU.slice(0,i+1).concat([MUC],MENU.slice(i+1))}
   veMenu0()};
 var ve0=ve;ve=function(){if(TRANG==='hocsinh'){veHS();veTopbar();tieuDe();return}ve0()};
@@ -3565,15 +3578,15 @@ var MUC={id:'huongdan',ic:SV('huongdan'),ten:'Hướng dẫn sử dụng',ngan:'
 function lopCN(){return (D.lopCN||[]).map(function(x){return String(x&&x.lop||x)})}
 /* Làm được, không làm được */
 function tom(v){
-  var cv='Cập nhật việc được giao, nộp tệp kết quả, trao đổi trong từng việc',bc='Nộp báo cáo được yêu cầu',lich='Xem lịch, thời khóa biểu và thêm lịch riêng của mình';
+  var cv='Cập nhật việc được giao, nộp tệp kết quả, trao đổi trong từng việc',bc='Nộp báo cáo được yêu cầu',lich='Xem lịch, thời khóa biểu và thêm lịch riêng của mình',tk='Xem bảng thống kê số liệu học sinh toàn trường';
   return {
   'Quản trị':[['Toàn quyền trong app: vào sổ văn bản đến, cấp số văn bản đi, giao việc, thu báo cáo','Duyệt đề nghị thay đổi học sinh, chốt sĩ số tháng','Quản lý người dùng, thời khóa biểu, mẫu nhiệm vụ, sao lưu, khởi tạo năm mới'],['Không xem được lịch riêng của người khác']],
   'Hiệu trưởng':[['Xem tất cả công việc, văn bản đến, văn bản đi, kể cả văn bản Hạn chế','Giao việc, thu báo cáo toàn trường; chỉ đạo văn bản đến; xác nhận đã ký văn bản đi','Xem học sinh, sĩ số và thống kê toàn trường; xem lịch sử thay đổi'],['Không cấp số văn bản đi, không quản lý người dùng','Không duyệt đề nghị học sinh, không chốt sĩ số']],
   'Phó Hiệu trưởng':[['Xem tất cả công việc, văn bản đến, văn bản đi, kể cả văn bản Hạn chế','Giao việc, thu báo cáo toàn trường; cập nhật văn bản đến mình được giao chỉ đạo; xác nhận đã ký văn bản mình ký','Xem học sinh, sĩ số và thống kê toàn trường'],['Không sửa việc do Hiệu trưởng giao','Không vào sổ văn bản đến mới, không cấp số văn bản đi, không quản lý người dùng','Không duyệt đề nghị học sinh, không chốt sĩ số']],
-  'Tổ trưởng':[['Xem, giao và sửa việc trong tổ; xem thống kê của tổ','Tạo yêu cầu thu báo cáo trong tổ',cv,lich],['Không giao việc cho người ngoài tổ','Chỉ xem văn bản đến, văn bản đi, không thêm, không sửa']],
-  'Tổ phó':[[cv,'Xem việc của cả tổ','Soạn văn bản đi và báo Văn thư cấp số',bc,lich],['Không giao việc, không sửa việc của người khác','Chỉ xem văn bản đến']],
-  'Nhân viên':[[cv,'Soạn văn bản đi và báo Văn thư cấp số',bc,lich],['Không giao việc cho người khác','Chỉ xem văn bản đến']],
-  'Giáo viên':[[cv,bc,lich,'Xem văn bản đến, văn bản đi'],['Không giao việc cho người khác','Không thêm, không sửa văn bản đến, văn bản đi']]}[v]}
+  'Tổ trưởng':[['Xem, giao và sửa việc trong tổ; xem thống kê của tổ','Tạo yêu cầu thu báo cáo trong tổ',cv,lich,tk],['Không giao việc cho người ngoài tổ','Chỉ xem văn bản đến, văn bản đi, không thêm, không sửa']],
+  'Tổ phó':[[cv,'Xem việc của cả tổ','Soạn văn bản đi và báo Văn thư cấp số',bc,lich,tk],['Không giao việc, không sửa việc của người khác','Chỉ xem văn bản đến']],
+  'Nhân viên':[[cv,'Soạn văn bản đi và báo Văn thư cấp số',bc,lich,tk],['Không giao việc cho người khác','Chỉ xem văn bản đến']],
+  'Giáo viên':[[cv,bc,lich,'Xem văn bản đến, văn bản đi',tk],['Không giao việc cho người khác','Không thêm, không sửa văn bản đến, văn bản đi']]}[v]}
 /* v: vai trò; cn: có chủ nhiệm lớp; lop: tên các lớp (trống khi Quản trị xem thử) */
 function bai(v,cn,lop){
   var qt=v==='Quản trị',ht=v==='Hiệu trưởng',pht=v==='Phó Hiệu trưởng',bgh=ht||pht,het=qt||bgh,tt=v==='Tổ trưởng',tp=v==='Tổ phó',giao=het||tt,soan=het||tp||v==='Nhân viên',o=[];
@@ -3595,7 +3608,8 @@ function bai(v,cn,lop){
   m(!giao,'Nộp báo cáo','thubc',['Báo cáo cần nộp hiện ở mục Thu báo cáo và Việc của tôi. Bấm vào, điền rồi bấm Nộp.','Có sẵn danh sách trong Excel thì bấm "Dán từ Excel". Không có trường hợp nào thì bấm "Báo không có".','Nộp nhầm thì nộp lại khi yêu cầu còn mở, bản mới thay bản cũ.']);
   m(qt,'Học sinh','hocsinh',['Thẻ Đề nghị thay đổi: xem đề nghị của chủ nhiệm rồi bấm Duyệt hoặc Từ chối (ghi lý do). Duyệt là ghi thẳng vào Sheet học sinh, nhầm thì bấm Hoàn tác.','Thẻ Đối chiếu, chốt tháng: chọn ngày chốt, xem lớp nào lệch, tải bảng Excel rồi bấm Chốt tháng.','Thẻ Kiểm tra dữ liệu: các hồ sơ nhập thiếu hoặc sai.']);
   m(bgh,'Học sinh','hocsinh',['Xem sĩ số, tăng giảm và danh sách từng lớp; chọn Ngày xét để xem số liệu của ngày trước.','Tải danh sách và bảng đối chiếu sĩ số ra Excel. Duyệt đề nghị và chốt tháng do Văn thư làm.']);
-  m(cn,'Lớp chủ nhiệm'+(lop.length?' '+lop.join(', '):''),'hocsinh',['Mục Học sinh cho xem danh sách, sĩ số lớp mình chủ nhiệm và tải Excel.','Sửa thông tin: bấm tên học sinh, bấm "Báo thay đổi", sửa ô cần sửa rồi bấm "Gửi đề nghị".','Học sinh bỏ học, chuyển đi, chuyển lớp, học lại: bấm tên học sinh, bấm nút cạnh Trạng thái. Học sinh mới: thẻ Đề nghị thay đổi, bấm "+ Học sinh chuyển đến".','Đề nghị gửi tới Văn thư, duyệt xong mới ghi vào sổ học sinh. Gửi nhầm thì bấm Thu hồi khi chưa duyệt.','Không chụp màn hình hay chuyển thông tin học sinh ra ngoài.']);
+  m(!het&&!cn,'Học sinh','hocsinh',['Mục Học sinh có bảng thống kê số liệu toàn trường: sĩ số, nữ, dân tộc, hộ nghèo, khuyết tật, tăng giảm của từng lớp. Đổi Ngày xét để xem số liệu ngày trước.','Danh sách học sinh chỉ Ban giám hiệu, Văn thư và chủ nhiệm của lớp đó xem được.']);
+  m(cn,'Lớp chủ nhiệm'+(lop.length?' '+lop.join(', '):''),'hocsinh',['Mục Học sinh, thẻ Lớp chủ nhiệm: danh sách, sĩ số lớp mình; thẻ Danh sách, xuất Excel để tải về. Thẻ Thống kê toàn trường chỉ có số liệu.','Sửa thông tin: bấm tên học sinh, bấm "Báo thay đổi", sửa ô cần sửa rồi bấm "Gửi đề nghị".','Học sinh bỏ học, chuyển đi, chuyển lớp, học lại: bấm tên học sinh, bấm nút cạnh Trạng thái. Học sinh mới: thẻ Đề nghị thay đổi, bấm "+ Học sinh chuyển đến".','Đề nghị gửi tới Văn thư, duyệt xong mới ghi vào sổ học sinh. Gửi nhầm thì bấm Thu hồi khi chưa duyệt.','Không chụp màn hình hay chuyển thông tin học sinh ra ngoài.']);
   m(1,'Bot Zalo','ti_zalo',['Liên kết: vào Tài khoản của tôi > Liên kết Zalo, nhắn mã hiện ra cho bot.','Nhắn VIỆC, LỊCH, LỊCH MAI để xem; nhắn "XONG CV005" khi làm xong việc; nhắn VẮNG kèm lý do khi không dự họp được.','Xin lùi hạn: nhắn "xin lùi CV005 đến thứ Sáu vì ...". Người giao việc đồng ý thì hạn mới đổi.','Nộp báo cáo: nhắn "NỘP BC01" rồi gửi dữ liệu, ảnh hoặc tệp.',
     giao&&'Giao việc, mời họp, thu báo cáo'+(tt?' trong tổ':'')+' bằng câu thường, ví dụ "họp 14h chiều mai ở phòng họp, mời '+(tt?'cả tổ':'tổ Văn phòng')+'". Bot đọc lại, anh/chị nhắn OK mới làm.',qt&&'Gửi ảnh hoặc PDF văn bản, bot đề xuất vào sổ và giao việc, nhắn OK mới ghi.',bgh&&'Gửi ảnh hoặc PDF văn bản đến, bot đề xuất giao việc rồi chuyển Văn thư vào sổ.','Nhắn HD để bot gửi các lệnh dùng được với tài khoản của anh/chị.']);
   m(1,'Thông báo và cài lên điện thoại','ti_day',['Chuông ở đầu trang báo việc mới, trao đổi mới, văn bản và báo cáo.','Vào Tài khoản của tôi > Thông báo trên máy này, bấm "Bật thông báo" để máy báo cả khi đã đóng app.','Điện thoại: bấm Thêm > Cài ứng dụng để đưa app ra màn hình chính. iPhone phải làm bước này mới nhận được thông báo.']);
@@ -3605,7 +3619,7 @@ function bai(v,cn,lop){
   m(1,'Khi gặp trục trặc','',['Số liệu chưa mới: máy tính bấm nút ⟳ ở đầu trang, điện thoại đóng app rồi mở lại.','Không nhận được mã 6 số: xem thư mục Spam trong email.',qt?'Thầy cô báo không vào được: xem quyền có đang là Khóa hoặc link đã hết hạn không.':'Không vào được app, mất điện thoại hoặc nghi lộ link: báo ngay Văn thư.']);
   return o}
 function veND(o){var toi=vt(),duoc=toi==='Quản trị',v=duoc&&XEM||toi,thu=v!==toi,lop=thu?[]:lopCN(),cn=v===CN||lop.length>0,g=v===CN?'Giáo viên':v,t=tom(g)||tom('Giáo viên'),ds=bai(g,cn,lop);
-  if(v===CN)t=[t[0].concat(['Xem học sinh lớp chủ nhiệm, gửi đề nghị thay đổi']),t[1]];else if(cn&&!duoc)t=[t[0].concat(['Xem học sinh lớp chủ nhiệm, gửi đề nghị thay đổi']),t[1]];
+  if(!/^(Quản trị|Hiệu trưởng|Phó Hiệu trưởng)$/.test(g))t=[cn?t[0].concat(['Xem danh sách học sinh lớp chủ nhiệm, gửi đề nghị thay đổi']):t[0],t[1].concat([cn?'Không xem được danh sách học sinh lớp khác':'Không xem được danh sách học sinh'])];
   var li=function(a){return '<ul>'+a.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul>'};
   o.innerHTML=(duoc?'<div class="hd-chon"><label for="hdVai">Xem hướng dẫn của</label><select id="hdVai">'+VAI.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>'}).join('')+'</select><span class="mo">Chỉ Quản trị chọn được. Người khác chỉ thấy hướng dẫn của mình.</span></div>':'')+
    '<div class="khoi hd-vai"><h3>'+(thu?'Quyền ':'Quyền của anh/chị: ')+e(v)+(lop.length&&!duoc?', chủ nhiệm lớp '+e(lop.join(', ')):'')+'</h3><div class="hd-hai"><div><b>Làm được</b>'+li(t[0])+'</div><div class="ko"><b>Không làm được</b>'+li(t[1])+'</div></div></div>'+
