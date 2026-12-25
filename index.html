@@ -596,6 +596,14 @@ table.tt tbody th{text-transform:none}table.tt small i{font-style:normal}
 .xt-bao{max-width:420px;margin:12vh auto 0;background:#fff;border-radius:12px;padding:20px;text-align:center;line-height:1.5}
 .xt-bao a{display:inline-block;margin-top:12px}
 @media(max-width:600px){.xt-than{padding:6px}.xt-tr{margin-bottom:6px}.xt-an{display:none}}
+
+.qd-ds{margin:14px 0;padding-left:22px;line-height:1.55}.qd-ds li{margin-bottom:10px}.qd-can{font-size:13px;color:#5b6472}
+.qd-cong{font-weight:normal;max-width:620px;width:100%;box-sizing:border-box;max-height:100%;display:flex;flex-direction:column;background:#fff;border:1px solid var(--vien);border-radius:14px;text-align:left;font-size:15px;color:var(--chu)}
+.qd-cong h3{margin:0;padding:18px 20px 12px;font-size:18px}.qd-cuon{overflow:auto;padding:0 20px;border-top:1px solid var(--vien);border-bottom:1px solid var(--vien)}.qd-chan{padding:14px 20px}
+.qd-chan label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin-bottom:12px}.qd-chan input{width:20px;height:20px;margin:1px 0 0;flex:none}.qd-nut{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qd-chan .btn{min-height:44px}.qd-loi{color:var(--do);margin-top:8px}.qd-loi:empty{display:none}
+#tai{padding:12px;box-sizing:border-box}
+.qd-nhac{background:#F6F1E7;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13px;line-height:1.45}.qd-nhac button{background:none;border:0;padding:0;color:var(--xanh2);font:inherit;text-decoration:underline;cursor:pointer}
+.qd-ai{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px;margin-top:10px}.qd-ai div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--vien);padding:6px 0}.qd-ai small{color:#5b6472;text-align:right}
 </style>
 </head>
 <body>
@@ -1431,6 +1439,7 @@ function capSo(dongSo){
 function batDau(){
   google.script.run.withFailureHandler(function(err){var m=String(err&&err.message||err).replace(/^Error:\s*/,'');
     var x=m.match(/CAN_XAC_NHAN\|(.*)$/);if(x){luuPhien('');return moXacNhan(x[1])}
+    if(m.indexOf('CAN_DONG_Y')>=0&&window.moQuyDinh)return moQuyDinh();
     $('tai').innerHTML='<div style="max-width:420px;text-align:center;padding:20px">🔒 '+e(m)+'<br><button class="btn phu" style="margin-top:14px" onclick="tkThem()">Dùng tài khoản khác</button></div>'})
   .withSuccessHandler(function(d){D=d;
     if(d.linkSheet)$('linkSheet').href=d.linkSheet;else $('linkSheet').style.display='none';
@@ -3315,10 +3324,10 @@ var NHOM=[
  {id:'vb',ten:'Văn bản',muc:['den','di','tracuu']},
  {id:'hsbc',ten:'Học sinh & báo cáo',muc:['hocsinh','thubc']},
  {id:'ql',ten:'Quản lý công việc',gon:1,muc:['congviec','bangtt','lich','tiendo','baocao']},
- {id:'tk',ten:'Tài khoản của tôi',muc:['ti_zalo','ti_day','ti_cai']},
+ {id:'tk',ten:'Tài khoản của tôi',muc:['ti_zalo','ti_day','ti_cai','quydinh']},
  {id:'cd',ten:'Cài đặt',gon:1,muc:['ti_tkb','ti_gio','mau','nhom','nguoidung','dulieu']}];
 // Chữ hay dùng để tìm mà tên mục không có
-var TU={tongquan:'trang chu',viectoi:'nhiem vu duoc giao',lichtoi:'hop tap huan',tkb:'tkb tiet day lop giao vien',den:'cong van den vb',di:'cong van di vb cap so du thao',tracuu:'tim kiem huong dan',hocsinh:'si so lop chuyen den chuyen di',thubc:'nop bao cao danh sach so lieu',congviec:'nhiem vu giao viec',bangtt:'kanban',lich:'thang han',tiendo:'gantt',baocao:'bieu do',ti_zalo:'bot ma lien ket',ti_day:'chuong dien thoai',ti_cai:'app man hinh chinh',ti_tkb:'tkb vietschool',ti_gio:'gio hoc ra choi',mau:'viec lap lai',nhom:'loai cong viec',nguoidung:'tai khoan quyen giao vien ma khoi tao nam',dulieu:'google sheet drive thu muc tep sao luu hoc sinh'};
+var TU={tongquan:'trang chu',viectoi:'nhiem vu duoc giao',lichtoi:'hop tap huan',tkb:'tkb tiet day lop giao vien',den:'cong van den vb',di:'cong van di vb cap so du thao',tracuu:'tim kiem huong dan',hocsinh:'si so lop chuyen den chuyen di',thubc:'nop bao cao danh sach so lieu',congviec:'nhiem vu giao viec',bangtt:'kanban',lich:'thang han',tiendo:'gantt',baocao:'bieu do',ti_zalo:'bot ma lien ket',ti_day:'chuong dien thoai',ti_cai:'app man hinh chinh',quydinh:'noi quy bao mat dong y chia se',ti_tkb:'tkb vietschool',ti_gio:'gio hoc ra choi',mau:'viec lap lai',nhom:'loai cong viec',nguoidung:'tai khoan quyen giao vien ma khoi tao nam',dulieu:'google sheet drive thu muc tep sao luu hoc sinh'};
 var MO=null,CUA='',TAM='',TRUOC='',TIM='';
 function kd(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
 function khoa(){return 'qlcv_menu_'+D.toi.ten}
@@ -3515,6 +3524,41 @@ function moNamCu(loai,d,nam){
 var tb0=thongBao;thongBao=function(){if(!D||!D_HT||!dangXemCu())return tb0();var g={den:D.den,di:D.di,congViec:D.congViec,homNay:D.homNay};
   ['den','di','congViec','homNay'].forEach(function(k){D[k]=D_HT[k]});try{return tb0()}finally{for(var k in g)D[k]=g[k]}};
 var mo0=moMuc;moMuc=function(s){if(dangXemCu())chonNam(namHT());return mo0(s)};
+})();
+
+</script>
+<script>
+/* ===== Quy định sử dụng app (anh duyệt 25/12/2026 17:03) ===== */
+(function(){
+var QD={"ban": "1", "can": "Căn cứ Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, hiệu lực từ 01/01/2026.", "muc": [["Tài khoản", "Không đưa link cá nhân hay mã 6 số cho bất kỳ ai, không dùng tài khoản của người khác. Người đứng tên chịu trách nhiệm về thao tác trên tài khoản mình."], ["Thiết bị", "Không đăng nhập trên máy lạ, đăng xuất khi dùng máy chung. Mất điện thoại hoặc nghi lộ link thì báo ngay Văn thư."], ["Thông tin giáo viên, học sinh", "Không cung cấp, chụp màn hình hay đăng lên Zalo, Facebook số CCCD, điện thoại, địa chỉ, thông tin gia đình."], ["Văn bản", "Chỉ dùng cho công việc của trường, không chuyển văn bản Hạn chế ra ngoài. Không đưa văn bản mật lên app."], ["Bot Zalo", "Không gửi cho bot văn bản mật hoặc thông tin riêng của học sinh."], ["Nhập liệu", "Nhập đúng sự thật, không sửa hay xóa dữ liệu của người khác khi không được giao."], ["Vi phạm", "Tạm khóa tài khoản, báo Hiệu trưởng xử lý theo quy định."]]};
+ICON.quydinh='<path d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12l2.3 2.3 4.2-4.5"/>';
+MO_TA.quydinh=['Quy định sử dụng','Những điều cần giữ khi dùng Sổ công việc và bot Zalo.'];
+var MUC={id:'quydinh',ic:SV('quydinh'),ten:'Quy định sử dụng',ngan:'Quy định'},TT=null,DANG=false,LOI='';
+function ds(){return '<ol class="qd-ds">'+QD.muc.map(function(m){return '<li><b>'+e(m[0])+':</b> '+e(m[1])+'</li>'}).join('')+'</ol><p class="qd-can">'+e(QD.can)+'</p>'}
+/* Chưa đồng ý thì máy chủ chưa trả dữ liệu; batDau gọi hàm này thay cho màn hình lỗi */
+window.moQuyDinh=function(){var t=$('tai');t.style.display='flex';
+  t.innerHTML='<div class="qd-cong" role="dialog" aria-labelledby="qdTen"><h3 id="qdTen">Quy định sử dụng Sổ công việc</h3><div class="qd-cuon" tabindex="0">'+ds()+'</div><div class="qd-chan"><label><input type="checkbox" id="qdO"><span>Tôi đã đọc và đồng ý thực hiện quy định này.</span></label>'+
+    '<div class="qd-nut"><button class="btn" id="qdOk" disabled>Đồng ý và vào app</button><button class="tk-l" id="qdKhac" style="width:auto">Dùng tài khoản khác</button></div><div class="qd-loi" id="qdLoi" role="alert"></div></div></div>';
+  $('qdO').onchange=function(){$('qdOk').disabled=!this.checked};$('qdKhac').onclick=function(){tkThem()};
+  $('qdOk').onclick=function(){var b=this;b.disabled=true;b.textContent='Đang lưu...';$('qdLoi').textContent='';
+    google.script.run.withSuccessHandler(function(){t.innerHTML='Đang tải dữ liệu...';batDau()})
+     .withFailureHandler(function(x){b.disabled=!$('qdO').checked;b.textContent='Đồng ý và vào app';$('qdLoi').textContent='Chưa lưu được. '+String(x&&x.message||x).replace(/^Error:\s*/,'')}).apiDongYQD(K,{ban:QD.ban,tb:qdMay()})}};
+function qdMay(){var u=navigator.userAgent,m=/iPhone|iPad/.test(u)?'iPhone, iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Khác',t=/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';return m+(t?' · '+t:'')}
+/* Trang xem lại */
+function tai(){if(DANG)return;DANG=true;LOI='';google.script.run.withSuccessHandler(function(r){DANG=false;TT=r;if(TRANG==='quydinh')ve()}).withFailureHandler(function(x){DANG=false;LOI=String(x&&x.message||x);if(TRANG==='quydinh')ve()}).apiQuyDinh(K)}
+function ai(){if(!TT.ds)return '';var mo=TT.ds.filter(function(u){return !u.dong}),dong=TT.ds.length-mo.length;
+  return '<div class="khoi"><b>Đã đồng ý: '+mo.filter(function(u){return u.luc}).length+'/'+mo.length+' tài khoản đang mở</b><p class="mo">Chỉ Quản trị thấy phần này.'+(dong?' '+dong+' tài khoản đang tạm đóng, khi mở lại thầy cô sẽ thấy quy định ở lần vào app đầu tiên.':'')+'</p><div class="qd-ai">'+
+    mo.map(function(u){return '<div><span>'+e(u.ten)+'</span><small>'+(u.luc?e(u.luc):'Chưa đồng ý')+'</small></div>'}).join('')+'</div></div>'}
+function veQD(){$('main').innerHTML='<div class="top"><h2>Quy định sử dụng</h2></div><div class="khoi">'+ds()+(TT&&TT.toi?'<p><b>Anh/chị đã đồng ý lúc '+e(TT.toi)+'.</b></p>':'')+(LOI?'<p class="mo">Chưa tải được thời điểm đồng ý. <button class="btn phu nho" id="qdLai">Tải lại</button></p>':'')+'</div>'+(TT?ai():'');
+  if($('qdLai'))$('qdLai').onclick=function(){LOI='';ve()};if(!TT&&!LOI)tai()}
+var veMenu0=veMenu;veMenu=function(){if(D&&D.toi&&!MENU.some(function(m){return m.id==='quydinh'}))MENU=MENU.concat([MUC]);veMenu0()};
+/* Dòng nhắc ở trang Học sinh và văn bản Hạn chế */
+function nhac(t){return '<div class="qd-nhac">🔒 '+t+' <button type="button" onclick="dong();den(\'quydinh\')">Xem quy định</button></div>'}
+var ve0=ve;ve=function(){if(TRANG==='quydinh'){veQD();veTopbar();tieuDe();return}ve0();
+  if(TRANG==='hocsinh'){var t=$('main').querySelector('.top');if(t&&!$('main').querySelector('.qd-nhac'))t.insertAdjacentHTML('afterend',nhac('Thông tin học sinh chỉ dùng cho công việc của trường, không chụp màn hình hay chuyển cho người khác.'))}};
+function nhacVB(ds,d){var v=(ds||[]).filter(function(x){return x.dong===d})[0],t=$('hop').querySelector('.xem .nhom');if(v&&v.hanChe&&t&&!$('hop').querySelector('.qd-nhac'))t.insertAdjacentHTML('afterend',nhac('Văn bản Hạn chế, không chuyển ra ngoài cho người không có quyền xem.'))}
+var den0=xemDen;xemDen=function(d){den0(d);nhacVB(D.den,d)};
+var di0=xemDi;xemDi=function(d){di0(d);nhacVB(D.di,d)};
 })();
 
 </script>
