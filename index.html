@@ -683,7 +683,7 @@ function canKT(loai,o){if(!o.dong)return true;var v=(loai==='den'?D.den:D.di).fi
 function hopTrung(ds,loai,chan){
   var cu=$('ktTrung');if(cu)cu.remove();if(!ds||!ds.length)return null;
   var h='<div id="ktTrung" class="kttrung"><b>⚠️ Văn bản này có thể đã có trên hệ thống</b>'+
-   ds.map(function(v){return '<div class="ktd"><div><b>'+(loai==='den'?'Đến số '+e(v.so)+(v.soKH?' · '+e(v.soKH):''):e(v.soKH||'(chưa lấy số)'))+'</b>'+(v.ngay?' · '+ngayVN(v.ngay):'')+(v.coQuan?' · '+e(v.coQuan):'')+
+   ds.map(function(v){return '<div class="ktd"><div><b>'+(loai==='den'?'Đến số '+e(v.so)+(v.soKH?' · '+e(v.soKH):''):e(v.soKH||'(chưa lấy số)'))+(v.nam?' · sổ năm '+v.nam:'')+'</b>'+(v.ngay?' · '+ngayVN(v.ngay):'')+(v.coQuan?' · '+e(v.coQuan):'')+
     '<div>'+e(v.trichYeu)+'</div><div class="mo">'+e(v.lyDo.join(' · '))+(v.trangThai?' · '+e(v.trangThai):'')+(v.tep?' · <a href="'+e(v.tep)+'" target="_blank">Mở tệp</a>':'')+'</div></div><span class="ktdiem">'+v.diem+'%</span></div>'}).join('')+
    (chan?'<div class="ktnut"><button class="btn phu" id="ktBo">Bỏ qua, không lưu</button><button class="btn" id="ktVan">Vẫn lưu</button></div>':'<div class="mo">Anh/chị kiểm tra lại trước khi lưu.</div>')+'</div>';
   var c=document.querySelector('#hop .chan'),f=document.querySelector('#hop .form');if(!c||!f)return null;
@@ -1982,14 +1982,14 @@ function bieuDoNgang(ds,tieu){if(!ds.length)return '<div class="mo">Chưa có d�
   return '<div class="bd"><div class="bdh"><span>'+e(tieu)+'</span><span>Số việc · hoàn thành · đúng hạn</span></div>'+ds.map(function(x){var tl=x.ht?Math.round(x.dh/x.ht*100):null;
    return '<div class="bdr" title="'+e(x.k)+': '+x.n+' việc, '+x.ht+' hoàn thành, '+x.dh+' đúng hạn'+(x.qh?', '+x.qh+' quá hạn đang mở':'')+'"><span class="bdk">'+e(x.k)+'</span><span class="bdo"><i class="bdn" style="width:'+(x.n/max*100)+'%"></i><i class="bdht" style="width:'+(x.ht/max*100)+'%"></i></span><span class="bdv">'+x.n+' · '+x.ht+' · '+(tl===null?'–':tl+'%')+(x.qh?' <em>'+x.qh+' quá hạn</em>':'')+'</span></div>'}).join('')+'</div>'}
 function veBaoCao(){
-  var kh=khoangKy(KY_BC),ds=D.congViec.filter(function(c){var d=c.han||c.ngayGiao||'';return d>=kh[0]&&d<=kh[1]}),xong=D.danhMuc.xong;
+  var kh=khoangKy(KY_BC),nmc=namCuTrongKy(kh),ds=D.congViec.concat(nmc.viec).filter(function(c){var d=c.han||c.ngayGiao||'';return d>=kh[0]&&d<=kh[1]}),xong=D.danhMuc.xong;
   var ht=ds.filter(function(c){return c.trangThai===xong}),dh=ht.filter(function(c){return !c.han||!c.ngayXong||c.ngayXong<=c.han}),qh=ds.filter(function(c){return canhBaoCV(c).qh});
   var thang={};ds.forEach(function(c){var k=String(c.han||c.ngayGiao).slice(0,7);if(k)(thang[k]=thang[k]||[]).push(c)});
   var tds=Object.keys(thang).sort().map(function(k){var g=tkNhom(thang[k],function(){return 'x'})[0];g.k='Tháng '+k.slice(5)+'/'+k.slice(0,4);return g});
   var ten={thang:'Tháng này',quy:'Quý này',nam:'Năm '+D.homNay.slice(0,4),namhoc:'Năm học hiện tại',tat:'Toàn bộ'};
   $('main').innerHTML='<div class="top"><h2>Thống kê</h2><button class="btn phu" onclick="window.print()">🖨️ In / Lưu PDF</button></div>'+
    '<div class="inbc"><div class="inbc1">TRƯỜNG THCS LÝ TỰ TRỌNG</div><div class="inbc2">BÁO CÁO THỐNG KÊ CÔNG VIỆC</div><div>'+e(ten[KY_BC])+(KY_BC!=='tat'?' (từ '+ngayVN(kh[0])+' đến '+ngayVN(kh[1])+')':'')+(laTT()?' · '+e(D.toi.to):'')+' · Lập ngày '+ngayVN(D.homNay)+'</div></div>'+
-   '<div class="loc"><select id="bc_ky">'+Object.keys(ten).map(function(k){return '<option value="'+k+'"'+(k===KY_BC?' selected':'')+'>'+ten[k]+'</option>'}).join('')+'</select></div>'+
+   nmc.nhac+'<div class="loc"><select id="bc_ky">'+Object.keys(ten).map(function(k){return '<option value="'+k+'"'+(k===KY_BC?' selected':'')+'>'+ten[k]+'</option>'}).join('')+'</select></div>'+
    '<div class="kpis">'+[['Tổng nhiệm vụ',ds.length],['Đã hoàn thành',ht.length+(ds.length?' ('+Math.round(ht.length/ds.length*100)+'%)':'')],['Hoàn thành đúng hạn',ht.length?Math.round(dh.length/ht.length*100)+'%':'–'],['Quá hạn đang mở',qh.length]].map(function(x){return '<div class="kpi"><div><div class="so">'+x[1]+'</div><div class="mo">'+x[0]+'</div></div></div>'}).join('')+'</div>'+
    '<p class="mo bdgc"><span class="bdmau bdn"></span> Số việc <span class="bdmau bdht"></span> Đã hoàn thành. Cột số: tổng · hoàn thành · % đúng hạn (trên số đã hoàn thành).</p>'+
    '<div class="bclu"><div class="khoi"><h3>Theo người phụ trách</h3>'+bieuDoNgang(tkNhom(ds,function(c){return c.nguoiLam}).slice(0,15),'Người')+'</div>'+
@@ -2140,7 +2140,7 @@ var den37=den;den=function(id,loc){if(dangXemCu()&&TRANG_NAM.indexOf(id)<0){chon
 var ve37=ve;ve=function(){if(D&&D!==D_GOC){D_GOC=D;D_HT=null;NAM_XEM=namHT();NAM_CACHE={};document.body.classList.remove('namcu')}ve37();veChonNam()};
 // Chỉ đọc khi xem năm cũ: bỏ các nút sửa trong cửa sổ xem
 function chiDoc(){if(!dangXemCu())return;[].slice.call(document.querySelectorAll('#hop .chan button')).forEach(function(b){if(!/dong\(\)/.test(b.getAttribute('onclick')||''))b.remove()});
-  var bl=$('blkhu');if(bl)bl.remove()}
+  var bl=document.querySelector('#blkhu .blgui');if(bl)bl.remove()}
 ['xemDen','xemDi','xemCV'].forEach(function(f){var g=window[f];window[f]=function(d){g(d);chiDoc()}});
 // Nhắc khởi tạo năm mới: chuông + Tổng quan (Quản trị)
 var thongBao37=thongBao;thongBao=function(){var o=thongBao37();if(D&&D.nam&&D.nam.nhac&&laQT())o.unshift({moi:1,ic:'📅',t:'Khởi tạo năm mới',nd:D.nam.nhac,mo:'nam:0'});return o};
@@ -2153,16 +2153,16 @@ function moKhoiTaoNam(){var nm=D.nam.hienTai+1;
   moModal('<h3>📅 Khởi tạo năm '+nm+'</h3><div id="ktn"><div class="mo">Đang kiểm tra dữ liệu năm '+D.nam.hienTai+'...</div></div><div class="chan"><button class="btn phu" onclick="dong()">Đóng</button><button class="btn" id="ktnOk" disabled>Khởi tạo năm '+nm+'</button></div>');
   goi('apiKhoiTaoNam',{nam:nm},function(x){
     var li=function(a,b){return '<li>'+a+': <b>'+b+'</b></li>'};
-    $('ktn').innerHTML='<p>Năm đang dùng: <b>'+x.namCu+'</b>. Khi khởi tạo, app làm lần lượt:</p><ol class="ktn">'+
+    $('ktn').innerHTML=(x.dangDo?'<div class="namnhac">⚠️ Lần khởi tạo trước chưa xong. Dữ liệu năm '+x.namCu+' vẫn còn đủ, anh bấm nút bên dưới để app làm tiếp.</div>':'')+'<p>Năm đang dùng: <b>'+x.namCu+'</b>. Khi khởi tạo, app làm lần lượt:</p><ol class="ktn">'+
       '<li>Sao lưu cả file vào thư mục "Sao lưu - Quản lý công việc" (khôi phục được nếu cần).</li>'+
       '<li>Lưu trữ năm '+x.namCu+' thành các trang "… '+x.namCu+'" (chỉ đọc):<ul>'+li('Văn bản đến',x.den)+li('Văn bản đi',x.di)+li('Công việc đã hoàn thành',x.cvXong)+li('Nhật ký thay đổi',x.nk+' dòng')+li('Bình luận',x.bl)+'</ul></li>'+
-      '<li>Sổ đến và sổ đi năm '+x.namMoi+' bắt đầu trống, <b>số chạy lại từ 01</b>.</li>'+
+      '<li>Sổ đến và sổ đi năm '+x.namMoi+': <b>số chạy lại từ 01</b>. Chuyển sang sổ mới để theo dõi tiếp: <b>'+x.denMo+'</b> văn bản đến chưa xử lý xong (giữ số cũ, ví dụ 45/'+x.namCu+') và <b>'+x.diMo+'</b> văn bản đi chưa có số.</li>'+
       '<li>Giữ lại <b>'+x.cvMo+'</b> việc chưa hoàn thành (ghi chú "Chuyển từ năm '+x.namCu+'").</li>'+
       '<li>Tạo '+x.thuMucMoi.length+' thư mục năm '+x.namMoi+' trên Drive'+(x.thuMucMoi.length?':<div class="ktntm">'+x.thuMucMoi.map(e).join('<br>')+'</div>':' (đã có sẵn).')+'</li></ol>'+
       (x.duocChay?'<div class="ghichu36">Tra cứu năm '+x.namCu+' sau này: chọn ô <b>Năm</b> ở Văn bản đến, Văn bản đi, Tra cứu, Thống kê.</div>':'<div class="ghichu36">Từ ngày <b>01/01/'+x.namMoi+'</b> mới bấm được, để văn bản cuối năm '+x.namCu+' vẫn vào sổ '+x.namCu+'.</div>');
     var b=$('ktnOk');if(!x.duocChay)return;b.disabled=false;
     b.onclick=function(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để khởi tạo';return}b.disabled=true;b.textContent='Đang khởi tạo... (1–2 phút)';
-      goi('apiKhoiTaoNam',{nam:nm,chay:true},function(r){$('ktn').innerHTML='<p>✅ Đã khởi tạo năm <b>'+r.namMoi+'</b>.</p><ul>'+li('Đã lưu trữ VB đến',r.den)+li('VB đi',r.di)+li('Việc đã xong',r.cvXong)+li('Việc chuyển sang năm mới',r.cvMo)+li('Thư mục mới tạo',r.daTao)+'</ul><p><a href="'+e(r.saoLuu)+'" target="_blank">Mở bản sao lưu trước khởi tạo</a></p>';
+      goi('apiKhoiTaoNam',{nam:nm,chay:true},function(r){$('ktn').innerHTML='<p>✅ Đã khởi tạo năm <b>'+r.namMoi+'</b>.</p><ul>'+li('Đã lưu trữ VB đến',r.den)+li('VB đi',r.di)+li('Việc đã xong',r.cvXong)+li('Việc chuyển sang năm mới',r.cvMo)+li('VB đến chưa xử lý xong, chuyển sang',r.denMo)+li('VB đi chưa có số, chuyển sang',r.diMo)+li('Thư mục mới tạo',r.daTao)+'</ul><p><a href="'+e(r.saoLuu)+'" target="_blank">Mở bản sao lưu trước khởi tạo</a></p>';
         b.remove();lamMoi()})}})}
 var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.homNay;D.homNay=D_HT.homNay;try{veTopbar37()}finally{D.homNay=h}}else veTopbar37()};
 
@@ -3117,6 +3117,7 @@ var tb0=thongBao;thongBao=function(){var ds=tb0();if(!D||!D.toi||!D.tb)return ds
 var doc0=daDocTB;daDocTB=function(){doc0();if(D.tb&&D.tb.length){var kh=khoTB();kh.tb=D.tb[0].tg;luuKhoTB(kh)}};
 function moDuoc(mo){var p=String(mo).split(':'),v=p.slice(1).join(':'),d=Number(v),co=function(a){return (a||[]).some(function(x){return x.dong===d})};
   if(p[0]==='cvma'){var c=(D.congViec||[]).filter(function(x){return x.ma===v})[0];if(c&&xemHet()){xemCV(c.dong);return true}c=c||(D.viecToi||[]).filter(function(x){return x.ma===v})[0];if(c){moViecToi(c.dong);return true}return false}
+  if((p[0]==='den'||p[0]==='di')&&v.indexOf('@')>0){moNamCu(p[0],Number(v.split('@')[0]),Number(v.split('@')[1]));return true}
   if(p[0]==='den'){if(!d){if(MENU.some(function(m){return m.id==='den'})){den('den');return true}return false}if(!co(D.den))return false;xemDen(d);return true}
   if(p[0]==='di'){if(!co(D.di))return false;xemDi(d);return true}
   if(p[0]==='bc'){den('thubc');return true}
@@ -3482,6 +3483,38 @@ var CHO='xt_cho';function layLink(){var m=location.hash.match(/^#tep=([-\w]{20,}
 var hoi=0;function doi(id){clearInterval(hoi);var lan=0;hoi=setInterval(function(){if(window.D&&D.toi){clearInterval(hoi);try{sessionStorage.removeItem(CHO)}catch(x){}mo(id,'https://drive.google.com/file/d/'+id+'/view',vanBan(id)||{})}else if(++lan>1200)clearInterval(hoi)},500)}
 window.addEventListener('hashchange',layLink);layLink();
 try{var nho=(sessionStorage.getItem(CHO)||'').split('|');if(nho[0]&&!hoi){if(Date.now()-nho[1]<9e5)doi(nho[0]);else sessionStorage.removeItem(CHO)}}catch(x){}
+})();
+
+</script>
+<script>
+/* ===== Qua năm mới (25/12/2026): thống kê gộp năm đã lưu trữ, mở đúng văn bản của năm cũ ===== */
+var NMC_TAI={},NMC_LOI={};
+/* Việc đã xong của các năm lưu trữ nằm trong kỳ đang xem. Việc chưa xong đã chuyển sang sổ đang dùng nên không lấy lại. */
+function namCuTrongKy(kh){
+  var ra={viec:[],nhac:''};if(!D||!D.nam||dangXemCu())return ra;
+  var xong=D.danhMuc.xong,cho=[],loi=[];
+  (D.nam.luuTru||[]).filter(function(y){return kh[0]<=y+'-12-31'&&y<D.nam.hienTai}).forEach(function(y){
+    var r=NAM_CACHE[y];if(r){ra.viec=ra.viec.concat(r.congViec.filter(function(c){return c.trangThai===xong}));return}
+    if(NMC_LOI[y]){loi.push(y);return}
+    cho.push(y);if(NMC_TAI[y])return;NMC_TAI[y]=1;
+    google.script.run.withSuccessHandler(function(x){NMC_TAI[y]=0;NAM_CACHE[y]=x;if(TRANG==='baocao')ve()})
+      .withFailureHandler(function(){NMC_TAI[y]=0;NMC_LOI[y]=1;if(TRANG==='baocao')ve()}).apiDocNam(K,{nam:y})});
+  if(cho.length)ra.nhac='<div class="namnhac">Đang tải thêm việc của năm '+cho.join(', ')+', số liệu bên dưới chưa đủ...</div>';
+  else if(loi.length)ra.nhac='<div class="namnhac">⚠️ Chưa tải được việc của năm '+loi.join(', ')+' nên số liệu bên dưới chưa đủ. <button class="btn phu nho" onclick="NMC_LOI={};ve()">Tải lại</button></div>';
+  return ra}
+/* Mở văn bản theo dòng của đúng sổ năm đó; năm cũ thì chuyển sang xem lưu trữ rồi mở */
+function moNamCu(loai,d,nam){
+  var mo=function(){if(TRANG!==loai)den(loai);var co=(loai==='den'?D.den:D.di).some(function(v){return v.dong===d});if(!co){toast('Mục này không còn, hoặc anh/chị chưa có quyền mở.');return}(loai==='den'?xemDen:xemDi)(d)};
+  if(nam===namHT()){if(dangXemCu())chonNam(nam);if((loai==='den'?D.den:D.di).some(function(v){return v.dong===d})){(loai==='den'?xemDen:xemDi)(d);return}
+    toast('Đang mở...');google.script.run.withSuccessHandler(function(x){D=x;ve();mo()}).withFailureHandler(function(x){toast('Có lỗi: '+(x&&x.message||x))}).apiTaiDuLieu(K);return}
+  var xem=function(){if(TRANG!==loai)den(loai);if(NAM_XEM!==nam)chonNam(nam);mo()};
+  if(NAM_CACHE[nam]){xem();return}
+  toast('Đang mở sổ năm '+nam+'...');goi('apiDocNam',{nam:nam},function(r){NAM_CACHE[nam]=r;xem()})}
+/* Chuông luôn tính theo sổ đang dùng; bấm vào mục nào thì về sổ đang dùng trước khi mở */
+(function(){
+var tb0=thongBao;thongBao=function(){if(!D||!D_HT||!dangXemCu())return tb0();var g={den:D.den,di:D.di,congViec:D.congViec,homNay:D.homNay};
+  ['den','di','congViec','homNay'].forEach(function(k){D[k]=D_HT[k]});try{return tb0()}finally{for(var k in g)D[k]=g[k]}};
+var mo0=moMuc;moMuc=function(s){if(dangXemCu())chonNam(namHT());return mo0(s)};
 })();
 
 </script>
