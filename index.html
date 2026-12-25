@@ -604,6 +604,12 @@ table.tt tbody th{text-transform:none}table.tt small i{font-style:normal}
 #tai{padding:12px;box-sizing:border-box}
 .qd-nhac{background:#F6F1E7;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:13px;line-height:1.45}.qd-nhac button{background:none;border:0;padding:0;color:var(--xanh2);font:inherit;text-decoration:underline;cursor:pointer}
 .qd-ai{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 18px;margin-top:10px}.qd-ai div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--vien);padding:6px 0}.qd-ai small{color:#5b6472;text-align:right}
+
+/* Hướng dẫn sử dụng theo quyền */
+.hd-chon{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}.hd-chon select{width:auto;min-width:190px;min-height:40px}
+.hd-vai h3{margin:0 0 10px}.hd-hai{display:grid;grid-template-columns:1fr 1fr;gap:20px}.hd-hai ul{margin:6px 0 0;padding-left:20px}.hd-hai li{margin:4px 0;line-height:1.5}
+.hd-hai .ko{color:var(--mo,#5b6472)}.hd summary{padding:4px 0}.hd details ul{margin:8px 0;padding-left:20px;line-height:1.55}.hd details .btn{margin:2px 0 6px}
+@media(max-width:700px){.hd-hai{grid-template-columns:1fr;gap:12px}}
 </style>
 </head>
 <body>
@@ -1217,21 +1223,7 @@ function veBC(){
    '<div class="mo">Công việc tính theo ngày giao (không có ngày giao thì theo hạn chót). Đúng hạn: hoàn thành không muộn hơn hạn chót. Tỷ lệ đúng hạn = số việc đúng hạn / số việc đã hoàn thành (việc chưa xong không tính). Văn bản đi chỉ tính văn bản đã có số.</div></div>';
 }
 
-function veHuongDan(){
-  var qt=xemHet();
-  var muc=[
-   ['Bắt đầu',['Mở app bằng link anh/chị được gửi (link cá nhân có đuôi ?k=). Không chia sẻ link này cho người khác.','Lần đầu mở trên một máy (hoặc trình duyệt) mới, app gửi mã 6 số tới email của anh/chị; nhập mã là máy được ghi nhớ 6 tháng. Nhận được mã mà mình không yêu cầu thì báo ngay Văn thư.','Trên máy tính dùng thanh menu bên trái; trên điện thoại dùng thanh dưới cùng, các mục khác nằm trong nút Thêm.','Menu xếp theo nhóm: bấm tên nhóm để mở hoặc thu gọn, app nhớ lựa chọn của anh/chị. Không nhớ mục nằm đâu thì gõ vào ô Tìm mục, ví dụ "zalo", "tiết".','Bấm vào một dòng để xem chi tiết; muốn sửa thì bấm ✏️ Sửa. Đóng cửa sổ bằng ✕, phím Esc hoặc bấm ra ngoài.','Dữ liệu lưu thẳng vào Google Sheet của Văn thư; mọi người dùng chung một nguồn. Mỗi lần lưu được ghi vào trang "Nhật ký thay đổi" (Văn thư xem bằng nút 🕘 Lịch sử).','Đang sửa mà bấm Hủy hoặc ✕, app nhắc nếu còn thay đổi chưa lưu.']],
-   qt&&['Văn bản đến',['Bấm "+ Thêm văn bản đến", tải tệp PDF/ảnh/Word: app tự đọc số ký hiệu, ngày, cơ quan, trích yếu (ô tô vàng). Kiểm tra lại rồi bấm Lưu; số đến tự cấp, tệp tự đổi tên theo quy tắc.','Có phụ lục thì chọn cùng lúc nhiều tệp: app nhận ra phụ lục và chèn link vào cột Phụ lục.','Chọn Mức độ (Thường/Khẩn/Thượng khẩn/Hỏa tốc), Lãnh đạo chỉ đạo, Người xử lý chính, Hạn xử lý.','Bấm "➕ Giao công việc từ văn bản này" để giao việc; bấm nhiều lần để giao nhiều việc. Cột Công việc tự hiện: Chưa giao việc / Đang xử lý (x/y) / Đã xử lý xong.']],
-   qt&&['Công việc',['Mỗi việc có 1 người chủ trì và tối đa 2 người phối hợp, % tiến độ, kết quả xử lý, link file kết quả.','Có hạn chót thì app tự tạo nhắc trên Google Lịch (điện thoại cũng báo).','Chọn trạng thái Hoàn thành thì tiến độ tự thành 100% và ghi ngày hoàn thành.']],
-   qt&&['Lịch & tiến độ',['Lịch tháng: hạn công việc và hạn xử lý văn bản đến theo màu (đỏ quá hạn, vàng sắp hạn, xanh còn hạn).','Kanban: kéo thẻ sang cột khác để đổi trạng thái; trên điện thoại chọn ở ô cuối thẻ. Lỡ tay thì bấm "Hoàn tác" trên thông báo trong 10 giây.','Gantt: thanh từ ngày giao đến hạn chót, phần đậm là % tiến độ, vạch đỏ là hôm nay.']],
-   chiXemVB()?['Văn bản đến, văn bản đi',['Anh/chị xem được sổ văn bản đến và văn bản đi, bấm vào văn bản để mở tệp.','Cần thêm hoặc sửa văn bản, anh/chị liên hệ Văn thư.']]:['Văn bản đi',['Bộ phận: thêm dự thảo, tải tệp; khi đã ký thì tải bản đã ký và chọn "Đã ký, chờ cấp số". App báo Văn thư qua email.','Văn thư bấm Cấp số: app cấp số theo loại, đổi tên tệp và báo lại người soạn.','Chỉ văn bản "Đã ban hành" mới có số; Hủy thì dòng bị gạch ngang.']],
-   ['Tra cứu & báo cáo',['Tra cứu: gõ một phần số ký hiệu, trích yếu, tên việc hoặc tên người (không dấu cũng được), có thể lọc theo loại và khoảng ngày; bấm kết quả để mở.'].concat(qt?['Báo cáo: chọn kỳ (tháng, quý, năm, năm học hoặc tùy chọn) để xem số văn bản đến/đi theo loại, công việc theo người và tổ, tỷ lệ đúng hạn; bấm "In báo cáo" để in hoặc lưu PDF.']:[])],
-   qt&&['Thư giao việc + Google Lịch',['Trong form công việc nhập Giờ bắt đầu, Giờ kết thúc, Địa điểm (ví dụ lịch họp 13:00 ngày 18/12). Lịch Google của anh tạo sự kiện đúng giờ đó.','Tick "📧 Lưu xong gửi thư giao việc", hoặc mở công việc và bấm "📧 Gửi thư giao việc" để xem trước rồi gửi. Thư có nút "📅 Thêm vào Google Lịch": người nhận bấm, kiểm tra rồi bấm Lưu là lịch nhắc vào điện thoại.','Đang chạy thử: thư chỉ gửi về mail anh, đầu thư ghi sẽ gửi cho ai khi chạy thật.']],
-   qt&&['Email nhắc việc',['7 giờ sáng mỗi ngày app gửi một thư tổng hợp (việc quá hạn, sắp hạn, văn bản chưa giao, văn bản chờ cấp số) về email ở ô J3 trang Danh mục (trống = email chủ file). Không có việc thì không gửi.','Nút "📧 Gửi email nhắc ngay" ở Tổng quan: xem trước nội dung thư, bấm "Gửi thư này" mới gửi.']],
-   qt&&['Danh mục và cài đặt (trong Google Sheet)',['Trang Danh mục: cán bộ, tổ, loại việc, trạng thái (giữ nguyên thứ tự), ưu tiên, mức độ văn bản (cột G), lãnh đạo chỉ đạo (cột H).','J2: số ngày cảnh báo trước hạn. J3: email nhận nhắc việc.','Trang Người dùng: quyền Quản trị / Ban giám hiệu / Bộ phận / Khóa và link cá nhân của từng người.','Hạn dùng link: cột H trang Người dùng (trống = không hạn). Ô J2 trang Người dùng là số ngày hiệu lực đặt sẵn khi tạo hoặc đổi mã (trống = không đặt hạn). Link hết hạn thì người dùng không vào được; Tổng quan của Quản trị báo trước 7 ngày.','Sao lưu: 6 giờ sáng Chủ nhật hằng tuần app tạo bản sao Sheet Sổ công việc và Sheet học sinh trong thư mục "Sao lưu - Quản lý công việc" (cùng thư mục với file), giữ 8 bản gần nhất. Nút "💾 Sao lưu ngay" ở Tổng quan để sao lưu bất cứ lúc nào.']]
-  ].filter(Boolean);
-  $('v4').innerHTML='<div class="hd">'+muc.map(function(m,i){return '<details'+(i===0?' open':'')+'><summary>'+e(m[0])+'</summary><ul>'+m[1].map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul></details>'}).join('')+'</div>';
-}
+var veHuongDan;
 
 // ---------- Lịch & tiến độ (Đợt 2) ----------
 var VIEW='lich',THANG=null,GT0=null;
@@ -3324,10 +3316,10 @@ var NHOM=[
  {id:'vb',ten:'Văn bản',muc:['den','di','tracuu']},
  {id:'hsbc',ten:'Học sinh & báo cáo',muc:['hocsinh','thubc']},
  {id:'ql',ten:'Quản lý công việc',gon:1,muc:['congviec','bangtt','lich','tiendo','baocao']},
- {id:'tk',ten:'Tài khoản của tôi',muc:['ti_zalo','ti_day','ti_cai','quydinh']},
+ {id:'tk',ten:'Tài khoản của tôi',muc:['ti_zalo','ti_day','ti_cai','huongdan','quydinh']},
  {id:'cd',ten:'Cài đặt',gon:1,muc:['ti_tkb','ti_gio','mau','nhom','nguoidung','dulieu']}];
 // Chữ hay dùng để tìm mà tên mục không có
-var TU={tongquan:'trang chu',viectoi:'nhiem vu duoc giao',lichtoi:'hop tap huan',tkb:'tkb tiet day lop giao vien',den:'cong van den vb',di:'cong van di vb cap so du thao',tracuu:'tim kiem huong dan',hocsinh:'si so lop chuyen den chuyen di',thubc:'nop bao cao danh sach so lieu',congviec:'nhiem vu giao viec',bangtt:'kanban',lich:'thang han',tiendo:'gantt',baocao:'bieu do',ti_zalo:'bot ma lien ket',ti_day:'chuong dien thoai',ti_cai:'app man hinh chinh',quydinh:'noi quy bao mat dong y chia se',ti_tkb:'tkb vietschool',ti_gio:'gio hoc ra choi',mau:'viec lap lai',nhom:'loai cong viec',nguoidung:'tai khoan quyen giao vien ma khoi tao nam',dulieu:'google sheet drive thu muc tep sao luu hoc sinh'};
+var TU={tongquan:'trang chu',viectoi:'nhiem vu duoc giao',lichtoi:'hop tap huan',tkb:'tkb tiet day lop giao vien',den:'cong van den vb',di:'cong van di vb cap so du thao',tracuu:'tim kiem',huongdan:'cach dung tro giup quyen lam duoc gi',hocsinh:'si so lop chuyen den chuyen di',thubc:'nop bao cao danh sach so lieu',congviec:'nhiem vu giao viec',bangtt:'kanban',lich:'thang han',tiendo:'gantt',baocao:'bieu do',ti_zalo:'bot ma lien ket',ti_day:'chuong dien thoai',ti_cai:'app man hinh chinh',quydinh:'noi quy bao mat dong y chia se',ti_tkb:'tkb vietschool',ti_gio:'gio hoc ra choi',mau:'viec lap lai',nhom:'loai cong viec',nguoidung:'tai khoan quyen giao vien ma khoi tao nam',dulieu:'google sheet drive thu muc tep sao luu hoc sinh'};
 var MO=null,CUA='',TAM='',TRUOC='',TIM='';
 function kd(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
 function khoa(){return 'qlcv_menu_'+D.toi.ten}
@@ -3559,6 +3551,73 @@ var ve0=ve;ve=function(){if(TRANG==='quydinh'){veQD();veTopbar();tieuDe();return
 function nhacVB(ds,d){var v=(ds||[]).filter(function(x){return x.dong===d})[0],t=$('hop').querySelector('.xem .nhom');if(v&&v.hanChe&&t&&!$('hop').querySelector('.qd-nhac'))t.insertAdjacentHTML('afterend',nhac('Văn bản Hạn chế, không chuyển ra ngoài cho người không có quyền xem.'))}
 var den0=xemDen;xemDen=function(d){den0(d);nhacVB(D.den,d)};
 var di0=xemDi;xemDi=function(d){di0(d);nhacVB(D.di,d)};
+})();
+
+</script>
+<script>
+/* ===== Hướng dẫn sử dụng theo từng quyền (anh yêu cầu 25/12/2026 17:52) =====
+ * Sửa quyền ở đâu trong app thì sửa câu tương ứng ở đây. Mỗi mục: {t: tên, y: các ý, mo: id mục menu để bấm mở}. */
+(function(){
+ICON.huongdan='<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4.1 2.5c-.9.5-1.4 1-1.4 2"/><path d="M12 17h.01"/>';
+MO_TA.huongdan=['Hướng dẫn sử dụng','Những việc tài khoản này làm được và cách làm.'];
+var MUC={id:'huongdan',ic:SV('huongdan'),ten:'Hướng dẫn sử dụng',ngan:'Hướng dẫn'},CN='Giáo viên chủ nhiệm',XEM='',
+ VAI=['Quản trị','Hiệu trưởng','Phó Hiệu trưởng','Tổ trưởng','Tổ phó','Nhân viên',CN,'Giáo viên'];
+function lopCN(){return (D.lopCN||[]).map(function(x){return String(x&&x.lop||x)})}
+/* Làm được, không làm được */
+function tom(v){
+  var cv='Cập nhật việc được giao, nộp tệp kết quả, trao đổi trong từng việc',bc='Nộp báo cáo được yêu cầu',lich='Xem lịch, thời khóa biểu và thêm lịch riêng của mình';
+  return {
+  'Quản trị':[['Toàn quyền trong app: vào sổ văn bản đến, cấp số văn bản đi, giao việc, thu báo cáo','Duyệt đề nghị thay đổi học sinh, chốt sĩ số tháng','Quản lý người dùng, thời khóa biểu, mẫu nhiệm vụ, sao lưu, khởi tạo năm mới'],['Không xem được lịch riêng của người khác']],
+  'Hiệu trưởng':[['Xem tất cả công việc, văn bản đến, văn bản đi, kể cả văn bản Hạn chế','Giao việc, thu báo cáo toàn trường; chỉ đạo văn bản đến; xác nhận đã ký văn bản đi','Xem học sinh, sĩ số và thống kê toàn trường; xem lịch sử thay đổi'],['Không cấp số văn bản đi, không quản lý người dùng','Không duyệt đề nghị học sinh, không chốt sĩ số']],
+  'Phó Hiệu trưởng':[['Xem tất cả công việc, văn bản đến, văn bản đi, kể cả văn bản Hạn chế','Giao việc, thu báo cáo toàn trường; cập nhật văn bản đến mình được giao chỉ đạo; xác nhận đã ký văn bản mình ký','Xem học sinh, sĩ số và thống kê toàn trường'],['Không sửa việc do Hiệu trưởng giao','Không vào sổ văn bản đến mới, không cấp số văn bản đi, không quản lý người dùng','Không duyệt đề nghị học sinh, không chốt sĩ số']],
+  'Tổ trưởng':[['Xem, giao và sửa việc trong tổ; xem thống kê của tổ','Tạo yêu cầu thu báo cáo trong tổ',cv,lich],['Không giao việc cho người ngoài tổ','Chỉ xem văn bản đến, văn bản đi, không thêm, không sửa']],
+  'Tổ phó':[[cv,'Xem việc của cả tổ','Soạn văn bản đi và báo Văn thư cấp số',bc,lich],['Không giao việc, không sửa việc của người khác','Chỉ xem văn bản đến']],
+  'Nhân viên':[[cv,'Soạn văn bản đi và báo Văn thư cấp số',bc,lich],['Không giao việc cho người khác','Chỉ xem văn bản đến']],
+  'Giáo viên':[[cv,bc,lich,'Xem văn bản đến, văn bản đi'],['Không giao việc cho người khác','Không thêm, không sửa văn bản đến, văn bản đi']]}[v]}
+/* v: vai trò; cn: có chủ nhiệm lớp; lop: tên các lớp (trống khi Quản trị xem thử) */
+function bai(v,cn,lop){
+  var qt=v==='Quản trị',ht=v==='Hiệu trưởng',pht=v==='Phó Hiệu trưởng',bgh=ht||pht,het=qt||bgh,tt=v==='Tổ trưởng',tp=v==='Tổ phó',giao=het||tt,soan=het||tp||v==='Nhân viên',o=[];
+  var m=function(co,t,mo,y){if(co)o.push({t:t,mo:mo,y:y.filter(Boolean)})};
+  m(1,'Bắt đầu','',['Mở app bằng link cá nhân được gửi. Máy hoặc trình duyệt mới thì app gửi mã 6 số tới email của anh/chị, nhập mã là vào được, máy đó được nhớ 6 tháng.','Lần đầu vào app, đọc quy định sử dụng, đánh dấu đồng ý rồi bấm "Đồng ý và vào app".',
+    'Máy tính: menu ở bên trái. Điện thoại: thanh dưới cùng, các mục khác nằm trong nút Thêm.','Không nhớ mục nằm ở đâu thì gõ vào ô Tìm mục, không cần dấu, ví dụ "zalo", "tiet".','Tổng quan có khối "Hôm nay của tôi": tiết dạy, lịch, việc và báo cáo trong ngày.','Đổi tài khoản hoặc đăng xuất: bấm tên của mình ở góc trên.']);
+  m(1,'Việc của tôi','viectoi',['Việc anh/chị chủ trì hoặc phối hợp nằm ở đây, lọc được việc quá hạn, sắp đến hạn, đã hoàn thành.','Bấm vào việc để đổi trạng thái, kéo thanh tiến độ, ghi kết quả rồi bấm "Lưu cập nhật".','Có sản phẩm thì bấm "Nộp file" (mỗi tệp tối đa 10 MB).','Cần hỏi hoặc báo nhanh thì viết ở phần Trao đổi trong việc đó.',tp&&'Phần cuối trang là việc đang mở của cả tổ, anh/chị chỉ xem.']);
+  m(giao,tt?'Giao việc trong tổ':'Giao việc','congviec',['Vào Quản lý công việc > Danh sách, bấm "+ Thêm công việc". Chọn giao cho một người, nhiều người, '+(tt?'hoặc cả tổ.':'cả tổ hoặc toàn trường.'),'Mỗi việc có 1 người chủ trì và tối đa 2 người phối hợp. Ghi hạn chót để app nhắc.',
+    tt&&'Anh/chị chỉ giao và sửa việc trong tổ của mình.',pht&&'Việc do Hiệu trưởng giao thì anh/chị chỉ xem. Nếu anh/chị chủ trì việc đó, cập nhật ở Việc của tôi.','Theo dõi ở Bảng trạng thái (kéo thẻ để đổi trạng thái), Lịch công việc, Tiến độ và Thống kê & biểu đồ.',het&&'Việc lặp lại hằng năm: vào Cài đặt > Mẫu nhiệm vụ, chọn mẫu và ngày bắt đầu, app tạo cả loạt việc.']);
+  m(1,'Lịch của tôi, thời khóa biểu','lichtoi',['Lịch của tôi gồm tiết dạy, cuộc họp, việc đến hạn và lịch anh/chị tự thêm; xem theo ngày, tuần, tháng.','Bấm "Thêm lịch" để ghi lịch riêng. Lịch này chỉ mình anh/chị xem được trên app.','Mục Thời khóa biểu xem được của mọi lớp và mọi giáo viên.']);
+  m(qt,'Vào sổ văn bản đến','den',['Bấm "+ Thêm văn bản đến", tải tệp PDF, ảnh hoặc Word. App đọc số ký hiệu, ngày, cơ quan, trích yếu (ô tô vàng); kiểm tra lại rồi bấm Lưu. Số đến tự cấp.','Có phụ lục thì chọn cùng lúc nhiều tệp.','Chọn mức độ, lãnh đạo chỉ đạo, người xử lý, hạn xử lý. Bấm "Giao công việc từ văn bản này" để giao việc.','Đánh dấu "Hạn chế người xem" khi văn bản không để mọi người xem.']);
+  m(bgh,'Văn bản đến','den',['Bấm vào văn bản để đọc tệp ngay trong app.',ht?'Anh/chị sửa được văn bản đến để ghi chỉ đạo, người xử lý, hạn xử lý, và giao việc từ văn bản đó.':'Văn bản anh/chị được giao chỉ đạo thì sửa được người xử lý, hạn xử lý và giao việc từ văn bản đó. Văn bản khác chỉ xem.','Văn bản có dấu Hạn chế chỉ Ban giám hiệu, Văn thư và người được giao xử lý xem được.']);
+  m(!het,'Văn bản đến','den',['Sổ văn bản đến của trường, anh/chị chỉ xem. Bấm vào văn bản để đọc tệp ngay trong app.','Văn bản Hạn chế chỉ hiện với người được giao xử lý.']);
+  m(qt,'Cấp số văn bản đi','di',['Văn bản "Đã ký, chờ cấp số" hiện ở Tổng quan và chuông thông báo. Mở ra, kiểm tra bản đã ký rồi bấm "Cấp số".','App cấp số theo loại văn bản, đổi tên tệp và báo lại người soạn.','Văn bản đã có số mà không dùng thì chọn trạng thái Hủy, dòng đó bị gạch ngang.']);
+  m(soan&&!qt,'Văn bản đi','di',[bgh&&'Văn bản chờ ký: mở văn bản, bấm "Xác nhận đã ký" để chuyển Văn thư cấp số.'+(pht?' Anh/chị xác nhận văn bản mình ký.':''),'Soạn văn bản: bấm "+ Thêm văn bản đi", chọn loại, ghi trích yếu, tải tệp dự thảo.','Khi đã ký: mở lại văn bản, tải bản đã ký, chọn "Đã ký, chờ cấp số". App báo Văn thư, có số thì báo lại anh/chị.','Văn bản đã cấp số muốn sửa thì liên hệ Văn thư.']);
+  m(!soan,'Văn bản đi','di',['Anh/chị xem được văn bản đi đã có số của trường, bấm vào văn bản để đọc tệp.','Cần thêm hoặc sửa văn bản thì liên hệ Văn thư.']);
+  m(1,'Tra cứu'+(giao?' và báo cáo theo kỳ':''),'tracuu',['Gõ một phần số ký hiệu, trích yếu hoặc tên người, không cần dấu; lọc thêm theo loại và khoảng ngày.',giao&&'Thẻ Báo cáo: chọn tháng, quý, năm hoặc năm học để xem số liệu, bấm "In báo cáo" để in hoặc lưu PDF.'+(tt?' Phần công việc chỉ tính việc trong tổ.':'')]);
+  m(giao,'Thu báo cáo','thubc',['Bấm "+ Tạo yêu cầu", ghi tiêu đề, các cột cần nộp, người nộp'+(tt?' (trong tổ)':' (lớp hoặc cán bộ)')+' và hạn, xem lại rồi mới gửi.','Mở yêu cầu để xem ai chưa nộp, bấm Nhắc, mở bảng tổng hợp hoặc đóng khi đã đủ.','Báo cáo anh/chị phải nộp cũng nằm ở mục này.']);
+  m(!giao,'Nộp báo cáo','thubc',['Báo cáo cần nộp hiện ở mục Thu báo cáo và Việc của tôi. Bấm vào, điền rồi bấm Nộp.','Có sẵn danh sách trong Excel thì bấm "Dán từ Excel". Không có trường hợp nào thì bấm "Báo không có".','Nộp nhầm thì nộp lại khi yêu cầu còn mở, bản mới thay bản cũ.']);
+  m(qt,'Học sinh','hocsinh',['Thẻ Đề nghị thay đổi: xem đề nghị của chủ nhiệm rồi bấm Duyệt hoặc Từ chối (ghi lý do). Duyệt là ghi thẳng vào Sheet học sinh, nhầm thì bấm Hoàn tác.','Thẻ Đối chiếu, chốt tháng: chọn ngày chốt, xem lớp nào lệch, tải bảng Excel rồi bấm Chốt tháng.','Thẻ Kiểm tra dữ liệu: các hồ sơ nhập thiếu hoặc sai.']);
+  m(bgh,'Học sinh','hocsinh',['Xem sĩ số, tăng giảm và danh sách từng lớp; chọn Ngày xét để xem số liệu của ngày trước.','Tải danh sách và bảng đối chiếu sĩ số ra Excel. Duyệt đề nghị và chốt tháng do Văn thư làm.']);
+  m(cn,'Lớp chủ nhiệm'+(lop.length?' '+lop.join(', '):''),'hocsinh',['Mục Học sinh cho xem danh sách, sĩ số lớp mình chủ nhiệm và tải Excel.','Sửa thông tin: bấm tên học sinh, bấm "Báo thay đổi", sửa ô cần sửa rồi bấm "Gửi đề nghị".','Học sinh bỏ học, chuyển đi, chuyển lớp, học lại: bấm tên học sinh, bấm nút cạnh Trạng thái. Học sinh mới: thẻ Đề nghị thay đổi, bấm "+ Học sinh chuyển đến".','Đề nghị gửi tới Văn thư, duyệt xong mới ghi vào sổ học sinh. Gửi nhầm thì bấm Thu hồi khi chưa duyệt.','Không chụp màn hình hay chuyển thông tin học sinh ra ngoài.']);
+  m(1,'Bot Zalo','ti_zalo',['Liên kết: vào Tài khoản của tôi > Liên kết Zalo, nhắn mã hiện ra cho bot.','Nhắn VIỆC, LỊCH, LỊCH MAI để xem; nhắn "XONG CV005" khi làm xong việc; nhắn VẮNG kèm lý do khi không dự họp được.','Xin lùi hạn: nhắn "xin lùi CV005 đến thứ Sáu vì ...". Người giao việc đồng ý thì hạn mới đổi.','Nộp báo cáo: nhắn "NỘP BC01" rồi gửi dữ liệu, ảnh hoặc tệp.',
+    giao&&'Giao việc, mời họp, thu báo cáo'+(tt?' trong tổ':'')+' bằng câu thường, ví dụ "họp 14h chiều mai ở phòng họp, mời '+(tt?'cả tổ':'tổ Văn phòng')+'". Bot đọc lại, anh/chị nhắn OK mới làm.',qt&&'Gửi ảnh hoặc PDF văn bản, bot đề xuất vào sổ và giao việc, nhắn OK mới ghi.',bgh&&'Gửi ảnh hoặc PDF văn bản đến, bot đề xuất giao việc rồi chuyển Văn thư vào sổ.','Nhắn HD để bot gửi các lệnh dùng được với tài khoản của anh/chị.']);
+  m(1,'Thông báo và cài lên điện thoại','ti_day',['Chuông ở đầu trang báo việc mới, trao đổi mới, văn bản và báo cáo.','Vào Tài khoản của tôi > Thông báo trên máy này, bấm "Bật thông báo" để máy báo cả khi đã đóng app.','Điện thoại: bấm Thêm > Cài ứng dụng để đưa app ra màn hình chính. iPhone phải làm bước này mới nhận được thông báo.']);
+  m(qt,'Người dùng','nguoidung',['Vào Cài đặt > Người dùng để thêm người, chọn quyền, lấy link đăng nhập gửi cho thầy cô.','Lộ link hoặc mất máy: bấm Sửa > "Tạo mã mới", link cũ hết dùng được.','Người nghỉ công tác: đổi quyền thành Khóa.','Ô "Hạn dùng link" để trống là không hạn. Link sắp hết hạn thì Tổng quan báo trước 7 ngày.']);
+  m(het,'Thời khóa biểu và giờ tiết','ti_tkb',['Vào Cài đặt > Nhập thời khóa biểu, chọn tệp TKB-GV.xlsx xuất từ Vietschool.','Đổi giờ vào học, giờ ra chơi ở Cài đặt > Giờ tiết.']);
+  m(qt,'Sao lưu, dữ liệu gốc, năm mới','dulieu',['App tự sao lưu Sheet Sổ công việc và Sheet học sinh lúc 6 giờ sáng Chủ nhật, mỗi Sheet giữ 8 bản. Cần sao lưu ngay thì bấm "Sao lưu ngay" ở Tổng quan.','Cài đặt > Dữ liệu gốc có link các Sheet và thư mục Drive.','Danh mục cán bộ, tổ, loại việc nằm ở trang Danh mục trên Sheet. Ô J2 là số ngày cảnh báo trước hạn, ô J3 là email nhận thư nhắc việc 7 giờ sáng.','Từ ngày 01/01, vào Người dùng, bấm "Khởi tạo năm" để lưu trữ sổ cũ và cho số chạy lại từ 01.']);
+  m(1,'Khi gặp trục trặc','',['Số liệu chưa mới: máy tính bấm nút ⟳ ở đầu trang, điện thoại đóng app rồi mở lại.','Không nhận được mã 6 số: xem thư mục Spam trong email.',qt?'Thầy cô báo không vào được: xem quyền có đang là Khóa hoặc link đã hết hạn không.':'Không vào được app, mất điện thoại hoặc nghi lộ link: báo ngay Văn thư.']);
+  return o}
+function veND(o){var toi=vt(),duoc=toi==='Quản trị',v=duoc&&XEM||toi,thu=v!==toi,lop=thu?[]:lopCN(),cn=v===CN||lop.length>0,g=v===CN?'Giáo viên':v,t=tom(g)||tom('Giáo viên'),ds=bai(g,cn,lop);
+  if(v===CN)t=[t[0].concat(['Xem học sinh lớp chủ nhiệm, gửi đề nghị thay đổi']),t[1]];else if(cn&&!duoc)t=[t[0].concat(['Xem học sinh lớp chủ nhiệm, gửi đề nghị thay đổi']),t[1]];
+  var li=function(a){return '<ul>'+a.map(function(x){return '<li>'+e(x)+'</li>'}).join('')+'</ul>'};
+  o.innerHTML=(duoc?'<div class="hd-chon"><label for="hdVai">Xem hướng dẫn của</label><select id="hdVai">'+VAI.map(function(x){return '<option'+(x===v?' selected':'')+'>'+x+'</option>'}).join('')+'</select><span class="mo">Chỉ Quản trị chọn được. Người khác chỉ thấy hướng dẫn của mình.</span></div>':'')+
+   '<div class="khoi hd-vai"><h3>'+(thu?'Quyền ':'Quyền của anh/chị: ')+e(v)+(lop.length&&!duoc?', chủ nhiệm lớp '+e(lop.join(', ')):'')+'</h3><div class="hd-hai"><div><b>Làm được</b>'+li(t[0])+'</div><div class="ko"><b>Không làm được</b>'+li(t[1])+'</div></div></div>'+
+   '<div class="hd">'+ds.map(function(m,i){return '<details'+(i?'':' open')+'><summary>'+e(m.t)+'</summary>'+li(m.y)+(m.mo&&!thu&&coMuc(m.mo)?'<button type="button" class="btn phu nho" data-mo="'+m.mo+'">Mở mục này</button>':'')+'</details>'}).join('')+'</div>';
+  if($('hdVai'))$('hdVai').onchange=function(){XEM=this.value;veND(o);$('hdVai').focus()};
+  o.onclick=function(ev){var b=ev.target.closest('[data-mo]');if(b)mo(b.dataset.mo)}}
+var NGOAI={ti_zalo:'moZalo',ti_day:'moDay',ti_tkb:'moNhapTKB'};
+function coMuc(id){return !!NGOAI[id]||MENU.some(function(m){return m.id===id})}
+function mo(id){if(NGOAI[id])window[NGOAI[id]]();else den(id)}
+veHuongDan=function(){veND($('v4'))};
+var veMenu0=veMenu;veMenu=function(){if(D&&D.toi&&!MENU.some(function(m){return m.id==='huongdan'}))MENU=MENU.concat([MUC]);veMenu0()};
+var ve0=ve;ve=function(){if(TRANG!=='huongdan')return ve0();$('main').innerHTML='<div class="top"><h2>Hướng dẫn sử dụng</h2></div><div id="hdThan"></div>';veND($('hdThan'));veTopbar();tieuDe()};
 })();
 
 </script>
