@@ -3133,13 +3133,13 @@ function veMotThang(){var i=kyTai(TM.ky),o=TH.ky[i],d=lay(o,TM.nguon[o.id]),t=co
 function capKy(){var a=kyTai(TM.a),b=kyTai(TM.b);return a<=b?[a,b]:[b,a]}
 function veSoSanh(){var c=capKy(),i=c[0],j=c[1],A=TH.ky[i],B=TH.ky[j],da=lay(A),db=lay(B),a=cong26(da.dong),b=cong26(db.dong),g=cong26(giua(i,j)),vao=g[20]+g[22],ra=g[16]+g[18],du=b[8]-a[8]-vao+ra,
     cot=function(o){return o.id==='dau'?'Đầu năm '+ngayVN(o.ngay):tenKy(o)+'<div class="hs-nho">đến '+ngayVN(o.ngay)+'</div>'};
-  var dong2=function(ten,x,y,trong){return '<tr class="hs-tinh"><td class="hs-ghim">'+ten+'</td><td class="so">'+(trong?'-':x)+'</td><td class="so"><b>'+y+'</b></td><td class="so">'+(trong?'-':dau(y-x))+'</td></tr>'};
+  var dong2=function(ten,x,y,trong,mo){return '<tr class="hs-tinh"><td class="hs-ghim">'+ten+'</td><td class="so">'+(trong?'-':x)+'</td><td class="so"><b>'+y+'</b></td><td class="so">'+(trong?'-':mo?(y>x?'+':'')+(y-x||'-'):dau(y-x))+'</td></tr>'};
   $('thThan').innerHTML='<div class="hs-loc"><label>So sánh '+chonKy('thA',TM.a)+'</label><label>với '+chonKy('thB',TM.b)+'</label>'+chonPV()+'</div>'+
    (i===j?'<p class="mo">Anh/chị chọn hai mốc khác nhau.</p>':
    '<p class="hs-cau">'+e(tenPV())+': từ '+tenKy(A).toLowerCase()+' đến '+tenKy(B).toLowerCase()+', sĩ số <b>'+a[8]+'</b> thành <b>'+b[8]+'</b> ('+(b[8]-a[8]>0?'+':'')+(b[8]-a[8])+'). Trong khoảng này: '+cauBD(g)+'.'+(du?' Còn '+(du>0?'+':'')+du+' em do '+(TM.pv?'chuyển lớp hoặc ':'')+'chưa ghi đủ ngày vào, ngày nghỉ.':'')+'</p>'+
    '<p><button class="btn phu" id="thTai">⬇ Tải Excel so sánh</button></p>'+
    '<div class="hs-bang hs-tke hs-ss"><table id="thSS"><thead><tr><th class="hs-ghim">Chỉ số</th><th class="so">'+cot(A)+'</th><th class="so">'+cot(B)+'</th><th class="so">Chênh lệch</th></tr></thead><tbody>'+
-     CHI_SO.map(function(x){return dong2(x[0],a[x[1]],b[x[1]])}).join('')+'<tr class="khoi"><td class="hs-ghim" colspan="4">Biến động trong tháng đó</td></tr>'+BD.map(function(x){return dong2(x[1],a[x[2]],b[x[2]],A.id==='dau')}).join('')+'</tbody></table></div>'+
+     CHI_SO.map(function(x){return dong2(x[0],a[x[1]],b[x[1]])}).join('')+'<tr class="khoi"><td class="hs-ghim" colspan="4">Biến động trong tháng đó</td></tr>'+BD.map(function(x){return dong2(x[1],a[x[2]],b[x[2]],A.id==='dau',1)}).join('')+'</tbody></table></div>'+
    '<h3 class="hs-h3">Biến động từ sau '+ngayVN(A.ngay)+' đến '+ngayVN(B.ngay)+'</h3>'+bangBD(dsBD(i,j),dsCT(i,j),'Không có biến động nào trong khoảng này.')+
    '<h3 class="hs-h3">Từng lớp</h3>'+bangSSLop(ssLop(i,j),A,B)+
    (da.chot&&db.chot?'<p class="mo">Cả hai mốc lấy theo bản đã chốt.</p>':'<p class="mo">'+[[A,da],[B,db]].map(function(x){return tenKy(x[0])+': '+(x[1].chot?'theo bản đã chốt':'tính lại từ danh sách'+(x[0].ngay<TH.homNay?', diện chính sách lấy theo hồ sơ hiện nay':''))}).join('. ')+'.</p>'));
@@ -3165,7 +3165,7 @@ function veCaNam(){var ds=hangNam(),g=cong26(giua(0,TH.ky.length-1)),o=function(
   $('thNam').onclick=function(v){var r=v.target.closest('tr[data-ky]');if(r){TM.ky=r.dataset.ky;TM.che='thang';veThang();window.scrollTo(0,0)}};
   $('thTai').onclick=xuatNam;if(ds.length>1){bieuSi($('bSi'),ds);bieuBD($('bBD'),ds.slice(1))}}
 /* Khung biểu đồ: mỗi kỳ một dải, rê chuột hoặc bấm vào dải thì hiện số */
-function khungBieu(el,ds,H,ve,chu,ten){var W=Math.max(el.clientWidth||320,ds.length*46),T=22,D=24,L=34,b=(W-L-10)/ds.length,x=function(i){return L+b*i+b/2};
+function khungBieu(el,ds,H,ve,chu,ten){var W=Math.max(el.clientWidth-12||308,ds.length*46),T=22,D=24,L=34,b=(W-L-10)/ds.length,x=function(i){return L+b*i+b/2};
   el.innerHTML='<svg width="'+W+'" height="'+H+'" role="img" aria-label="'+e(ten)+'">'+ve(x,b,T,H-D,W,L)+ds.map(function(d,i){return '<text x="'+x(i)+'" y="'+(H-7)+'" text-anchor="middle">'+tenKy(d.o,true)+'</text><rect class="dai" data-i="'+i+'" tabindex="0" role="img" aria-label="'+e(tenKy(d.o)+': '+chu(d).join(', '))+'" x="'+(L+b*i)+'" y="0" width="'+b+'" height="'+(H-D)+'"/>'}).join('')+'</svg><div class="meo" hidden></div>';
   var m=el.querySelector('.meo'),hien=function(v){var r=v.target.closest&&v.target.closest('.dai');if(!r){m.hidden=true;return}var i=+r.dataset.i;m.innerHTML='<b>'+tenKy(ds[i].o)+'</b>'+chu(ds[i]).map(function(c){return '<div>'+c+'</div>'}).join('');m.hidden=false;
     m.style.left=Math.max(0,Math.min(x(i)-m.offsetWidth/2,W-m.offsetWidth))+'px'};
