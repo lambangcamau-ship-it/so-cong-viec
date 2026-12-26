@@ -3737,7 +3737,7 @@ function bai(v,cn,lop){
   var qt=v==='Quản trị',ht=v==='Hiệu trưởng',pht=v==='Phó Hiệu trưởng',bgh=ht||pht,het=qt||bgh,tt=v==='Tổ trưởng',tp=v==='Tổ phó',giao=het||tt,soan=het||tp||v==='Nhân viên',o=[];
   var m=function(co,t,mo,y){if(co)o.push({t:t,mo:mo,y:y.filter(Boolean)})};
   m(1,'Bắt đầu','',['Mở app bằng link cá nhân được gửi. Máy hoặc trình duyệt mới thì app gửi mã 6 số tới email của anh/chị, nhập mã là vào được, máy đó được nhớ 6 tháng.','Lần đầu vào app, đọc quy định sử dụng, đánh dấu đồng ý rồi bấm "Đồng ý và vào app".',
-    'Máy tính: menu ở bên trái. Điện thoại: thanh dưới cùng, các mục khác nằm trong nút Thêm.','Không nhớ mục nằm ở đâu thì gõ vào ô Tìm mục, không cần dấu, ví dụ "zalo", "tiet".','Tổng quan có khối "Hôm nay của tôi": tiết dạy, lịch, việc và báo cáo trong ngày.','Đổi tài khoản hoặc đăng xuất: bấm tên của mình ở góc trên.']);
+    'Máy tính: menu ở bên trái. Điện thoại: thanh dưới cùng, các mục khác nằm trong nút Thêm.','Điện thoại: nút quay về đóng phiếu đang mở, rồi về trang trước. Ở trang đầu tiên thì bấm 2 lần để thoát app.','Không nhớ mục nằm ở đâu thì gõ vào ô Tìm mục, không cần dấu, ví dụ "zalo", "tiet".','Tổng quan có khối "Hôm nay của tôi": tiết dạy, lịch, việc và báo cáo trong ngày.','Đổi tài khoản hoặc đăng xuất: bấm tên của mình ở góc trên.']);
   m(1,'Việc của tôi','viectoi',['Việc anh/chị chủ trì hoặc phối hợp nằm ở đây, lọc được việc quá hạn, sắp đến hạn, đã hoàn thành.','Bấm vào việc để đổi trạng thái, kéo thanh tiến độ, ghi kết quả rồi bấm "Lưu cập nhật".','Có sản phẩm thì bấm "Nộp file" (mỗi tệp tối đa 10 MB).','Cần hỏi hoặc báo nhanh thì viết ở phần Trao đổi trong việc đó.',tp&&'Phần cuối trang là việc đang mở của cả tổ, anh/chị chỉ xem.']);
   m(giao,tt?'Giao việc trong tổ':'Giao việc','congviec',['Vào Quản lý công việc > Danh sách, bấm "+ Thêm công việc". Chọn giao cho một người, nhiều người, '+(tt?'hoặc cả tổ.':'cả tổ hoặc toàn trường.'),'Mỗi việc có 1 người chủ trì và tối đa 2 người phối hợp. Ghi hạn chót để app nhắc.',
     tt&&'Anh/chị chỉ giao và sửa việc trong tổ của mình.',pht&&'Việc do Hiệu trưởng giao thì anh/chị chỉ xem. Nếu anh/chị chủ trì việc đó, cập nhật ở Việc của tôi.','Theo dõi ở Bảng trạng thái (kéo thẻ để đổi trạng thái), Lịch công việc, Tiến độ và Thống kê & biểu đồ.',het&&'Việc lặp lại hằng năm: vào Cài đặt > Mẫu nhiệm vụ, chọn mẫu và ngày bắt đầu, app tạo cả loạt việc.']);
@@ -3777,6 +3777,55 @@ function mo(id){if(NGOAI[id])window[NGOAI[id]]();else den(id)}
 veHuongDan=function(){veND($('v4'))};
 var veMenu0=veMenu;veMenu=function(){if(D&&D.toi&&!MENU.some(function(m){return m.id==='huongdan'}))MENU=MENU.concat([MUC]);veMenu0()};
 var ve0=ve;ve=function(){if(TRANG!=='huongdan')return ve0();$('main').innerHTML='<div class="top"><h2>Hướng dẫn sử dụng</h2></div><div id="hdThan"></div>';veND($('hdThan'));veTopbar();tieuDe()};
+})();
+
+</script>
+<script>
+/* ===== Nút quay về của điện thoại (anh duyệt 26/12/2026 10:23) =====
+ * Mỗi trang và mỗi phiếu đang mở là một mục lịch sử của trình duyệt. Quay về: đóng phiếu trước, rồi về trang trước;
+ * ở trang đầu tiên phải bấm 2 lần mới thoát app. Khung xem tệp (xt.js) tự ghi mục {xt:1} và tự đóng.
+ * Trình duyệt bỏ qua mục được thêm khi người dùng chưa chạm vào trang, nên chỉ bắt đầu ghi từ lần chạm đầu,
+ * và khi cần giữ người dùng lại thì đi tới mục cũ (history.forward) chứ không thêm mục mới. */
+(function(){
+var NHO={},DEM=Date.now(),da=!!history.state,dau=false,cho=0,henCho,henKhop,henGoc;
+/* App tự trả lại vị trí cuộn; để trình duyệt tự làm thì nó cuộn về đầu trang */
+try{history.scrollRestoration='manual'}catch(x){}
+function hs(){return history.state||{}}
+function mucTrang(){return {qv:'trang',t:TRANG,n:++DEM}}
+function coPhieu(){return $('modal').classList.contains('on')}
+function xemTep(){return !!document.querySelector('.xt')}
+function san(){return !!(window.D&&D.toi)}
+function hen(){clearTimeout(henKhop);henKhop=setTimeout(khop,0)}
+/* Tự đi lùi hoặc tới một mục; popstate của bước này không phải do người dùng bấm */
+function di(b){cho=1;clearTimeout(henCho);henCho=setTimeout(function(){cho=0;khop()},800);history.go(b)}
+/* Có mục gốc ở dưới cùng và đang đứng trên một mục trang */
+function batDauGhi(){clearTimeout(henGoc);var s=hs();
+  if(!s.qv){if(da)history.replaceState(mucTrang(),'');else{history.replaceState({qv:'goc'},'');history.pushState(mucTrang(),'')}}
+  else if(!dau&&s.qv!=='goc')history.replaceState(mucTrang(),'');
+  else if(s.qv==='goc')history.pushState(mucTrang(),'');
+  da=dau=true}
+/* Đưa lịch sử khớp với màn hình đang hiện */
+function khop(){if(cho||!san()||xemTep())return;
+  if(!dau&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+  if(!dau||!hs().qv||hs().qv==='goc')batDauGhi();
+  var s=hs();
+  if(s.qv==='phieu'&&!coPhieu()){if(s.t===TRANG)return di(-1);history.replaceState(mucTrang(),'')}
+  else if(s.t!==TRANG)history[s.qv==='phieu'?'replaceState':'pushState'](mucTrang(),'');
+  s=hs();if(coPhieu()&&s.qv!=='phieu')history.pushState({qv:'phieu',t:s.t,n:s.n},'')}
+function veTrang(s){var x=NHO[s.n]||{},id=MENU.some(function(m){return m.id===s.t})?s.t:'tongquan';
+  den(id,x.loc);if(x.sl>50){SL=x.sl;ve()}window.scrollTo(0,x.y||0)}
+var den0=den;den=function(id,loc){var s=hs();if(s.n&&s.t===TRANG)NHO[s.n]={loc:LOC,sl:SL,y:window.scrollY};den0(id,loc);hen()};
+new MutationObserver(hen).observe($('modal'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('click',function(){if(san()&&!cho&&!xemTep()&&(!dau||hs().qv==='goc')){batDauGhi();hen()}},true);
+window.addEventListener('popstate',function(ev){
+  if(cho){cho=0;clearTimeout(henCho);hen();return}
+  if(!san()||xemTep())return;
+  var s=ev.state||{},tk=document.getElementById('tkMenu');if(!s.qv)return hen();
+  clearTimeout(henGoc);
+  if(tk){tk.remove();return di(1)}
+  if(s.qv!=='phieu'&&coPhieu()){dong();if(coPhieu())return di(1);if(s.qv==='trang'&&s.t===TRANG)return}
+  if(s.qv==='goc'){toast('Bấm quay về lần nữa để thoát.');henGoc=setTimeout(function(){if(hs().qv==='goc')di(1)},2500);return}
+  if(s.t!==TRANG)veTrang(s);else hen()},true);
 })();
 
 </script>
