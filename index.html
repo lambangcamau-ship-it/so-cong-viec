@@ -712,6 +712,7 @@ table.tt tbody th{text-transform:none}table.tt small i{font-style:normal}
 .ai-luoi{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.ai-luoi>div{min-width:0}.ai-luoi .full{grid-column:1/-1}.ai-xn{display:flex!important;gap:8px;align-items:center;font-weight:normal!important}
 .ai-nhac{background:#FFF6E0;border-radius:8px;padding:8px 10px;margin:4px 0 10px;font-size:13px}.ai-cc{margin-top:10px;font-size:13.5px;overflow-wrap:anywhere}.ai-cc q{display:block;margin:4px 0;color:var(--mo);font-style:italic}.ai-cc .nhan{margin:0}
 @media(max-width:600px){.ho4-tab{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}.ho4-tab button{flex:none;min-height:40px}.ai-luoi{grid-template-columns:1fr}}
+.ai-qua{color:#B42318;font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -3909,8 +3910,9 @@ function bai(v,cn,lop){
   m(bgh,'Văn bản đến','den',['Bấm vào văn bản để đọc tệp ngay trong app.',ht?'Anh/chị sửa được văn bản đến để ghi chỉ đạo, người xử lý, hạn xử lý, và giao việc từ văn bản đó.':'Văn bản anh/chị được giao chỉ đạo thì sửa được người xử lý, hạn xử lý và giao việc từ văn bản đó. Văn bản khác chỉ xem.','Văn bản có dấu Hạn chế chỉ Ban giám hiệu, Văn thư và người được giao xử lý xem được.']);
   m(!het,'Văn bản đến','den',['Sổ văn bản đến của trường, anh/chị chỉ xem. Bấm vào văn bản để đọc tệp ngay trong app.','Văn bản Hạn chế chỉ hiện với người được giao xử lý.']);
   m(giao,'Hồ sơ nhiệm vụ, nhiệm vụ con','congviec',['Bấm vào một việc để mở hồ sơ: '+(het?'8':'7')+' phần, từ văn bản nguồn, phân công, tiến độ, sản phẩm, trao đổi đến phê duyệt'+(het?', nhật ký':'')+'.','Việc lớn chia nhỏ được: mở phần Phân công và nhiệm vụ con, bấm "+ Nhiệm vụ con". Việc đã có thì chọn ở ô "Thuộc nhiệm vụ" khi sửa.','Nhiệm vụ con xong hết thì nhiệm vụ cha không tự hoàn thành, người phụ trách vẫn phải cập nhật.']);
-  m(giao,'AI phân tích nhiệm vụ từ văn bản','den',['Mở văn bản đến hoặc văn bản đi có tệp, bấm "AI phân tích nhiệm vụ". AI đề xuất từng việc kèm câu căn cứ trong văn bản.','AI chỉ đề xuất và có thể sai. Đối chiếu với văn bản, sửa, chọn người phụ trách, đánh dấu mục muốn giao rồi mới bấm tạo. Văn bản không ghi người hoặc hạn thì ô đó để trống.','Văn bản Hạn chế không đưa qua AI.']);
+  m(giao,'AI phân tích nhiệm vụ từ văn bản','den',['Mở văn bản đến hoặc văn bản đi có tệp, bấm "AI phân tích nhiệm vụ". AI đề xuất từng việc kèm câu căn cứ trong văn bản.','AI chỉ đề xuất và có thể sai. Đối chiếu với văn bản, sửa, chọn người phụ trách, đánh dấu mục muốn giao rồi mới bấm tạo. Văn bản không ghi người, hạn, giờ hoặc địa điểm thì ô đó để trống; ngày đã qua thì có nhắc.','Văn bản Hạn chế không đưa qua AI.']);
   m(het||soan,'AI tìm nhiệm vụ liên quan với văn bản đi','di',['Văn bản đi đã ban hành: AI so với các việc đang mở và đề xuất việc nào có văn bản này là kết quả, kèm căn cứ.','Bấm "Đúng, liên kết" hoặc "Không phải". AI không tự liên kết và không đổi trạng thái việc.']);
+  m(het,'Giao việc từ văn bản đi','di',['Mở văn bản đi, bấm "Giao công việc", chọn người phụ trách, thời hạn rồi lưu. Việc tự gắn với văn bản đi đó.','Văn bản Hạn chế: người được giao không mở được văn bản, tên nhiệm vụ do anh/chị tự ghi.']);
   m(giao||soan,'Liên kết văn bản đi với nhiệm vụ','di',['Mở văn bản đi, bấm "Liên kết nhiệm vụ", tìm theo mã, nội dung hoặc người làm, chọn một hay nhiều việc. Hoặc mở việc, bấm "+ Văn bản đi".','Hủy liên kết không xóa văn bản, không xóa việc.']);
   m(qt,'Cấp số văn bản đi','di',['Văn bản "Đã ký, chờ cấp số" hiện ở Tổng quan và chuông thông báo. Mở ra, kiểm tra bản đã ký rồi bấm "Cấp số".','App cấp số theo loại văn bản, đổi tên tệp và báo lại người soạn.','Văn bản đã có số mà không dùng thì chọn trạng thái Hủy, dòng đó bị gạch ngang.']);
   m(soan&&!qt,'Văn bản đi','di',[bgh&&'Văn bản chờ ký: mở văn bản, bấm "Xác nhận đã ký" để chuyển Văn thư cấp số.'+(pht?' Anh/chị xác nhận văn bản mình ký.':''),'Soạn văn bản: bấm "+ Thêm văn bản đi", chọn loại, ghi trích yếu, tải tệp dự thảo.','Khi đã ký: mở lại văn bản, tải bản đã ký, chọn "Đã ký, chờ cấp số". App báo Văn thư, có số thì báo lại anh/chị.','Văn bản đã cấp số muốn sửa thì liên hệ Văn thư.']);
@@ -4328,6 +4330,7 @@ function moAI(so,v,lai){
   moModal('<h3>AI phân tích nhiệm vụ</h3><div class="form"><div class="full" id="ai_o"><div><b>'+e(ten.charAt(0).toUpperCase()+ten.slice(1))+'</b><div class="mo">'+e(v.trichYeu)+'</div></div><div class="ai-cho" role="status">AI đang đọc văn bản, thường mất 10 đến 40 giây...</div></div></div><div class="chan">'+(v.tep?'<a class="btn phu" href="'+e(v.tep)+'" target="_blank">Mở tệp</a>':'')+'<button class="btn phu" id="ai_ve">Quay lại</button></div>');
   $('ai_ve').onclick=function(){(so==='den'?xemDen:xemDi)(v.dong)};var goc=$('ai_o');
   chay('apiAIViec',{so:so,id:v.id,lai:lai?1:0},function(r){if(goc.isConnected)veAI(so,v,r)},function(l){if(goc.isConnected)goc.querySelector('.ai-cho').outerHTML='<div class="kq-bao do">'+e(l)+'</div>'})}
+function daQua(d){return d&&d<D.homNay?'Ngày này đã qua':''}
 function veAI(so,v,r){
   var o=$('ai_o'),dm=D.danhMuc,ten=dm.canBo.map(function(x){return x.ten}),giao=[];[v.lanhDao,D.toi.ten].concat(dm.lanhDao||[]).forEach(function(x){if(x&&giao.indexOf(x)<0&&(!laTT()||x===D.toi.ten))giao.push(x)});
   o.querySelector('.ai-cho').outerHTML='<div class="kq-bao">AI chỉ đề xuất. Anh/chị đối chiếu với văn bản, sửa nếu cần, đánh dấu mục muốn giao rồi bấm tạo. Ô nào văn bản không ghi rõ thì AI để trống.</div>'+
@@ -4340,8 +4343,10 @@ function veAI(so,v,r){
      '<div class="ai-luoi">'+f('ten','Tên nhiệm vụ *','<textarea id="'+p+'ten" rows="2">'+e(x.ten)+'</textarea>',1)+f('nd','Nội dung thực hiện','<textarea id="'+p+'nd" rows="3">'+e(x.noiDung)+'</textarea>',1)+
      f('lam','Người phụ trách *',sel(p+'lam',ten,x.nguoiLam,'— Chưa chọn —')+'<div class="mo">'+(x.nguoiGoc?'Văn bản ghi: '+e(x.nguoiGoc):'Văn bản không ghi người phụ trách')+'</div>')+
      f('to','Tổ, bộ phận',sel(p+'to',dm.to,x.to,'— Tự điền theo người —'))+
-     f('han','Thời hạn',inp(p+'han',x.han,'date')+'<div class="mo">'+(x.hanGoc?'Văn bản ghi: '+e(x.hanGoc):x.han?'':'Văn bản không ghi thời hạn')+'</div>')+
+     f('loai','Loại công việc',sel(p+'loai',dm.loai,x.loai||'','— Chưa chọn —'))+
+     f('han','Thời hạn',inp(p+'han',x.han,'date')+'<div class="ai-qua" id="'+p+'qua" role="status">'+daQua(x.han)+'</div><div class="mo">'+(x.hanGoc?'Văn bản ghi: '+e(x.hanGoc):x.han?'':'Văn bản không ghi thời hạn')+'</div>')+
      f('uu','Mức ưu tiên',sel(p+'uu',dm.uuTien,x.uuTien,'— Chưa chọn —'))+
+     f('bd_h','Giờ bắt đầu',oGio(p+'bd',x.gioBD))+f('kt_h','Giờ kết thúc',oGio(p+'kt',x.gioKT))+f('dd','Địa điểm',inp(p+'dd',x.diaDiem),1)+
      f('sp','Sản phẩm đầu ra, mỗi dòng một sản phẩm','<textarea id="'+p+'sp" rows="2">'+e(x.sanPham.join('\n'))+'</textarea>',1)+
      '<div class="full"><label class="ai-xn"><input type="checkbox" id="'+p+'xn"> Cần xác nhận khi hoàn thành (người làm phải nộp đủ sản phẩm trên)</label></div></div>'+
      '<div class="ai-cc"><b>Căn cứ'+(x.muc?': '+e(x.muc):'')+'</b>'+(x.trich?'<q>'+e(x.trich)+'</q>':'')+(x.trichCo?'<span class="nhan n-la">Có trong văn bản</span>':'<span class="nhan n-vang">Chưa đối chiếu được</span>')+'</div></fieldset>'}
@@ -4350,15 +4355,16 @@ function veAI(so,v,r){
   if(!r.viec.length)return;
   var xong={},uid={};
   function dem(){var n=r.viec.filter(function(x,i){return !xong[i]&&$('ai'+i+'_co').checked}).length,b=$('ai_tao');b.disabled=!n;b.textContent=n?'Tạo '+n+' nhiệm vụ đã chọn':'Tạo nhiệm vụ đã chọn'}
-  o.addEventListener('change',function(ev){var m=ev.target.id.match(/^ai(\d+)_(co|lam)$/);if(m&&m[2]==='lam'){var cb=dm.canBo.filter(function(x){return x.ten===ev.target.value})[0];if(cb&&cb.to)$('ai'+m[1]+'_to').value=cb.to}dem()});
+  o.addEventListener('change',function(ev){var m=ev.target.id.match(/^ai(\d+)_(co|lam)$/);if(m&&m[2]==='lam'){var cb=dm.canBo.filter(function(x){return x.ten===ev.target.value})[0];if(cb&&cb.to)$('ai'+m[1]+'_to').value=cb.to}var q=ev.target.id.match(/^ai(\d+)_han$/);if(q)$('ai'+q[1]+'_qua').textContent=daQua(ev.target.value);dem()});
   $('ai_tao').onclick=function(){
     var ds=r.viec.map(function(x,i){return i}).filter(function(i){return !xong[i]&&$('ai'+i+'_co').checked}),g=function(i,n){return $('ai'+i+'_'+n).value.trim()};
-    for(var k=0;k<ds.length;k++){var thieu=!g(ds[k],'ten')?'ten':!g(ds[k],'lam')?'lam':'';if(thieu){toast('Đề xuất '+(ds[k]+1)+': '+(thieu==='ten'?'chưa có tên nhiệm vụ.':'anh/chị chọn người phụ trách.'));$('ai'+ds[k]+'_'+thieu).focus();return}}
+    for(var k=0;k<ds.length;k++){var thieu=!g(ds[k],'ten')?'ten':!g(ds[k],'lam')?'lam':'';if(thieu){toast('Đề xuất '+(ds[k]+1)+': '+(thieu==='ten'?'chưa có tên nhiệm vụ.':'anh/chị chọn người phụ trách.'));$('ai'+ds[k]+'_'+thieu).focus();return}
+      var g1=layGio('ai'+ds[k]+'_bd'),g2=layGio('ai'+ds[k]+'_kt');if(g2&&(!g1||g2<=g1)){toast('Đề xuất '+(ds[k]+1)+': giờ kết thúc phải sau giờ bắt đầu.');$('ai'+ds[k]+'_kt_h').focus();return}}
     var b=this,ve2=$('ai_ve'),lai=$('ai_lai');b.disabled=ve2.disabled=lai.disabled=true;
     (function tao(k){
       if(k>=ds.length){ve2.disabled=lai.disabled=false;dem();BAN=false;toast('Đã tạo '+ds.length+' nhiệm vụ.');return}
       var i=ds[k],x=r.viec[i],xn=$('ai'+i+'_xn').checked,sp=g(i,'sp'),nd=g(i,'nd'),h=$('hop');b.textContent='Đang tạo '+(k+1)+'/'+ds.length+'...';
-      var cv={ten:g(i,'ten'),loai:'',uuTien:g(i,'uu'),nguoiGiao:$('ai_giao').value,nguoiLam:g(i,'lam'),to:g(i,'to'),trangThai:dm.trangThai[0]||'',ngayGiao:D.homNay,han:g(i,'han'),ngayXong:'',link:v.tep||'',canXN:xn?1:0,sanPham:xn?sp:'',
+      var cv={ten:g(i,'ten'),loai:g(i,'loai'),gioBD:layGio('ai'+i+'_bd'),gioKT:layGio('ai'+i+'_kt'),diaDiem:g(i,'dd'),uuTien:g(i,'uu'),nguoiGiao:$('ai_giao').value,nguoiLam:g(i,'lam'),to:g(i,'to'),trangThai:dm.trangThai[0]||'',ngayGiao:D.homNay,han:g(i,'han'),ngayXong:'',link:v.tep||'',canXN:xn?1:0,sanPham:xn?sp:'',
         ghiChu:[nd,!xn&&sp?'Sản phẩm: '+sp.replace(/\n+/g,'; '):'','Căn cứ: '+(so==='den'?'văn bản đến số '+v.so+(v.soKH?', '+v.soKH:''):'văn bản '+(v.soKH||v.trichYeu))+(x.muc?', '+x.muc:'')+(x.trich&&x.trichCo?': "'+x.trich+'"':'')].filter(Boolean).join('\n')};
       if(so==='den'){cv.vbDenId=v.id;cv.vbDen=v.dong}else cv.vbDi=v.id;
       // Mỗi đề xuất một mã lưu riêng, giữ nguyên khi bấm lại nên mất mạng cũng không tạo hai lần
@@ -4391,6 +4397,28 @@ function moDX(){moModal('<h3>Liên kết chờ xác nhận</h3><div class="kq3" 
   var o=$('dx_o'),ve5=function(){o.innerHTML=dongRong('AI chỉ đề xuất. Bấm liên kết thì mới ghi, trạng thái nhiệm vụ không tự đổi.')+(DX.length?DX.map(function(x){return theDX(x,'ca')}).join(''):'<div class="rong">Đã xử lý hết.</div>')};ve5();
   o.onclick=function(ev){var b=ev.target.closest('[data-dx]');if(b)xuLyDX(b,DX,function(){if(o.isConnected)ve5()})}}
 var ve6=ve;ve=function(){ve6.apply(this,arguments);if(TRANG!=='di'||!D||!D.toi||!laQTBGH()||cu())return;if(!DX||Date.now()-DX_LUC>300000)taiDX();bang()};
+})();
+
+/* ---------- Đợt 5: giao việc thủ công từ văn bản đi ---------- */
+(function(){
+var NGUON=null;
+function soDi(v){return v.soKH?'số '+v.soKH:'(chưa lấy số)'}
+function giaoDi(v){NGUON=v;try{suaCV()}finally{NGUON=null}}
+var suaCV5=suaCV;suaCV=function(d){suaCV5.apply(this,arguments);var v=NGUON,o=$('f_ten');if(d||!v||!o)return;
+  $('hop').querySelector('h3').textContent='Giao công việc từ văn bản đi '+(v.soKH||'(chưa lấy số)');
+  var x=document.createElement('div');x.className='full';x.innerHTML='<input type="hidden" id="f_vbdi" value="'+e(v.id)+'"><div class="kq-bao'+(v.hanChe?' do':'')+'">'+(v.hanChe?'Văn bản có dấu Hạn chế: người được giao không mở được văn bản. App không tự điền trích yếu và tệp; anh/chị tự ghi tên nhiệm vụ, vì tên này sẽ có trong tin báo.':'Căn cứ: văn bản đi '+e(soDi(v))+' · '+e(v.trichYeu))+'</div>';
+  o.closest('.form').insertBefore(x,o.closest('.form').firstChild);
+  if(!v.hanChe){o.value=String(v.trichYeu||'').replace(/^V\/v\s*/i,'')+(v.soKH?' (VB '+v.soKH+')':'');$('f_link').value=v.tep||''}
+  $('f_gc').value='Tạo từ văn bản đi '+soDi(v)+(v.ngay?' ngày '+ngayVN(v.ngay):'');
+  var ds=[].map.call($('f_giao').options,function(z){return z.value}),g=[v.nguoiKy,D.toi.ten].filter(function(t){return t&&ds.indexOf(t)>=0})[0];if(g)$('f_giao').value=g;
+  var huy=$('hop').querySelector('.chan .btn.phu[onclick="dong()"]');if(huy){huy.removeAttribute('onclick');huy.onclick=function(){BAN=false;xemDi(v.dong)}}};
+var goi5=goi;goi=function(ham,arg,ok){if(ham==='apiLuuCongViec'&&arg&&!arg.id&&$('f_vbdi')&&$('f_ten')&&$('modal').classList.contains('on'))arg.vbDi=$('f_vbdi').value;return goi5.call(this,ham,arg,ok)};
+var xemDi5=xemDi;xemDi=function(d){xemDi5.apply(this,arguments);var v=(D.di||[]).filter(function(x){return x.dong===d})[0],ch=$('hop').querySelector('.chan'),xm=$('hop').querySelector('.xem');if(!v||!v.id||!ch||!xm)return;
+  var ds=(D.congViec||[]).filter(function(c){return c.vbDi===v.id});
+  if(ds.length){xm.insertAdjacentHTML('afterend','<div class="kq3" id="di_giao"><h4>Nhiệm vụ giao từ văn bản này</h4>'+ds.map(function(c){return '<div class="kq-mc"><div><b>'+e(c.ma)+' · '+e(c.ten)+'</b><small>'+[c.nguoiLam?'👤 '+e(c.nguoiLam):'',c.han?'📅 '+ngayVN(c.han):'',e(c.trangThai)].filter(Boolean).join(' · ')+'</small><div class="kq-nut"><button type="button" class="btn phu nho" data-mo="'+c.dong+'">Mở</button></div></div></div>'}).join('')+'</div>');
+    $('di_giao').onclick=function(ev){var b=ev.target.closest('[data-mo]');if(b)xemCV(+b.dataset.mo)}}
+  if(!xemHet()||v.trangThai==='Hủy'||(window.dangXemCu&&dangXemCu()))return;
+  ch.insertAdjacentHTML('afterbegin','<button type="button" class="btn phu" id="di_gv">➕ Giao công việc</button>');$('di_gv').onclick=function(){giaoDi(v)}};
 })();
 </script>
 </body>
