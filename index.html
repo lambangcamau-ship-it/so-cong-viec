@@ -686,6 +686,12 @@ table.tt tbody th{text-transform:none}table.tt small i{font-style:normal}
 .d1thu{display:inline-block;background:#EDE4FA;color:#5B2E91;border-radius:6px;padding:1px 7px;margin-left:6px;font-size:11.5px;font-weight:700;white-space:nowrap;vertical-align:middle}
 .ddb.mat{background:#D64545!important}
 @media(max-width:820px){.kpis.k5,.kpis.k7{grid-template-columns:1fr 1fr}}
+.ktnchon{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 4px;font-size:13.5px}.ktnchon label{cursor:pointer}
+.ktnviec{max-height:300px;overflow:auto;border:1px solid #E2E8F0;border-radius:8px;background:#fff}
+.ktnviec label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid #EEF2F6;font-size:13.5px;line-height:1.4;cursor:pointer}.ktnviec label:last-child{border-bottom:0}
+.ktnviec input{margin-top:3px;flex:none}.ktnviec span{min-width:0;overflow-wrap:anywhere}.ktnviec small{display:block;color:var(--mo,#6B7A8C)}.ktnviec .tre{color:var(--do)}
+.ktnds{margin:6px 0;font-size:13.5px}.ktnds summary{cursor:pointer}.ktnds ul{max-height:200px;overflow:auto}
+.bangcuon{overflow-x:auto}.dchieu{border-collapse:collapse;width:100%;font-size:13px}.dchieu th,.dchieu td{border-bottom:1px solid #E2E8F0;padding:6px;text-align:right}.dchieu th{white-space:normal;letter-spacing:0;text-transform:none;font-size:12px;line-height:1.3;vertical-align:bottom}.dchieu td{white-space:nowrap}.dchieu th:first-child,.dchieu td:first-child{text-align:left;white-space:normal;padding-left:0}.dchieu .lech td{background:#FDECEC;font-weight:bold}
 </style>
 </head>
 <body>
@@ -2227,21 +2233,6 @@ var veTongQuan37=veTongQuan;veTongQuan=function(){veTongQuan37();if(D&&D.nam&&D.
   if(t)t.insertAdjacentHTML('afterend','<div class="namnhac">📅 '+e(D.nam.nhac)+' <button class="btn nho" onclick="den(\'nguoidung\');setTimeout(moKhoiTaoNam,300)">Mở</button></div>')}};
 // Nút Khởi tạo năm mới ở trang Người dùng
 var veNguoiDung37=veNguoiDung;veNguoiDung=function(){veNguoiDung37();var t=document.querySelector('#main .top');if(t&&D.nam)t.insertAdjacentHTML('beforeend','<button class="btn phu" onclick="moKhoiTaoNam()">📅 Khởi tạo năm '+(D.nam.hienTai+1)+'</button>')};
-function moKhoiTaoNam(){var nm=D.nam.hienTai+1;
-  moModal('<h3>📅 Khởi tạo năm '+nm+'</h3><div id="ktn"><div class="mo">Đang kiểm tra dữ liệu năm '+D.nam.hienTai+'...</div></div><div class="chan"><button class="btn phu" onclick="dong()">Đóng</button><button class="btn" id="ktnOk" disabled>Khởi tạo năm '+nm+'</button></div>');
-  goi('apiKhoiTaoNam',{nam:nm},function(x){
-    var li=function(a,b){return '<li>'+a+': <b>'+b+'</b></li>'};
-    $('ktn').innerHTML=(x.dangDo?'<div class="namnhac">⚠️ Lần khởi tạo trước chưa xong. Dữ liệu năm '+x.namCu+' vẫn còn đủ, anh bấm nút bên dưới để app làm tiếp.</div>':'')+'<p>Năm đang dùng: <b>'+x.namCu+'</b>. Khi khởi tạo, app làm lần lượt:</p><ol class="ktn">'+
-      '<li>Sao lưu cả file vào thư mục "Sao lưu - Quản lý công việc" (khôi phục được nếu cần).</li>'+
-      '<li>Lưu trữ năm '+x.namCu+' thành các trang "… '+x.namCu+'" (chỉ đọc):<ul>'+li('Văn bản đến',x.den)+li('Văn bản đi',x.di)+li('Công việc đã hoàn thành',x.cvXong)+li('Nhật ký thay đổi',x.nk+' dòng')+li('Bình luận',x.bl)+'</ul></li>'+
-      '<li>Sổ đến và sổ đi năm '+x.namMoi+': <b>số chạy lại từ 01</b>. Chuyển sang sổ mới để theo dõi tiếp: <b>'+x.denMo+'</b> văn bản đến chưa xử lý xong (giữ số cũ, ví dụ 45/'+x.namCu+') và <b>'+x.diMo+'</b> văn bản đi chưa có số.</li>'+
-      '<li>Giữ lại <b>'+x.cvMo+'</b> việc chưa hoàn thành (ghi chú "Chuyển từ năm '+x.namCu+'").</li>'+
-      '<li>Tạo '+x.thuMucMoi.length+' thư mục năm '+x.namMoi+' trên Drive'+(x.thuMucMoi.length?':<div class="ktntm">'+x.thuMucMoi.map(e).join('<br>')+'</div>':' (đã có sẵn).')+'</li></ol>'+
-      (x.duocChay?'<div class="ghichu36">Tra cứu năm '+x.namCu+' sau này: chọn ô <b>Năm</b> ở Văn bản đến, Văn bản đi, Tra cứu, Thống kê.</div>':'<div class="ghichu36">Từ ngày <b>01/01/'+x.namMoi+'</b> mới bấm được, để văn bản cuối năm '+x.namCu+' vẫn vào sổ '+x.namCu+'.</div>');
-    var b=$('ktnOk');if(!x.duocChay)return;b.disabled=false;
-    b.onclick=function(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để khởi tạo';return}b.disabled=true;b.textContent='Đang khởi tạo... (1–2 phút)';
-      goi('apiKhoiTaoNam',{nam:nm,chay:true},function(r){$('ktn').innerHTML='<p>✅ Đã khởi tạo năm <b>'+r.namMoi+'</b>.</p><ul>'+li('Đã lưu trữ VB đến',r.den)+li('VB đi',r.di)+li('Việc đã xong',r.cvXong)+li('Việc chuyển sang năm mới',r.cvMo)+li('VB đến chưa xử lý xong, chuyển sang',r.denMo)+li('VB đi chưa có số, chuyển sang',r.diMo)+li('Thư mục mới tạo',r.daTao)+'</ul><p><a href="'+e(r.saoLuu)+'" target="_blank">Mở bản sao lưu trước khởi tạo</a></p>';
-        b.remove();lamMoi()})}})}
 var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.homNay;D.homNay=D_HT.homNay;try{veTopbar37()}finally{D.homNay=h}}else veTopbar37()};
 
 /* Bản 38: thư giao việc gửi thật cho tài khoản thử (máy chủ trả guiThat / thuVeAnh) */
@@ -2363,6 +2354,69 @@ var veTopbar37=veTopbar;veTopbar=function(){if(D&&D_HT&&dangXemCu()){var h=D.hom
     var ks=(v.dsCV||[]).map(function(c){return c.ma});if(v.han)ks.push('den:'+v.dong);layNgan(ks,function(){gocDen(d)})};
 })();
 /* Bản 40b (nút Chép riêng link lịch) đã bỏ theo ý anh 22/12 */
+/* Đợt 2 (28/12): văn bản có dấu Hạn chế gửi qua Zalo chỉ có số văn bản, hạn, người làm và link app; nội dung, tệp chỉ xem trong app */
+(function(){
+  var KE='━━━━━━━━━━━━',APP='https://lambangcamau-ship-it.github.io/so-cong-viec/',CHU='🔒 Văn bản có dấu Hạn chế nên tin không có trích yếu, số ký hiệu, ghi chú và tệp. Người nhận mở Sổ công việc, máy chủ kiểm quyền rồi mới cho xem.';
+  function han(h){return h?THU_VN[new Date(h+'T00:00:00').getDay()]+', '+ngayVN(h):''}
+  function maHC(){var m={};D.den.concat(D.di).forEach(function(v){if(v.hanChe)String(v.maCV||'').split(/[,;\s]+/).concat((v.dsCV||[]).map(function(c){return c.ma})).forEach(function(x){if(x)m[x.toUpperCase()]=1})});return m}
+  function mo(td,d,quay){zaloMo(td,[KE].concat(d).filter(function(x){return x}).join('\n')+'\n\n🔒 Có dấu Hạn chế. Nội dung chỉ xem trong Sổ công việc, bằng tài khoản được phân quyền:\n'+APP,quay,CHU,null)}
+  window.viecHC=function(c){return !!(c.vbHC||maHC()[String(c.ma).toUpperCase()])};
+  var cv=window.zaloCV,den=window.zaloDen,di=window.zaloDi;
+  function dongCV(c){return '  ▪️ '+c.ma+(c.nguoiLam?' · 👤 '+c.nguoiLam:'')+(c.han?' · hạn '+ngayVN(c.han):'')}
+  window.zaloCV=function(d){var c=D.congViec.filter(function(x){return x.dong===d})[0];if(!c||!viecHC(c))return cv(d);
+    var vb=c.vbDen?D.den.filter(function(v){return v.dong===c.vbDen})[0]:null,ph=[c.phoiHop1,c.phoiHop2].filter(Boolean).join(', ');
+    mo('Gửi giao việc qua Zalo',['📌 GIAO VIỆC - TRƯỜNG THCS LÝ TỰ TRỌNG',KE,'▶️ Việc '+c.ma+(vb?', từ văn bản đến số '+vb.so:', từ văn bản Hạn chế'),
+      c.han?'⏰ Hạn: '+(c.gioBD?c.gioBD.replace(':','h')+', ':'')+han(c.han):'','👤 Chủ trì: '+(c.nguoiLam||'(chưa có)'),ph?'👥 Phối hợp: '+ph:'',c.nguoiGiao?'✍️ Người giao: '+c.nguoiGiao:''],'xemCV('+c.dong+')')};
+  window.zaloDen=function(d){var v=D.den.filter(function(x){return x.dong===d})[0];if(!v||!v.hanChe)return den(d);
+    var ds=(v.dsCV||[]).map(function(c){var x=D.congViec.filter(function(y){return y.ma===c.ma})[0];return dongCV(x||{ma:c.ma})});
+    mo('Gửi văn bản đến qua Zalo',['📥 VĂN BẢN ĐẾN - TRƯỜNG THCS LÝ TỰ TRỌNG',KE,'📄 Văn bản đến số '+v.so+', ngày đến '+ngayVN(v.ngayDen),v.mucDo&&v.mucDo!=='Thường'?'⚠️ Mức độ: '+v.mucDo:'',
+      v.han?'⏰ Hạn xử lý: '+han(v.han):'',v.nguoiXuLy?'👤 Người xử lý chính: '+v.nguoiXuLy:'',ds.length?'📋 Công việc:':''].concat(ds),'xemDen('+v.dong+')')};
+  window.zaloDi=function(d){var v=D.di.filter(function(x){return x.dong===d})[0];if(!v||!v.hanChe)return di(d);
+    mo('Gửi văn bản đi qua Zalo',['📤 VĂN BẢN ĐI - TRƯỜNG THCS LÝ TỰ TRỌNG',KE,'📄 Văn bản đi '+(v.so?'số thứ tự '+v.so+(v.ngay?', ngày '+ngayVN(v.ngay):''):'chưa lấy số')],'xemDi('+v.dong+')')};
+})();
+/* Đợt 2 (28/12): chuyển năm: xem tên từng việc, chọn việc mang sang, báo cáo đối chiếu trước và sau */
+function bangDoiChieu(b){return '<div class="bangcuon"><table class="dchieu"><thead><tr><th>Mục</th><th>Trước khi chuyển</th><th>Đã lưu trữ</th><th>Cần mang sang</th><th>Có ở sổ mới</th><th></th></tr></thead><tbody>'+
+  b.map(function(x){return '<tr'+(x.khop?'':' class="lech"')+'><td>'+e(x.ten)+'</td><td>'+x.truoc+'</td><td>'+x.luu+'</td><td>'+x.chuyen+'</td><td>'+x.moi+'</td><td>'+(x.khop?'✅ Khớp':'⚠️ Lệch')+'</td></tr>'}).join('')+'</tbody></table></div>'}
+function baoCaoNam(r){var l=r.bc.filter(function(x){return !x.khop}).length;
+  return '<p>'+(l?'⚠️ <b>Có '+l+' mục lệch.</b> Dữ liệu năm '+r.namCu+' vẫn còn đủ ở trang lưu trữ và bản sao lưu; anh báo lại để kiểm tra trước khi nhập tiếp.':'✅ Đối chiếu <b>khớp hết</b>.')+(r.luc?' Chuyển lúc '+e(r.luc)+'.':'')+'</p>'+bangDoiChieu(r.bc)+
+    (/^https:/.test(r.saoLuu||'')?'<p><a href="'+e(r.saoLuu)+'" target="_blank">Mở bản sao lưu trước khi chuyển</a></p>':'')}
+function moKhoiTaoNam(){var nm=D.nam.hienTai+1,cu=D.nam.hienTai;
+  moModal('<h3>📅 Khởi tạo năm '+nm+'</h3><div id="ktn"><div class="mo">Đang kiểm tra dữ liệu năm '+cu+'...</div></div><div class="chan"><button class="btn phu" onclick="dong()">Đóng</button><button class="btn" id="ktnOk" disabled>Khởi tạo năm '+nm+'</button></div>');
+  goi('apiKhoiTaoNam',{nam:nm},function(x){
+    var ds=x.dsViec||[],den=x.dsDen||[],b=$('ktnOk'),bo={};
+    ds.forEach(function(v){if(v.bo||(v.thu&&!x.khoaChon))bo[v.id]=1});
+    function li(a,c){return '<li>'+a+': <b>'+c+'</b></li>'}
+    function gop(td,n,trong,mo){return n?'<details class="ktnds"'+(mo?' open':'')+'><summary>'+td+' (<b>'+n+'</b>)</summary>'+trong+'</details>':''}
+    $('ktn').innerHTML=(x.dangDo?'<div class="namnhac">⚠️ Lần khởi tạo trước chưa xong. Dữ liệu năm '+x.namCu+' vẫn còn đủ, anh bấm nút bên dưới để app làm tiếp.'+(x.khoaChon?' App giữ đúng các việc anh đã chọn lần trước.':'')+'</div>':'')+
+      '<p>Năm đang dùng: <b>'+x.namCu+'</b>. Khi khởi tạo, app làm lần lượt:</p><ol class="ktn">'+
+      '<li>Sao lưu cả file vào thư mục "Sao lưu - Quản lý công việc" (khôi phục được nếu cần).</li>'+
+      '<li>Lưu trữ năm '+x.namCu+' thành các trang "… '+x.namCu+'" (chỉ đọc):<ul>'+li('Văn bản đến',x.den)+li('Văn bản đi',x.di)+li('Công việc',x.cvXong+ds.length)+li('Nhật ký thay đổi',x.nk+' dòng')+li('Bình luận',x.bl)+'</ul></li>'+
+      '<li>Mang việc <b>chưa hoàn thành</b> anh chọn sang năm '+x.namMoi+', giữ nguyên hạn, văn bản, tệp và bình luận:<div id="ktnCV"></div></li>'+
+      '<li>Sổ đến và sổ đi năm '+x.namMoi+': <b>số chạy lại từ 01</b>. Văn bản chưa xử lý xong được mang sang (văn bản đến giữ số cũ, ví dụ 45/'+x.namCu+'):<div id="ktnVB"></div></li>'+
+      '<li>Tạo '+x.thuMucMoi.length+' thư mục năm '+x.namMoi+' trên Drive'+(x.thuMucMoi.length?':<div class="ktntm">'+x.thuMucMoi.map(e).join('<br>')+'</div>':' (đã có sẵn).')+'</li>'+
+      '<li>Đếm lại dữ liệu trước và sau khi chuyển, báo mục nào khớp, mục nào lệch.</li></ol>'+
+      (x.duocChay?'<div class="ghichu36">Tra cứu năm '+x.namCu+' sau này: chọn ô <b>Năm</b> ở Văn bản đến, Văn bản đi, Tra cứu, Thống kê.</div>':'<div class="ghichu36">Từ ngày <b>01/01/'+x.namMoi+'</b> mới bấm được, để văn bản cuối năm '+x.namCu+' vẫn vào sổ '+x.namCu+'.</div>')+
+      (x.bcCu?'<details class="ktnds"><summary>Báo cáo lần chuyển từ năm '+x.bcCu.namCu+' sang '+x.bcCu.namMoi+'</summary>'+baoCaoNam(x.bcCu)+'</details>':'');
+    $('ktnCV').innerHTML=ds.length?'<div class="ktnchon"><label><input type="checkbox" id="ktnHet"'+(x.khoaChon?' disabled':'')+'> Chọn hết</label><span id="ktnDem"></span></div><div class="ktnviec">'+
+      ds.map(function(v,i){return '<label><input type="checkbox" data-i="'+i+'"'+(bo[v.id]?'':' checked')+(x.khoaChon?' disabled':'')+'><span><b>'+e(v.ma)+'</b> '+e(v.ten)+(v.thu?' <i>(việc thử)</i>':'')+'<small>'+e(v.nguoiLam||'Chưa có người làm')+' · '+e(v.trangThai)+(v.han?' · hạn '+ngayVN(v.han)+(v.han<x.homNay?' <span class="tre">(quá hạn)</span>':''):' · không có hạn')+'</small></span></label>'}).join('')+
+      '</div><div class="mo">Việc bỏ chọn nằm lại sổ năm '+x.namCu+' (chỉ xem), app không nhắc nữa. Nếu việc đó có hẹn trên Google Lịch thì hẹn vẫn còn, anh xóa tay khi cần.</div>':'<div class="mo">Không còn việc nào chưa hoàn thành.</div>';
+    function dongDen(v){return '<li><b>Số '+e(v.so)+'</b>'+(v.soKH?' · '+e(v.soKH):'')+' · '+e(v.ty)+'</li>'}
+    function ve(){
+      var boMa={},n=0;ds.forEach(function(v){if(bo[v.id])boMa[v.ma]=1;else n++});
+      var mang=den.filter(function(v){return !v.ma.length||v.ma.some(function(m){return !boMa[m]})}),lai=den.filter(function(v){return mang.indexOf(v)<0});
+      if($('ktnDem'))$('ktnDem').innerHTML='Mang sang <b>'+n+'</b>/'+ds.length+' việc';
+      if($('ktnHet')){$('ktnHet').checked=n===ds.length;$('ktnHet').indeterminate=n>0&&n<ds.length}
+      $('ktnVB').innerHTML=(gop('Văn bản đến mang sang',mang.length,'<ul>'+mang.map(dongDen).join('')+'</ul>')+
+        gop('⚠️ Văn bản đến ở lại sổ '+x.namCu+' vì việc của nó không mang sang',lai.length,'<ul>'+lai.map(dongDen).join('')+'</ul>',true)+
+        gop('Văn bản đi chưa có số, mang sang',(x.dsDi||[]).length,'<ul>'+(x.dsDi||[]).map(function(v){return '<li>'+e(v.loai)+' · '+e(v.ty)+'</li>'}).join('')+'</ul>'))||'<div class="mo">Không có văn bản nào.</div>';
+      if(b.dataset.ok==='1'&&!b.disabled){b.dataset.ok='';b.textContent='Khởi tạo năm '+nm}}
+    [].slice.call($('ktnCV').querySelectorAll('[data-i]')).forEach(function(c){c.onchange=function(){var id=ds[+c.dataset.i].id;if(c.checked)delete bo[id];else bo[id]=1;ve()}});
+    if($('ktnHet'))$('ktnHet').onchange=function(){var c=this.checked;ds.forEach(function(v){if(c)delete bo[v.id];else bo[v.id]=1});[].slice.call($('ktnCV').querySelectorAll('[data-i]')).forEach(function(o){o.checked=c});ve()};
+    ve();if(!x.duocChay)return;b.disabled=false;
+    b.onclick=function(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Bấm lần nữa để khởi tạo';return}b.disabled=true;b.textContent='Đang khởi tạo... (1–2 phút)';
+      [].slice.call($('ktnCV').querySelectorAll('input')).forEach(function(o){o.disabled=true});
+      goi('apiKhoiTaoNam',{nam:nm,chay:true,bo:Object.keys(bo)},function(r){$('ktn').innerHTML='<p>✅ Đã khởi tạo năm <b>'+r.namMoi+'</b>.</p><ul>'+li('Việc mang sang năm mới',r.cvMo)+(r.cvBo?li('Việc để lại sổ năm '+r.namCu,r.cvBo):'')+li('VB đến chưa xử lý xong, mang sang',r.denMo)+(r.denLai?li('VB đến ở lại sổ năm '+r.namCu,r.denLai):'')+li('VB đi chưa có số, mang sang',r.diMo)+li('Thư mục mới tạo',r.daTao)+'</ul><h4>Đối chiếu trước và sau khi chuyển</h4>'+baoCaoNam(r)+'<p class="mo">Xem lại báo cáo này: Người dùng &amp; phân quyền &gt; Khởi tạo năm '+(r.namMoi+1)+'.</p>';
+        b.remove();lamMoi()})}})}
 
 /* Bản 41 (22/12): chống giao việc trùng – mọi chỗ tạo việc (form Nhiệm vụ mới, Giao từ văn bản đến, Mẫu nhiệm vụ, Nhập bảng tính).
    Trùng = cùng tên việc + cùng người chủ trì + chưa hoàn thành. Giao cùng văn bản cho người khác vẫn được. */
