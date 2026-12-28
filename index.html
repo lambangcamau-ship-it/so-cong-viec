@@ -3912,7 +3912,7 @@ function bai(v,cn,lop){
   m(giao,'Hồ sơ nhiệm vụ, nhiệm vụ con','congviec',['Bấm vào một việc để mở hồ sơ: '+(het?'8':'7')+' phần, từ văn bản nguồn, phân công, tiến độ, sản phẩm, trao đổi đến phê duyệt'+(het?', nhật ký':'')+'.','Việc lớn chia nhỏ được: mở phần Phân công và nhiệm vụ con, bấm "+ Nhiệm vụ con". Việc đã có thì chọn ở ô "Thuộc nhiệm vụ" khi sửa.','Nhiệm vụ con xong hết thì nhiệm vụ cha không tự hoàn thành, người phụ trách vẫn phải cập nhật.']);
   m(giao,'AI phân tích nhiệm vụ từ văn bản','den',['Mở văn bản đến hoặc văn bản đi có tệp, bấm "AI phân tích nhiệm vụ". AI đề xuất từng việc kèm câu căn cứ trong văn bản.','AI chỉ đề xuất và có thể sai. Đối chiếu với văn bản, sửa, chọn người phụ trách, đánh dấu mục muốn giao rồi mới bấm tạo. Văn bản không ghi người, hạn, giờ hoặc địa điểm thì ô đó để trống; ngày đã qua thì có nhắc.','Văn bản Hạn chế không đưa qua AI.']);
   m(het||soan,'AI tìm nhiệm vụ liên quan với văn bản đi','di',['Văn bản đi đã ban hành: AI so với các việc đang mở và đề xuất việc nào có văn bản này là kết quả, kèm căn cứ.','Bấm "Đúng, liên kết" hoặc "Không phải". AI không tự liên kết và không đổi trạng thái việc.']);
-  m(het,'Giao việc từ văn bản đi','di',['Mở văn bản đi, bấm "Giao công việc", chọn người phụ trách, thời hạn rồi lưu. Việc tự gắn với văn bản đi đó.','Văn bản Hạn chế: người được giao không mở được văn bản, tên nhiệm vụ do anh/chị tự ghi.']);
+  m(het,'Giao việc từ văn bản đi','di',['Mở văn bản đi, bấm "Giao công việc", chọn người phụ trách, thời hạn rồi lưu. Việc tự gắn với văn bản đi đó.','Đang thêm văn bản đi: bấm "Lưu rồi giao công việc" hoặc "Lưu rồi AI phân tích nhiệm vụ" để làm liền một lượt.','Văn bản Hạn chế: người được giao không mở được văn bản, tên nhiệm vụ do anh/chị tự ghi.']);
   m(giao||soan,'Liên kết văn bản đi với nhiệm vụ','di',['Mở văn bản đi, bấm "Liên kết nhiệm vụ", tìm theo mã, nội dung hoặc người làm, chọn một hay nhiều việc. Hoặc mở việc, bấm "+ Văn bản đi".','Hủy liên kết không xóa văn bản, không xóa việc.']);
   m(qt,'Cấp số văn bản đi','di',['Văn bản "Đã ký, chờ cấp số" hiện ở Tổng quan và chuông thông báo. Mở ra, kiểm tra bản đã ký rồi bấm "Cấp số".','App cấp số theo loại văn bản, đổi tên tệp và báo lại người soạn.','Văn bản đã có số mà không dùng thì chọn trạng thái Hủy, dòng đó bị gạch ngang.']);
   m(soan&&!qt,'Văn bản đi','di',[bgh&&'Văn bản chờ ký: mở văn bản, bấm "Xác nhận đã ký" để chuyển Văn thư cấp số.'+(pht?' Anh/chị xác nhận văn bản mình ký.':''),'Soạn văn bản: bấm "+ Thêm văn bản đi", chọn loại, ghi trích yếu, tải tệp dự thảo.','Khi đã ký: mở lại văn bản, tải bản đã ký, chọn "Đã ký, chờ cấp số". App báo Văn thư, có số thì báo lại anh/chị.','Văn bản đã cấp số muốn sửa thì liên hệ Văn thư.']);
@@ -4325,6 +4325,7 @@ var den4=xemDen;xemDen=function(d){den4.apply(this,arguments);nutAI((D.den||[]).
 var suaDen4=suaDen;suaDen=function(){suaDen4.apply(this,arguments);var b=$('taoCV');if(!b||!xemHet()||!$('d_ty'))return;
   b.insertAdjacentHTML('beforebegin','<button type="button" class="btn phu" id="ai_luu">✨ Lưu rồi AI phân tích nhiệm vụ</button>');
   $('ai_luu').onclick=function(){if($('d_hc').checked){toast('Văn bản Hạn chế không đưa qua AI.');return}if(!$('d_tep').value.trim()){toast('Anh/chị tải tệp văn bản lên trước, AI cần có tệp để đọc.');return}AI_SAU=true;try{$('luu').click()}finally{AI_SAU=false}}};
+window.moAIVB=function(so,v){moAI(so,v)};
 function moAI(so,v,lai){
   var ten=so==='den'?'văn bản đến số '+v.so+(v.soKH?' ('+v.soKH+')':''):'văn bản đi '+(v.soKH||'(chưa lấy số)');
   moModal('<h3>AI phân tích nhiệm vụ</h3><div class="form"><div class="full" id="ai_o"><div><b>'+e(ten.charAt(0).toUpperCase()+ten.slice(1))+'</b><div class="mo">'+e(v.trichYeu)+'</div></div><div class="ai-cho" role="status">AI đang đọc văn bản, thường mất 10 đến 40 giây...</div></div></div><div class="chan">'+(v.tep?'<a class="btn phu" href="'+e(v.tep)+'" target="_blank">Mở tệp</a>':'')+'<button class="btn phu" id="ai_ve">Quay lại</button></div>');
@@ -4404,6 +4405,7 @@ var ve6=ve;ve=function(){ve6.apply(this,arguments);if(TRANG!=='di'||!D||!D.toi||
 var NGUON=null;
 function soDi(v){return v.soKH?'số '+v.soKH:'(chưa lấy số)'}
 function giaoDi(v){NGUON=v;try{suaCV()}finally{NGUON=null}}
+window.giaoTuDi=giaoDi;
 var suaCV5=suaCV;suaCV=function(d){suaCV5.apply(this,arguments);var v=NGUON,o=$('f_ten');if(d||!v||!o)return;
   $('hop').querySelector('h3').textContent='Giao công việc từ văn bản đi '+(v.soKH||'(chưa lấy số)');
   var x=document.createElement('div');x.className='full';x.innerHTML='<input type="hidden" id="f_vbdi" value="'+e(v.id)+'"><div class="kq-bao'+(v.hanChe?' do':'')+'">'+(v.hanChe?'Văn bản có dấu Hạn chế: người được giao không mở được văn bản. App không tự điền trích yếu và tệp; anh/chị tự ghi tên nhiệm vụ, vì tên này sẽ có trong tin báo.':'Căn cứ: văn bản đi '+e(soDi(v))+' · '+e(v.trichYeu))+'</div>';
@@ -4419,6 +4421,21 @@ var xemDi5=xemDi;xemDi=function(d){xemDi5.apply(this,arguments);var v=(D.di||[])
     $('di_giao').onclick=function(ev){var b=ev.target.closest('[data-mo]');if(b)xemCV(+b.dataset.mo)}}
   if(!xemHet()||v.trangThai==='Hủy'||(window.dangXemCu&&dangXemCu()))return;
   ch.insertAdjacentHTML('afterbegin','<button type="button" class="btn phu" id="di_gv">➕ Giao công việc</button>');$('di_gv').onclick=function(){giaoDi(v)}};
+})();
+
+/* ---------- Đợt 6: form văn bản đi, bấm một lần là lưu rồi giao việc hoặc cho AI phân tích ---------- */
+(function(){
+var SAU='';
+var suaDi6=suaDi;suaDi=function(){suaDi6.apply(this,arguments);var luu=$('luu');if(!luu||!$('i_ty')||!xemHet()||(window.dangXemCu&&dangXemCu()))return;
+  luu.closest('.chan').insertAdjacentHTML('afterbegin','<button type="button" class="btn phu" id="di_luugv">➕ Lưu rồi giao công việc</button><button type="button" class="btn phu" id="di_luuai">✨ Lưu rồi AI phân tích nhiệm vụ</button>');
+  function bam(k){if(luu.disabled)return;if($('i_tt').value==='Hủy'){toast('Văn bản đã hủy thì không giao việc.');return}
+    if(k==='ai'&&$('i_hc').checked){toast('Văn bản Hạn chế không đưa qua AI.');return}
+    if(k==='ai'&&!$('i_tep').value.trim()){toast('Anh/chị tải tệp văn bản lên trước, AI cần có tệp để đọc.');return}
+    SAU=k;try{luu.click()}finally{SAU=''}}
+  $('di_luugv').onclick=function(){bam('giao')};$('di_luuai').onclick=function(){bam('ai')}};
+var goi6=goi;goi=function(ham,arg,ok){
+  if(ham==='apiLuuDi'&&SAU){var k=SAU,ok1=ok;ok=function(r){ok1(r);var v=(D.di||[]).filter(function(x){return x.id===(arg.id||D1.moi)})[0];if(!v)return;if(k==='ai')moAIVB('di',v);else giaoTuDi(v)}}
+  return goi6.call(this,ham,arg,ok)};
 })();
 </script>
 </body>
