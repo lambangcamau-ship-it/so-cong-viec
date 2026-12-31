@@ -3185,14 +3185,17 @@ function veKQXuat(){var o=$('xKQ');if(!o)return;
      'DS_'+LOAI[k][1]+(X.lop?'_'+X.lop:'')+'_'+(kh?X.tu.replace(/-/g,'')+'_':'')+X.den.replace(/-/g,'')+'.xlsx')};
   $('xTai8').onclick=xuat8}
 /* Một tệp 8 trang tính tại "Đến ngày"/"Tại ngày"; biến động cộng dồn từ đầu năm, như app TK */
-function xuat8(){var giu=HS.ngay,pv=phamViXuat(),den=X.den;if(!den)return toast('Anh/chị chọn ngày.');tinhLai(den);
+function trang8(den,pv,trongLop,dien){var giu=HS.ngay;tinhLai(den);
   var tr=['dtts','ngheo','can','kt','bo','di','den','lai'].map(function(k){var bd=LOAI[k][2];
     return {ten:LOAI[k][0],tieuDe:'DANH SÁCH HỌC SINH '+(k==='ngheo'||k==='can'||k==='dtts'?'THUỘC DIỆN ':'')+LOAI[k][0].toUpperCase(),phu:'Tính đến '+ngayVN(den)+(pv?' · '+pv:''),
-      nguon:bd?'Cộng dồn từ đầu năm học':'Theo hồ sơ học sinh hiện nay',ds:(bd?lanVao(k,ngaySau(HS.moc.ngay),den):HS.hs.filter(function(s){return s.dang&&s[k]&&xemLop(s.lop)}).map(function(s){return dongXuat(s,k)})).filter(function(r){return !X.lop||r.lop===X.lop||X.lop==='K'+parseInt(r.lop,10)}).sort(theoLop)}});
-  tinhLai(giu);ghiExcel(tr,'DS_8_LOAI'+(X.lop?'_'+X.lop:'')+'_'+den.replace(/-/g,'')+'.xlsx')}
+      k:k,nguon:bd?'Cộng dồn từ đầu năm học':dien?'Theo bản chốt ngày '+ngayVN(dien.ngay):'Theo hồ sơ học sinh hiện nay',ds:(bd?lanVao(k,ngaySau(HS.moc.ngay),den):dien?dien.lay(k):HS.hs.filter(function(s){return s.dang&&s[k]&&xemLop(s.lop)}).map(function(s){return dongXuat(s,k)})).filter(function(r){return trongLop(r.lop)}).sort(theoLop)}});
+  tinhLai(giu);return tr}
+function xuat8(){var den=X.den;if(!den)return toast('Anh/chị chọn ngày.');
+  ghiExcel(trang8(den,phamViXuat(),function(l){return !X.lop||l===X.lop||X.lop==='K'+parseInt(l,10)}),'DS_8_LOAI'+(X.lop?'_'+X.lop:'')+'_'+den.replace(/-/g,'')+'.xlsx')}
 function ngaySau(d){if(!d)return '';var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+1);return x.toISOString().slice(0,10)}
 function napExcel(xong){if(window.ExcelJS)return xong();toast('Đang chuẩn bị tệp Excel...');var s=document.createElement('script');s.src='exceljs.min.js';s.onload=xong;s.onerror=function(){toast('Không tải được phần xuất Excel. Anh/chị kiểm tra mạng rồi thử lại.')};document.head.appendChild(s)}
-function ghiExcel(trang,tep){napExcel(function(){var wb=new ExcelJS.Workbook(),F='Times New Roman',nam=HS.moc.nam?'NĂM HỌC '+HS.moc.nam.replace(/\s*-\s*/,' - '):'';wb.creator='Trường THCS Lý Tự Trọng';
+function ghiExcel(trang,tep){napExcel(function(){var wb=new ExcelJS.Workbook();wb.creator='Trường THCS Lý Tự Trọng';trangDS(wb,trang);taiTep(wb,tep)})}
+function trangDS(wb,trang){var F='Times New Roman',nam=HS.moc.nam?'NĂM HỌC '+HS.moc.nam.replace(/\s*-\s*/,' - '):'';
   var v={style:'thin',color:{argb:'FF808080'}},vien={top:v,left:v,bottom:v,right:v};
   trang.forEach(function(t){var ws=wb.addWorksheet(t.ten,{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:'6:6'}});
     ws.columns=[6,9,17,28,10,13,15,14,36].map(function(w){return {width:w}});
@@ -3206,8 +3209,7 @@ function ghiExcel(trang,tep){napExcel(function(){var wb=new ExcelJS.Workbook(),F
     else{ws.addRow([]);var kh={};t.ds.forEach(function(r){var k='Khối '+parseInt(r.lop,10);(kh[k]=kh[k]||[0,0])[0]++;if(r.nu)kh[k][1]++});
       Object.keys(kh).sort().map(function(k){return [k,kh[k][0],kh[k][1]]}).concat([['Tổng cộng',t.ds.length,t.ds.filter(function(r){return r.nu}).length]]).forEach(function(x){
         var r=ws.addRow(['','','',x[0]+': '+x[1]+' học sinh, '+x[2]+' nữ']);ws.mergeCells('D'+r.number+':I'+r.number);r.getCell(4).font={name:F,size:12,bold:x[0]==='Tổng cộng'}})}
-    ws.views=[{state:'frozen',ySplit:6}]});
-  taiTep(wb,tep)})}
+    ws.views=[{state:'frozen',ySplit:6}]})}
 function taiTep(wb,tep){wb.xlsx.writeBuffer().then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=tep;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href)},5000);toast('Đã tải '+tep)}).catch(function(){toast('Chưa tạo được tệp Excel. Anh/chị thử lại.')})}
 
@@ -3226,7 +3228,7 @@ function layChot(){var o=$('cKQ'),d=DCngay;if(!d){o.innerHTML='<div class="bc-lo
 function veKQChot(){var o=$('cKQ'),r=DC,giuMoc=r.ngay!==r.moc&&r.banCu.some(function(b){return b.ngay===r.moc}),lech=r.dong.filter(function(x){return !x.khop}),luuY=r.dong.filter(function(x){return x.khop&&x.ghi!=='Khớp'});
   o.innerHTML=oLoiNhap(r.loiNhap)+oChotLai(r.chotLai)+'<div class="hs-xuat"><div><b>'+tong(r.dong,8)+' học sinh</b>, '+tong(r.dong,9)+' nữ · '+(lech.length?'<span class="hs-giam">'+lech.length+' lớp cần xem lại</span>':(r.loiNhap||[]).length?'<span class="hs-giam">cần sửa nhập liệu</span>':'<span class="hs-tang">các lớp đều khớp</span>')+
     '<div class="hs-nho">'+(r.banCu.length?'Tháng '+tenThang(r.ngay)+' đã chốt '+r.banCu.map(function(b){return 'đến '+ngayVN(b.ngay)+' (ghi lúc '+e(b.luc)+')'}).join('; '):'Tháng '+tenThang(r.ngay)+' chưa chốt')+(giuMoc?'. Tháng này giữ bản chốt đầu năm '+ngayVN(r.moc)+' nên ngày khác chỉ xem, không chốt được':'')+'</div></div>'+
-    '<span><button class="btn phu" id="cTai">⬇ Bảng đối chiếu Excel</button>'+(r.duocChot&&!giuMoc?' <button class="btn" id="cChot">'+(r.banCu.length?'Chốt lại tháng ':'Chốt tháng ')+tenThang(r.ngay)+'</button>':'')+'</span></div>'+
+    '<span><button class="btn phu" id="cTai">⬇ Excel đối chiếu và 8 danh sách</button>'+(r.duocChot&&!giuMoc?' <button class="btn" id="cChot">'+(r.banCu.length?'Chốt lại tháng ':'Chốt tháng ')+tenThang(r.ngay)+'</button>':'')+'</span></div>'+
    bangSo('hsDC',r.dong,r.ngay,true)+lech.map(function(x){return '<p class="mo"><b>'+e(x.lop)+':</b> '+e(x.ghi)+'</p>'}).join('')+
    (luuY.length?'<details class="mo"><summary>Lưu ý ở '+luuY.length+' lớp (vẫn khớp)</summary>'+luuY.map(function(x){return '<p><b>'+e(x.lop)+':</b> '+e(x.ghi)+'</p>'}).join('')+'</details>':'');
   $('cTai').onclick=function(){excelDC(r.dong,r.ngay,r.nam,r.moc)};var b=$('cChot');if(b)b.onclick=hoiChot}
@@ -3247,7 +3249,18 @@ function xoaChot(b){moModal('<h3>Xóa bản chốt tháng '+tenThang(b.ngay)+'</
   $('xXoa').onclick=function(){var n=this;n.disabled=true;n.textContent='Đang xóa...';goi('apiHsXoaChot',[b.id],function(){BAN=false;dong();LS=null;CU=true;toast('Đã xóa bản chốt');if(TRANG==='hocsinh')ve()},
     function(t){if($('xXoa')!==n)return toast(t);n.disabled=false;n.textContent='Xóa bản chốt';$('xLoi').innerHTML='<div class="bc-loi">'+e(t)+'</div>'})}}
 /* Bảng đối chiếu 26 cột như app TK: đầu năm, hiện tại, biến động trong tháng, tăng/giảm, đối chiếu */
-function excelDC(dong,d,nam,moc){napExcel(function(){var wb=new ExcelJS.Workbook();wb.creator='Trường THCS Lý Tự Trọng';trangDC(wb,dong,d,nam,moc);taiTep(wb,'DOI_CHIEU_SI_SO_'+(dong.length===1?dong[0].lop+'_':'')+d.replace(/-/g,'')+'.xlsx')})}
+function excelDC(dong,d,nam,moc,dien){var co={},pv=dong.length===1?'Lớp '+dong[0].lop:'';dong.forEach(function(x){co[x.lop]=1});
+  var tr=trang8(d,pv,function(l){return co[l]},dien),dau=d.slice(0,8)+'01';if(moc&&dau<=moc)dau='';
+  /* Danh sách khác bảng thì ghi rõ dưới tiêu đề. Bảng chỉ đếm biến động trong tháng nên lấy phần trong tháng để so */
+  tr.forEach(function(t){var i={dtts:10,ngheo:12,can:13,kt:14,bo:16,di:18,den:20,lai:22}[t.k],bd=LOAI[t.k][2];if(bd&&!dau)return;
+    var n=t.ds.filter(function(r){return !bd||r.ngayTT>=dau}).length,s=tong(dong,i);if(n!==s)t.nguon+=bd?'. Trong tháng có '+n+' em, bảng đối chiếu ghi '+s:'. Bảng đối chiếu ghi '+s+' em'});
+  napExcel(function(){var wb=new ExcelJS.Workbook();wb.creator='Trường THCS Lý Tự Trọng';trangDC(wb,dong,d,nam,moc);trangDS(wb,tr);taiTep(wb,'DOI_CHIEU_VA_8_DANH_SACH_'+(dong.length===1?dong[0].lop+'_':'')+d.replace(/-/g,'')+'.xlsx')})}
+/* Tải lại từ một bản đã chốt: diện chính sách lấy theo ảnh chụp lúc chốt, không có ảnh chụp thì theo hồ sơ hiện nay */
+function excelBanChot(b,nut){var chu=nut.textContent,xong=function(){nut.disabled=false;nut.textContent=chu};nut.disabled=true;nut.textContent='Đang lấy danh sách...';
+  goi('apiHsAnhChup',[b.ngay],function(r){xong();var em={};HS.hs.forEach(function(s){if(s.ma)em[s.ma]=s});
+    excelDC(b.lop,b.ngay,HS.moc.nam,HS.moc.ngay,r.nguon&&r.ngay===b.ngay?{ngay:r.ngay,lay:function(k){return r.hs.filter(function(s){return s[k]}).map(function(s){var h=em[s.ma]||{};
+      return {lop:s.lop,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt||h.dt||'',tt:s.tt||'Đang học',ngayTT:s.ngayTT,chiTiet:k==='kt'?s.loaiKT||h.loaiKT||'':h[k]&&k!=='dtts'?h.cs||'':''}})}}:null)},
+   function(t){xong();toast(t)})}
 function trangDC(wb,dong,d,nam,moc){var F='Times New Roman';
   var ws=wb.addWorksheet('Đối chiếu sĩ số',{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:'5:6',margins:{left:.3,right:.3,top:.5,bottom:.5,header:.2,footer:.2}}});
   ws.columns=[5,12,24].concat([1,2].reduce(function(a){return a.concat([6,6,6,8,8,9,6,8])},[]),[12,12,12,12,8,8,13]).map(function(w){return {width:w}});
@@ -3411,9 +3424,9 @@ function veLichSu(){var o=$('hsThan');if(!LS){o.innerHTML='<div class="mo">Đang
   var co={};o.innerHTML='<p class="mo">Bấm vào một bản để xem số liệu đã chốt. Ngày nào chốt nhiều lần thì bản mới nhất được đánh dấu.</p>'+LS.map(function(b){var moi=!co[b.ngay];co[b.ngay]=1;
     var si=tong(b.lop,8),lech=b.lop.filter(function(x){return !x.khop}),mo=LSmo===b.id;
     return '<div class="hs-chot'+(mo?' mo-ra':'')+'"><button data-ban="'+e(b.id)+'" aria-expanded="'+mo+'"><b>Tháng '+(+b.ngay.slice(5,7))+'/'+b.ngay.slice(0,4)+'</b><span>chốt đến '+ngayVN(b.ngay)+' · '+si+' học sinh</span>'+(moi?'<span class="hs-n dang">Mới nhất</span>':'<span class="hs-n">Bản cũ</span>')+(moi&&(HS.chotLai||[]).some(function(x){return x.ngay===b.ngay})?'<span class="hs-n bo">'+(CHI_XEM?'Khác số tính lại':'Cần chốt lại')+'</span>':'')+(lech.length?'<span class="hs-n bo">'+lech.length+' lớp lệch</span>':'')+'</button>'+
-     (mo?'<p class="mo">Ghi lúc '+e(b.luc)+(b.nguoi?', người chốt '+e(b.nguoi):'')+'</p>'+'<p><button class="btn phu" data-tai="'+e(b.id)+'">⬇ Bảng đối chiếu Excel</button>'+(laQT()&&!CHI_XEM?' <button class="btn phu" data-xoa="'+e(b.id)+'">Xóa bản này</button>':'')+'</p>'+bangSo('hsLS',b.lop,b.ngay,HS.het)+lech.map(function(x){return '<p class="mo"><b>'+e(x.lop)+':</b> '+e(x.ghi)+'</p>'}).join(''):'')+'</div>'}).join('');
+     (mo?'<p class="mo">Ghi lúc '+e(b.luc)+(b.nguoi?', người chốt '+e(b.nguoi):'')+'</p>'+'<p><button class="btn phu" data-tai="'+e(b.id)+'">⬇ Excel đối chiếu và 8 danh sách</button>'+(laQT()&&!CHI_XEM?' <button class="btn phu" data-xoa="'+e(b.id)+'">Xóa bản này</button>':'')+'</p>'+bangSo('hsLS',b.lop,b.ngay,HS.het)+lech.map(function(x){return '<p class="mo"><b>'+e(x.lop)+':</b> '+e(x.ghi)+'</p>'}).join(''):'')+'</div>'}).join('');
   o.onclick=function(v){var n=v.target.closest('button');if(!n)return;var b=LS.filter(function(x){return x.id===(n.dataset.tai||n.dataset.xoa)})[0];
-    if(n.dataset.tai)return excelDC(b.lop,b.ngay,HS.moc.nam,HS.moc.ngay);if(n.dataset.xoa)return xoaChot(b);var t=v.target.closest('button[data-ban]');if(t){LSmo=LSmo===t.dataset.ban?'':t.dataset.ban;veLichSu()}}}
+    if(n.dataset.tai)return excelBanChot(b,n);if(n.dataset.xoa)return xoaChot(b);var t=v.target.closest('button[data-ban]');if(t){LSmo=LSmo===t.dataset.ban?'':t.dataset.ban;veLichSu()}}}
 
 /* ---------- Kiểm tra dữ liệu ---------- */
 function veKiemTra(){var o=$('hsThan');if(!KT){o.innerHTML='<div class="mo">Đang kiểm tra dữ liệu...</div>';
@@ -3951,8 +3964,8 @@ function bai(v,cn,lop){
   m(1,'Tra cứu'+(giao?' và báo cáo theo kỳ':''),'tracuu',['Gõ một phần số ký hiệu, trích yếu hoặc tên người, không cần dấu; lọc thêm theo loại và khoảng ngày.',giao&&'Thẻ Báo cáo: chọn tháng, quý, năm hoặc năm học để xem số liệu, bấm "In báo cáo" để in hoặc lưu PDF.'+(tt?' Phần công việc chỉ tính việc trong tổ.':'')]);
   m(giao,'Thu báo cáo','thubc',['Bấm "+ Tạo yêu cầu", ghi tiêu đề, các cột cần nộp, người nộp'+(tt?' (trong tổ)':' (lớp hoặc cán bộ)')+' và hạn, xem lại rồi mới gửi.','Mở yêu cầu để xem ai chưa nộp, bấm Nhắc, mở bảng tổng hợp hoặc đóng khi đã đủ.','Báo cáo anh/chị phải nộp cũng nằm ở mục này.']);
   m(!giao,'Nộp báo cáo','thubc',['Báo cáo cần nộp hiện ở mục Thu báo cáo và Việc của tôi. Bấm vào, điền rồi bấm Nộp.','Có sẵn danh sách trong Excel thì bấm "Dán từ Excel". Không có trường hợp nào thì bấm "Báo không có".','Nộp nhầm thì nộp lại khi yêu cầu còn mở, bản mới thay bản cũ.']);
-  m(qt,'Học sinh','hocsinh',['Tab Số liệu: chọn Hiện nay, Một tháng, So sánh (2 tháng bất kỳ hoặc với đầu năm), Cả năm, Đã chốt. Phần nào cũng tải được Excel. Nút Báo cáo tháng gộp tất cả vào một tệp.','Tab Đề nghị: xem đề nghị của chủ nhiệm rồi bấm Duyệt hoặc Từ chối (ghi lý do). Duyệt là ghi thẳng vào Sheet học sinh, nhầm thì bấm Hoàn tác.','Tab Kiểm tra, phần Đối chiếu, chốt tháng: chọn ngày chốt, xem lớp nào lệch, tải bảng Excel rồi bấm Chốt tháng.','Tab Kiểm tra, phần Kiểm tra dữ liệu: các hồ sơ nhập thiếu hoặc sai.']);
-  m(bgh,'Học sinh','hocsinh',['Tab Số liệu: chọn Hiện nay, Một tháng, So sánh (2 tháng bất kỳ hoặc với đầu năm), Cả năm, Đã chốt. Phần nào cũng tải được Excel. Nút Báo cáo tháng gộp tất cả vào một tệp.','Phần Hiện nay: sĩ số, tăng giảm từng lớp, bấm vào lớp để xem danh sách; chọn Ngày xét để xem số liệu của ngày trước.','Tải danh sách ở tab Danh sách, bảng đối chiếu sĩ số ở tab Kiểm tra. Duyệt đề nghị và chốt tháng do Văn thư làm.']);
+  m(qt,'Học sinh','hocsinh',['Tab Số liệu: chọn Hiện nay, Một tháng, So sánh (2 tháng bất kỳ hoặc với đầu năm), Cả năm, Đã chốt. Phần nào cũng tải được Excel. Nút Báo cáo tháng gộp tất cả vào một tệp.','Tab Đề nghị: xem đề nghị của chủ nhiệm rồi bấm Duyệt hoặc Từ chối (ghi lý do). Duyệt là ghi thẳng vào Sheet học sinh, nhầm thì bấm Hoàn tác.','Tab Kiểm tra, phần Đối chiếu, chốt tháng: chọn ngày chốt, xem lớp nào lệch, tải Excel (bảng đối chiếu kèm 8 danh sách học sinh, mỗi loại một sheet) rồi bấm Chốt tháng. Tháng đã chốt thì tải lại ở tab Số liệu, phần Đã chốt.','Tab Kiểm tra, phần Kiểm tra dữ liệu: các hồ sơ nhập thiếu hoặc sai.']);
+  m(bgh,'Học sinh','hocsinh',['Tab Số liệu: chọn Hiện nay, Một tháng, So sánh (2 tháng bất kỳ hoặc với đầu năm), Cả năm, Đã chốt. Phần nào cũng tải được Excel. Nút Báo cáo tháng gộp tất cả vào một tệp.','Phần Hiện nay: sĩ số, tăng giảm từng lớp, bấm vào lớp để xem danh sách; chọn Ngày xét để xem số liệu của ngày trước.','Tải danh sách ở tab Danh sách, bảng đối chiếu sĩ số kèm 8 danh sách ở tab Kiểm tra. Duyệt đề nghị và chốt tháng do Văn thư làm.']);
   m(!het&&!cn,'Học sinh','hocsinh',['Mục Học sinh có bảng thống kê số liệu toàn trường: sĩ số, nữ, dân tộc, hộ nghèo, khuyết tật, tăng giảm của từng lớp. Ở phần Hiện nay, đổi Ngày xét để xem số liệu ngày trước.','Tab Số liệu: chọn Hiện nay, Một tháng, So sánh (2 tháng bất kỳ hoặc với đầu năm), Cả năm. Phần nào cũng tải được Excel.','Danh sách học sinh chỉ Ban giám hiệu, Văn thư và chủ nhiệm của lớp đó xem được.']);
   m(cn,'Lớp chủ nhiệm'+(lop.length?' '+lop.join(', '):''),'hocsinh',['Mục Học sinh, tab Danh sách: danh sách, sĩ số lớp mình; bấm Xuất Excel để tải về. Tab Số liệu, phần Hiện nay là số toàn trường, không có tên.','Tab Số liệu: chọn Hiện nay, Một tháng, So sánh (2 tháng bất kỳ hoặc với đầu năm), Cả năm, Đã chốt. Phần nào cũng tải được Excel. Tên học sinh chỉ hiện với lớp mình.','Sửa thông tin: bấm tên học sinh, bấm "Báo thay đổi", sửa ô cần sửa rồi bấm "Gửi đề nghị".','Học sinh bỏ học, chuyển đi, chuyển lớp, học lại: bấm tên học sinh, bấm nút cạnh Trạng thái. Học sinh mới: tab Đề nghị, bấm "+ Học sinh chuyển đến".','Đề nghị gửi tới Văn thư, duyệt xong mới ghi vào sổ học sinh. Gửi nhầm thì bấm Thu hồi khi chưa duyệt.','Không chụp màn hình hay chuyển thông tin học sinh ra ngoài.']);
   var kp=(XEM&&XEM!==vt())?{bat:1,toi:1,cham:tt,ht:ht,pht:pht,qt:qt}:D.kpi||{};
