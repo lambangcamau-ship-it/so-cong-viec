@@ -2943,7 +2943,7 @@ function xet(s,d){var c=null;s.sk.forEach(function(x){if(x.ngay?x.ngay<=d:d>x.tu
 function tinhLai(d){HS.ngay=d;HS.hs.forEach(function(s){xet(s,d)})}
 /* Các lần vào, ra loại k trong khoảng ngày */
 function lanVao(k,tu,den){var kq=[];HS.hs.forEach(function(s){(s.tr?[s.tr]:[]).concat(s.sk).forEach(function(x){if(x.nhom!==k||!x.ngay||x.ngay<tu||x.ngay>den)return;var l=lopTai(s,x.ngay);
-  if(xemLop(l))kq.push({lop:l,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt,tt:x.tt,ngayTT:x.ngay,chiTiet:x.nhom===s.nhom&&x.ngay===s.ngayTT?chiTiet(s,k):''})})});return kq}
+  if(xemLop(l))kq.push({ns:s.ns,lop:l,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt,tt:x.tt,ngayTT:x.ngay,chiTiet:x.nhom===s.nhom&&x.ngay===s.ngayTT?chiTiet(s,k):''})})});return kq}
 /* Đầu năm + tăng/giảm có bằng số đang học không? null = lớp chưa có mốc */
 function khop(l,c){var m=(HS.moc&&HS.moc.lop||{})[l];return m?m.ts+c.tg[0]===c.ts[0]&&m.nu+c.tg[1]===c.ts[1]&&!thieuLop(l).length&&!loiLop(l).length:null}
 /* Lỗi nhập liệu làm sai sĩ số; không tính cho ngày đã chốt trước đó */
@@ -3148,7 +3148,7 @@ var LOAI={bo:['Bỏ học, thôi học','BO_HOC',1],di:['Chuyển đi','CHUYEN_D
   dtts:['Dân tộc thiểu số','DAN_TOC'],ngheo:['Hộ nghèo','HO_NGHEO'],can:['Hộ cận nghèo','CAN_NGHEO'],kt:['Khuyết tật','KHUYET_TAT'],so:['Sổ biến động','SO_BIEN_DONG',1]};
 function chiTiet(s,k){return k==='kt'?s.loaiKT||'':k==='ngheo'||k==='can'?s.cs||'':k==='bo'||k==='di'||k==='den'?s.noi||'':''}
 function theoLop(a,b){return a.lop.localeCompare(b.lop,'vi',{numeric:true})||a.ten.localeCompare(b.ten,'vi')}
-function dongXuat(s,k){return {lop:s.lop,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt,tt:s.ttN,ngayTT:s.ngayN,chiTiet:chiTiet(s,k)}}
+function dongXuat(s,k){return {ns:s.ns,lop:s.lop,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt,tt:s.ttN,ngayTT:s.ngayN,chiTiet:chiTiet(s,k)}}
 /* Bỏ học, đi, đến, lại: theo ngày trạng thái trong khoảng. Diện chính sách: hôm nay tính từ hồ sơ, ngày đã qua lấy bản chốt gần nhất. */
 function layXuat(){var k=X.kind,lan=++X.lan;X.ds=null;X.loi='';X.nguon='';
   var xong=function(ds,nguon){if(lan!==X.lan)return;var dt={};HS.hs.forEach(function(s){if(s.ma)dt[s.ma]=s.dt});
@@ -3249,17 +3249,96 @@ function xoaChot(b){moModal('<h3>Xóa bản chốt tháng '+tenThang(b.ngay)+'</
   $('xXoa').onclick=function(){var n=this;n.disabled=true;n.textContent='Đang xóa...';goi('apiHsXoaChot',[b.id],function(){BAN=false;dong();LS=null;CU=true;toast('Đã xóa bản chốt');if(TRANG==='hocsinh')ve()},
     function(t){if($('xXoa')!==n)return toast(t);n.disabled=false;n.textContent='Xóa bản chốt';$('xLoi').innerHTML='<div class="bc-loi">'+e(t)+'</div>'})}}
 /* Bảng đối chiếu 26 cột như app TK: đầu năm, hiện tại, biến động trong tháng, tăng/giảm, đối chiếu */
-function excelDC(dong,d,nam,moc,dien){var co={},pv=dong.length===1?'Lớp '+dong[0].lop:'';dong.forEach(function(x){co[x.lop]=1});
-  var tr=trang8(d,pv,function(l){return co[l]},dien),dau=d.slice(0,8)+'01';if(moc&&dau<=moc)dau='';
+/* Bảng đối chiếu và 8 danh sách, trình bày theo tệp Excel của app TK (anh duyệt 31/12/2026 21:04): 10 sheet, cùng tên sheet, cột, màu, tên tệp */
+var TK={xanh:'FF1E3A8A',dam:'FF172554',den:'FF0F172A',chu:'FF1E293B',xam:'FF64748B',vien:'FFCBD5E1',nhat:'FFE2E8F0',hong:'FFBE185D',
+  tro:{bo:'FFB91C1C',di:'FFC2410C',den:'FF047857',lai:'FF6B21A8'}};
+var SHEET_TK=[['dtts','DS_Dan_toc','DÂN TỘC THIỂU SỐ','TỔNG DÂN TỘC THIỂU SỐ',10],['can','DS_Can_ngheo','DIỆN CẬN NGHÈO','TỔNG HỌC SINH CẬN NGHÈO',13],['ngheo','DS_Ho_ngheo','DIỆN HỘ NGHÈO','TỔNG HỌC SINH HỘ NGHÈO',12],['kt','DS_Khuyet_tat','KHUYẾT TẬT','TỔNG HỌC SINH KHUYẾT TẬT',14],
+  ['bo','DS_Bo_hoc','BỎ HỌC','TỔNG HỌC SINH BỎ HỌC',16],['di','DS_Chuyen_di','CHUYỂN ĐI','TỔNG HỌC SINH CHUYỂN ĐI',18],['den','DS_Chuyen_den','CHUYỂN ĐẾN','TỔNG HỌC SINH CHUYỂN ĐẾN',20],['lai','DS_Hoc_lai','HỌC LẠI','TỔNG HỌC SINH HỌC LẠI',22]];
+/* Một ô: [cỡ chữ, đậm, màu chữ, màu nền, canh ngang, xuống dòng], viền [kiểu, màu] theo trên, trái, dưới, phải */
+function oTKe(c,k,v){c.font={name:'Arial',size:k[0],bold:!!k[1],color:{argb:k[2]}};if(k[3])c.fill={type:'pattern',pattern:'solid',fgColor:{argb:k[3]}};c.alignment={horizontal:k[4]||'center',vertical:'middle'};if(k[5])c.alignment.wrapText=true;
+  if(v)c.border=['top','left','bottom','right'].reduce(function(b,x,i){b[x]={style:v[i][0],color:{argb:v[i][1]}};return b},{})}
+function dauTK(ws,cot,cuoi,ten,co,dong4){[['TRƯỜNG THCS LÝ TỰ TRỌNG',11,TK.xanh,'left',20],[ten,co,TK.xanh,'center',co>15?32:30],['NĂM HỌC '+(HS.moc.nam||'').replace(/\s*-\s*/,' - '),co>15?11:10.5,'FF475569','center',20],[dong4,10.5,TK.den,'center',22]].forEach(function(x,i){
+    var r=ws.getRow(i+1);r.height=x[4];r.getCell(1).value=x[0];oTKe(r.getCell(1),[x[1],1,x[2],'',x[3]]);if(i===2)r.getCell(1).font=Object.assign({},r.getCell(1).font,{italic:true});ws.mergeCells('A'+(i+1)+':'+(i?cuoi:'C')+(i+1))});ws.getRow(5).height=10}
+function trangDCTK(wb,dong,d,moc){var X='FF64748B',V=TK.vien,D=TK.den,ws=wb.addWorksheet('Đối chiếu sĩ số',{pageSetup:{orientation:'landscape',paperSize:8,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:'6:7'}});
+  ws.columns=[7,11,24,9.5,9.5,8.5,9.5,8.5,9.5,8.5,9.5,9.5,9.5,8.5,9.5,8.5,9.5,8.5,9.5,13,13,13,13,11,11,17].map(function(w){return {width:w}});
+  dauTK(ws,26,'Z','BẢNG ĐỐI CHIẾU SĨ SỐ HỌC SINH',16,'Ngày chốt: '+ngayVN(d)+(moc?'    |    Mốc chốt đầu năm: '+ngayVN(moc):''));
+  var phai=function(c){return [[3,11,19,23,25,26].indexOf(c)>=0?'medium':'thin',X]},nu=[5,13],r=ws.getRow(6),r7=ws.getRow(7);r.height=30;r7.height=42;
+  [[1,3,'THÔNG TIN LỚP',TK.xanh],[4,11,'CHỐT ĐẦU NĂM'+(moc?' ('+ngayVN(moc)+')':''),TK.dam],[12,19,'SỐ LIỆU HIỆN TẠI ('+ngayVN(d)+')',TK.xanh],[20,23,'BIẾN ĐỘNG TRONG THÁNG '+d.slice(5,7)+'/'+d.slice(0,4),TK.dam],[24,25,'TĂNG / GIẢM SO VỚI ĐẦU NĂM',TK.xanh]].forEach(function(g){
+    r.getCell(g[0]).value=g[2];oTKe(r.getCell(g[0]),[10.5,1,'FFFFFFFF',g[3],'',1],[['medium',D],['thin',X],['thin',V],['medium',X]]);ws.mergeCells(6,g[0],6,g[1])});
+  r.getCell(26).value='Đối chiếu';oTKe(r.getCell(26),[11,1,'FFFDE047',D,'',1],[['medium',D],['medium',X],['medium',D],['medium',D]]);
+  var cot=['TS','Nữ','DT','Nữ DT','Nghèo','C.Nghèo','KT','Nữ KT'];
+  ['STT','Lớp','GVCN'].concat(cot,cot,['Bỏ học','Chuyển đi','Chuyển đến','Học lại','TS +/-','Nữ +/-']).forEach(function(t,i){var c=i+1,m=c<4?[TK.chu,TK.nhat]:c<12?[c===5||c===11?'FF9D174D':'FF78350F','FFFEF3C7']:c<20?[c===13||c===19?TK.hong:'FF0369A1','FFBAE6FD']:c<24?[[TK.tro.bo,TK.tro.di,TK.tro.den,TK.tro.lai][c-20],c===23?'FFF3E8FF':'FFF1F5F9']:['FF334155','FFF8FAFC'];
+    r7.getCell(c).value=t;oTKe(r7.getCell(c),[9.5,1,m[0],m[1],'',1],[['thin',V],['thin',V],['medium','FF475569'],phai(c)])});
+  ws.mergeCells('Z6:Z7');
+  var bd=function(a,b){return a?String(a)+(b?' ('+b+' nữ)':''):'-'},tg=function(n){return n>0?'+'+n:n?n:'-'},mauTG=function(n){return n>0?'FF15803D':n<0?'FFB91C1C':''};
+  var ghi=function(k,so,kh,loai){var n=7+(++hang),r=ws.getRow(n),lop=loai==='lop';r.height=lop?25:loai==='khoi'?27:32;
+    var v=k.concat(so.slice(0,16).map(function(x){return x||(lop?'-':0)}),[bd(so[16],so[17]),bd(so[18],so[19]),bd(so[20],so[21]),bd(so[22],so[23]),tg(so[24]),tg(so[25]),(kh?'✓ ':'✗ ')+(loai==='tong'?(kh?'100% Khớp':'Còn lớp lệch'):kh?'Khớp':'Lệch')]);
+    v.forEach(function(x,i){var c=i+1,y=r.getCell(c),s=c===24?so[24]:c===25?so[25]:0,laNu=nu.indexOf(c)>=0,ts=c===4||c===12;if(x!=='')y.value=x;
+      if(lop)oTKe(y,c===1?[9.5,0,X,'FFFFFFFF']:c===2?[9.5,1,TK.xanh,'FFFFFFFF']:c===3?[9.5,0,TK.chu,'FFFFFFFF','left',1]:c<20?[9.5,ts||laNu,laNu?TK.hong:c===12?TK.xanh:TK.chu,c<12?'FFFFFDF0':'FFF0F9FF']:
+          c<24?(so[c*2-24]?[9.5,1,[TK.tro.bo,TK.tro.di,TK.tro.den,TK.tro.lai][c-20],['FFFEF2F2','FFFFF7ED','FFF0FDF4','FFF3E8FF'][c-20]]:[9.5,0,TK.chu,c===23?'FFFAF5FF':'FFFFFFFF']):
+          c<26?[9.5,1,mauTG(s)||'FF94A3B8',s>0?'FFF0FDF4':s<0?'FFFEF2F2':'FFFFFFFF']:[9.5,1,kh?'FF15803D':'FFB91C1C',kh?'FFF0FDF4':'FFFEF2F2'],[['thin',V],['thin',V],['thin',V],phai(c)]);
+      else if(loai==='khoi')oTKe(y,[10,1,c===2||ts?TK.xanh:laNu?TK.hong:c===20&&so[16]?TK.tro.bo:c===21&&so[18]?TK.tro.di:c===22&&so[20]?TK.tro.den:c===23&&so[22]?TK.tro.lai:c===24||c===25?mauTG(s)||X:c===26?(kh?'FF15803D':'FFB91C1C'):D,TK.nhat,c===3?'left':'',1],[['thin','FF94A3B8'],['thin','FF94A3B8'],['medium',X],phai(c)]);
+      else oTKe(y,[10.5,1,laNu?'FFF472B6':ts||c===24||c===25?'FFFDE047':c>19&&c<24?['FFFCA5A5','FFFDBA74','FF86EFAC','FFD8B4FE'][c-20]:c===26?(kh?'FF86EFAC':'FFFCA5A5'):'FFFFFFFF',TK.dam,'',1],[['double','FFFBBF24'],['thin','FF334155'],['medium',D],c===1?['medium',X]:phai(c)])});
+    return n};
+  var hang=0,stt=0,khoi={},gom=function(ds){return ds[0].so.map(function(_,i){return tong(ds,i)})},het=function(ds){return ds.every(function(x){return x.khop})};
+  dong.forEach(function(x){var k=parseInt(x.lop,10);(khoi[k]=khoi[k]||[]).push(x)});var ds=Object.keys(khoi);
+  ds.forEach(function(k){khoi[k].forEach(function(x){ghi([++stt,x.lop,x.gv],x.so,x.khop,'lop')});if(dong.length>1)ghi(['','TỔNG KHỐI '+k,khoi[k].length+' lớp'],gom(khoi[k]),het(khoi[k]),'khoi')});
+  var n=ghi([(HS.het&&dong.length>1?'TỔNG TOÀN TRƯỜNG':'TỔNG CỘNG')+' ('+stt+' LỚP)','',''],gom(dong),het(dong),'tong');ws.mergeCells('A'+n+':C'+n);ws.pageSetup.printArea='A1:Z'+n;
+  var gc=dong.filter(function(x){return x.ghi&&x.ghi!=='Khớp'&&x.ghi!=='Khớp số liệu'});
+  if(gc.length){ws.getCell('A'+(n+2)).value='GHI CHÚ ĐỐI CHIẾU';ws.getCell('A'+(n+2)).font={name:'Arial',size:11,bold:true};gc.forEach(function(x,i){var m=n+3+i;ws.getCell('A'+m).value=x.lop;ws.getCell('A'+m).font={name:'Arial',size:10,bold:true};ws.getCell('A'+m).alignment={vertical:'top'};ws.getCell('B'+m).value=x.ghi;ws.getCell('B'+m).font={name:'Arial',size:10};ws.getCell('B'+m).alignment={wrapText:true,vertical:'top'};ws.mergeCells('B'+m+':Z'+m);ws.getRow(m).height=Math.max(18,Math.ceil(x.ghi.length/200)*15)})}
+  ws.views=[{state:'frozen',xSplit:3,ySplit:7}]}
+/* t = {k, ds, ghi}: một danh sách; khoi = các khối trong tệp; dauThang = ngày đầu tháng chốt */
+function trangDSTK(wb,t,d,khoi){var k=t.k,x=SHEET_TK.filter(function(y){return y[0]===k})[0],bd=LOAI[k][2],D=TK.den,N=TK.nhat,V=TK.vien,ws=wb.addWorksheet(x[1],{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:'6:6'}});
+  ws.columns=[7,12,18,28,15,12,14,16,16,32].map(function(w){return {width:w}});dauTK(ws,10,'J','DANH SÁCH HỌC SINH '+x[2],15,'Ngày chốt: '+ngayVN(d)+(t.ghi?'    |    '+t.ghi:''));
+  var r=ws.getRow(6),bon=function(a){return [a,a,a,a]};r.height=28;['STT','Mã lớp','Mã HS','Họ và tên','Ngày sinh','Giới tính','Dân tộc','Trạng thái','Ngày trạng thái','Chi tiết / Phân loại'].forEach(function(c,i){r.getCell(i+1).value=c;oTKe(r.getCell(i+1),[10,1,'FFFFFFFF',TK.xanh,'',1],[['medium',D],['thin','FF64748B'],['medium',D],['thin','FF64748B']])});
+  t.ds.forEach(function(s,i){var r=ws.getRow(7+i),nen=i%2?'FFF8FAFC':'FFFFFFFF',tt=String(s.tt||'').replace(/\s+kỳ\s+(1|2|I|II)$/i,'');r.height=23;
+    [i+1,s.lop,String(s.ma||''),s.ten,ngay(s.ns),s.nu?'Nữ':'Nam',s.dt||'',tt,ngay(s.ngayTT),k==='dtts'?s.dt||'':s.chiTiet||(bd?tt:'')].forEach(function(v,c){var y=r.getCell(c+1);if(v!=='')y.value=v;
+      oTKe(y,[9.5,[1,2,3,7].indexOf(c)>=0||c===5&&s.nu,c===0?'FF64748B':c===1?TK.xanh:c===2?TK.chu:c===3?D:c===5&&s.nu?TK.hong:c===7?!/^thôi/i.test(tt)&&TK.tro[k]||'FF334155':c===8?'FF475569':'FF334155',nen,c===3||c===9?'left':'',c===9],bon(['thin',N]));if(c===2)y.numFmt='@'})});
+  if(t.ds.length)ws.autoFilter='A6:J'+(6+t.ds.length);else{ws.getCell('A7').value='Không có học sinh';oTKe(ws.getCell('A7'),[9.5,0,'FF64748B','FFFFFFFF'],bon(['thin',N]));ws.mergeCells('A7:J7');ws.getRow(7).height=23}
+  /* Thống kê: sheet nào cũng có theo Khối; dân tộc, khuyết tật thêm từng loại; biến động thêm trong tháng và các tháng trước */
+  var dem=function(f){var a=t.ds.filter(f);return [a.length,a.filter(function(s){return s.nu}).length]},hang=[[x[3],dem(function(){return true}),1]];
+  khoi.forEach(function(h){hang.push(['  - Khối '+h,dem(function(s){return parseInt(s.lop,10)===h})])});
+  if(k==='dtts'||k==='kt'){var loai=function(s){return (k==='dtts'?s.dt:s.chiTiet)||'chưa ghi loại'},co={};t.ds.forEach(function(s){co[loai(s)]=1});
+    Object.keys(co).map(function(l){return [(k==='dtts'?'  - Dân tộc ':'  - ')+l,dem(function(s){return loai(s)===l})]}).sort(function(a,b){return b[1][0]-a[1][0]}).forEach(function(h){hang.push(h)})}
+  if(bd){var dt=d.slice(0,8)+'01';hang.push(['  - Phát sinh trong tháng '+d.slice(5,7)+'/'+d.slice(0,4),dem(function(s){return s.ngayTT>=dt}),1],['  - Các tháng trước (từ đầu năm học)',dem(function(s){return s.ngayTT<dt})])}
+  var n=9+Math.max(t.ds.length,1),r1=ws.getRow(n),r2=ws.getRow(n+1);r1.height=26;r2.height=24;r1.getCell(1).value='BẢNG THỐNG KÊ – DANH SÁCH HỌC SINH '+x[2];oTKe(r1.getCell(1),[11,1,'FFFFFFFF',TK.dam],[['medium',D],['thin',V],['thin',V],['thin',V]]);ws.mergeCells('A'+n+':D'+n);
+  var ba=function(r,v,kieu,vien){[[1,v[0]],[3,v[1]],[4,v[2]]].forEach(function(y,i){r.getCell(y[0]).value=y[1];oTKe(r.getCell(y[0]),kieu[i],vien)});ws.mergeCells('A'+r.number+':B'+r.number)};
+  ba(r2,['Nội dung thống kê','Tổng số','Nữ'],[[10,1,TK.chu,N,'left'],[10,1,TK.chu,N],[10,1,TK.chu,N]],[['thin','FF94A3B8'],['thin',V],['medium','FF475569'],['thin',V]]);
+  hang.forEach(function(h,i){var r=ws.getRow(n+2+i),W='FFFFFFFF',Y='FFFEF3C7',B='FF78350F';r.height=h[0].length>19?32:h[2]?25:22;ba(r,[h[0],h[1][0],h[1][1]],h[2]?[[10,1,B,Y,'left',1],[10,1,B,Y],[10,1,TK.hong,Y]]:[[9.5,0,TK.chu,W,'left',1],[9.5,1,TK.chu,W],[9.5,0,TK.hong,W]],[['thin',N],['thin',N],h[2]?['medium',V]:['thin',N],['thin',N]])});
+  ws.views=[{state:'frozen',ySplit:6}]}
+/* Tăng, giảm diện chính sách so với mốc đầu năm: đọc từ ghi chú đối chiếu của từng lớp nên luôn khớp bảng, kể cả bản đã chốt */
+function doiChiTieu(dong){var nhan=[['Dân tộc thiểu số','dtts'],['Hộ nghèo','ngheo'],['Cận nghèo','can'],['Khuyết tật','kt']],vi='đã bỏ học/thôi học|chuyển đi|hết diện|chuyển sang lớp khác|chuyển từ lớp khác đến|mới thuộc diện|vào trường \\(chuyển đến/học lại\\)|không còn trong danh sách',kq=[];
+  dong.forEach(function(x){var g=String(x.ghi||''),re=/(Dân tộc thiểu số|Hộ nghèo|Cận nghèo|Khuyết tật): đầu năm \d+, hiện \d+ \(/g,m,cho=[];while(m=re.exec(g))cho.push([m[1],re.lastIndex]);
+    cho.forEach(function(c,i){var doan=g.slice(c[1],i+1<cho.length?cho[i+1][1]:g.length),t,rt=/(tăng|giảm) (\d+): /g,moc=[];while(t=rt.exec(doan))moc.push([t[1]==='tăng',rt.lastIndex,+t[2]]);
+      moc.forEach(function(y,j){var s=doan.slice(y[1],j+1<moc.length?moc[j+1][1]:doan.length),e1,ten=[],rn=new RegExp('(?:^|, )(.+?) \\(('+vi+')\\)','g');while(ten.length<y[2]&&(e1=rn.exec(s)))ten.push([e1[1],e1[2]]);
+        kq.push({loai:c[0],lop:x.lop,tang:y[0],so:y[2],ten:ten})})})});return {nhan:nhan,ds:kq}}
+function trangCT(wb,dong,d,moc){var ws=wb.addWorksheet('Biến động chỉ tiêu',{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}}),v={style:'thin',color:{argb:'FF999999'}},vien={top:v,left:v,bottom:v,right:v},doi=doiChiTieu(dong),F='Calibri';
+  ws.columns=[18,22,10,14,28,10,12,32,14].map(function(w){return {width:w}});ws.getCell('A1').value='TRƯỜNG THCS LÝ TỰ TRỌNG';ws.getCell('A1').font={name:F,size:11,bold:true};ws.getCell('A2').value='BIẾN ĐỘNG CHỈ TIÊU SO VỚI MỐC ĐẦU NĂM';ws.getCell('A2').font={name:F,size:14,bold:true};
+  ws.getCell('A3').value=(moc?'Mốc đầu năm: '+ngayVN(moc)+'    |    ':'')+'Ngày chốt: '+ngayVN(d);ws.getCell('A3').font={name:F,size:11,italic:true};
+  var tieu=function(n,t){t.forEach(function(x,i){var c=ws.getRow(n).getCell(i+1);c.value=x;c.font={name:F,size:11,bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F3864'}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=vien})};
+  tieu(5,['Chỉ tiêu','Mốc đầu năm','Tăng','Giảm','Hiện tại']);
+  [2,4,5,6].forEach(function(cot,i){var ten=doi.nhan[i][0],a=tong(dong,cot),b=tong(dong,cot+8),cong=function(t){return doi.ds.reduce(function(s,x){return s+(x.loai===ten&&x.tang===t?x.so:0)},0)},tang=cong(true),giam=cong(false);
+    if(a+tang-giam!==b){tang=Math.max(b-a,0);giam=Math.max(a-b,0)}
+    [ten,a,tang,giam,b].forEach(function(x,j){var c=ws.getRow(6+i).getCell(j+1);c.value=x;c.border=vien;if(j)c.alignment={horizontal:'center'}})});
+  var n=11,stt=0,co=[2,4,5,6].some(function(i){return tong(dong,i)!==tong(dong,i+8)});tieu(n,['STT','Chỉ tiêu','Lớp','Mã học sinh','Họ và tên','Giới tính','Tăng / Giảm','Lý do','Ngày trạng thái']);
+  doi.nhan.forEach(function(h){doi.ds.filter(function(x){return x.loai===h[0]}).forEach(function(x){x.ten.forEach(function(y){
+    var ung=HS.hs.filter(function(s){return s.ten===y[0]}),em=ung.filter(function(s){return s.lop===x.lop||s.lopMoc===x.lop||s.lops.some(function(l){return l.lop===x.lop})}),s=em.length===1?em[0]:null,r=ws.getRow(++n);
+    [++stt,h[0],x.lop,s?String(s.ma):'',y[0],s?(s.nu?'Nữ':'Nam'):'',x.tang?'Tăng':'Giảm',y[1],s&&/bỏ học|chuyển đi|vào trường/.test(y[1])?ngay(s.ngayN):''].forEach(function(v,i){var c=r.getCell(i+1);c.value=v;c.border=vien;if(i===6)c.font={name:F,size:11,bold:true,color:{argb:x.tang?'FF15803D':'FFC0392B'}}})})})});
+  if(!stt){ws.getCell('A12').value=co?'Chưa có danh sách từng em lúc đầu năm nên không nêu tên được.':'Không có tăng, giảm nào so với mốc đầu năm.';ws.getCell('A12').font={name:F,size:11,italic:true}}}
+/* Như app TK: xếp theo lớp rồi theo tên (chữ cuối), trùng tên thì theo họ */
+function theoTen(a,b){var t=function(s){return s.trim().split(/\s+/).pop()};return a.lop.localeCompare(b.lop,'vi',{numeric:true})||t(a.ten).localeCompare(t(b.ten),'vi')||a.ten.localeCompare(b.ten,'vi')}
+function excelDC(dong,d,nam,moc,dien){var co={},khoi=[];dong.forEach(function(x){var k=parseInt(x.lop,10);co[x.lop]=1;if(khoi.indexOf(k)<0)khoi.push(k)});khoi.sort(function(a,b){return a-b});
+  var tr=trang8(d,'',function(l){return co[l]},dien),dau=d.slice(0,8)+'01';if(moc&&dau<=moc)dau='';
   /* Danh sách khác bảng thì ghi rõ dưới tiêu đề. Bảng chỉ đếm biến động trong tháng nên lấy phần trong tháng để so */
-  tr.forEach(function(t){var i={dtts:10,ngheo:12,can:13,kt:14,bo:16,di:18,den:20,lai:22}[t.k],bd=LOAI[t.k][2];if(bd&&!dau)return;
-    var n=t.ds.filter(function(r){return !bd||r.ngayTT>=dau}).length,s=tong(dong,i);if(n!==s)t.nguon+=bd?'. Trong tháng có '+n+' em, bảng đối chiếu ghi '+s:'. Bảng đối chiếu ghi '+s+' em'});
-  napExcel(function(){var wb=new ExcelJS.Workbook();wb.creator='Trường THCS Lý Tự Trọng';trangDC(wb,dong,d,nam,moc);trangDS(wb,tr);taiTep(wb,'DOI_CHIEU_VA_8_DANH_SACH_'+(dong.length===1?dong[0].lop+'_':'')+d.replace(/-/g,'')+'.xlsx')})}
+  var ds=SHEET_TK.map(function(x){var t=tr.filter(function(y){return y.k===x[0]})[0],bd=LOAI[x[0]][2],n=t.ds.filter(function(r){return !bd||r.ngayTT>=dau}).length,s=tong(dong,x[4]),g=!bd&&!dien&&d<HS.homNay?['Theo hồ sơ học sinh hiện nay']:[];
+    if((!bd||dau)&&n!==s)g.push((bd?'Trong tháng có '+n+' em, bảng':'Bảng')+' đối chiếu ghi '+s+' em');return {k:x[0],ds:t.ds.sort(theoTen),ghi:g.join('. ')}});
+  napExcel(function(){var wb=new ExcelJS.Workbook(),giu=HS.ngay;wb.creator='Trường THCS Lý Tự Trọng';trangDCTK(wb,dong,d,moc);ds.forEach(function(t){trangDSTK(wb,t,d,khoi)});tinhLai(d);trangCT(wb,dong,d,moc);tinhLai(giu);
+    taiTep(wb,'Doi_chieu_si_so_THCS_Ly_Tu_Trong_'+(dong.length===1?dong[0].lop+'_':'')+d+'.xlsx')})}
 /* Tải lại từ một bản đã chốt: diện chính sách lấy theo ảnh chụp lúc chốt, không có ảnh chụp thì theo hồ sơ hiện nay */
 function excelBanChot(b,nut){var chu=nut.textContent,xong=function(){nut.disabled=false;nut.textContent=chu};nut.disabled=true;nut.textContent='Đang lấy danh sách...';
   goi('apiHsAnhChup',[b.ngay],function(r){xong();var em={};HS.hs.forEach(function(s){if(s.ma)em[s.ma]=s});
     excelDC(b.lop,b.ngay,HS.moc.nam,HS.moc.ngay,r.nguon&&r.ngay===b.ngay?{ngay:r.ngay,lay:function(k){return r.hs.filter(function(s){return s[k]}).map(function(s){var h=em[s.ma]||{};
-      return {lop:s.lop,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt||h.dt||'',tt:s.tt||'Đang học',ngayTT:s.ngayTT,chiTiet:k==='kt'?s.loaiKT||h.loaiKT||'':h[k]&&k!=='dtts'?h.cs||'':''}})}}:null)},
+      return {ns:h.ns||'',lop:s.lop,ma:s.ma,ten:s.ten,nu:s.nu,dt:s.dt||h.dt||'',tt:s.tt||'Đang học',ngayTT:s.ngayTT,chiTiet:k==='kt'?s.loaiKT||h.loaiKT||'':h[k]&&k!=='dtts'?h.cs||'':''}})}}:null)},
    function(t){xong();toast(t)})}
 function trangDC(wb,dong,d,nam,moc){var F='Times New Roman';
   var ws=wb.addWorksheet('Đối chiếu sĩ số',{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:'5:6',margins:{left:.3,right:.3,top:.5,bottom:.5,header:.2,footer:.2}}});
