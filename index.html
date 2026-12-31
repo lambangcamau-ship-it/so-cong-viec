@@ -950,15 +950,15 @@ function khoiVaiTro(){
   }
   if(laQT()){
     var sl=D.saoLuu||{},c=sl.cuoi,ms=D.maSapHet||[];
-    h+='<div class="khoi"><h3>💾 Sao lưu dữ liệu</h3><div class="dong-nho"><div>'+(c?'Lần gần nhất: <b>'+e(c.t)+'</b> · <a href="'+e(c.url)+'" target="_blank">Bản sao Sổ công việc</a> · '+(c.hs&&c.hs.url?'<a href="'+e(c.hs.url)+'" target="_blank">Bản sao Sheet học sinh</a>'+(c.hs.t!==c.t?' ('+e(c.hs.t)+')':'')+' · ':'')+'<a href="'+e(c.thuMuc)+'" target="_blank">Thư mục sao lưu</a>':'Chưa có bản sao lưu nào.')+(c&&c.hs&&c.hs.loi?'<div class="loi">Chưa sao lưu được Sheet học sinh: '+e(c.hs.loi)+'</div>':'')+
-     '<div class="mo">'+(sl.lich?'Tự động sao lưu Sheet Sổ công việc và Sheet học sinh 6 giờ sáng Chủ nhật hằng tuần, mỗi Sheet giữ 8 bản gần nhất.':'Chưa bật sao lưu tự động. Bấm "Sao lưu ngay" để sao lưu và bật lịch hằng tuần.')+'</div></div>'+
+    h+='<div class="khoi"><h3>💾 Sao lưu dữ liệu</h3><div class="dong-nho"><div>'+(c?'Lần gần nhất: <b>'+e(c.t)+'</b> · <a href="'+e(c.url)+'" target="_blank">Bản sao Sổ công việc</a> · '+(c.hs&&c.hs.url?'<a href="'+e(c.hs.url)+'" target="_blank">Bản sao Sheet học sinh</a>'+(c.hs.t!==c.t?' ('+e(c.hs.t)+')':'')+' · ':'')+(c.kpi&&c.kpi.url?'<a href="'+e(c.kpi.url)+'" target="_blank">Bản sao Sheet KPI</a>'+(c.kpi.t!==c.t?' ('+e(c.kpi.t)+')':'')+' · ':'')+'<a href="'+e(c.thuMuc)+'" target="_blank">Thư mục sao lưu</a>':'Chưa có bản sao lưu nào.')+(c&&c.hs&&c.hs.loi?'<div class="loi">Chưa sao lưu được Sheet học sinh: '+e(c.hs.loi)+'</div>':'')+(c&&c.kpi&&c.kpi.loi?'<div class="loi">Chưa sao lưu được Sheet KPI: '+e(c.kpi.loi)+'</div>':'')+
+     '<div class="mo">'+(sl.lich?'Tự động sao lưu Sheet Sổ công việc, Sheet học sinh và Sheet KPI 6 giờ sáng Chủ nhật hằng tuần, mỗi Sheet giữ 8 bản gần nhất.':'Chưa bật sao lưu tự động. Bấm "Sao lưu ngay" để sao lưu và bật lịch hằng tuần.')+'</div></div>'+
      '<div><button class="btn phu" id="nutSL" onclick="saoLuuNgay()">💾 Sao lưu ngay</button></div></div>'+
      (ms.length?'<div class="dong-nho"><div>⏳ Link cá nhân '+ms.map(function(x){return '<b>'+e(x.ten)+'</b> '+(x.het?'<span class="nhan n-do">đã hết hạn '+ngayVN(x.han)+'</span>':'<span class="nhan n-vang">hết hạn '+ngayVN(x.han)+'</span>')}).join(', ')+'<div class="mo">Gia hạn: sửa ngày ở cột H trang Người dùng, hoặc chọn dòng rồi dùng menu Đổi mã.</div></div></div>':'')+'</div>';
   }
   return h;
 }
 function saoLuuNgay(){var b=$('nutSL');b.disabled=true;b.textContent='Đang sao lưu...';
-  goi('apiSaoLuuNgay',null,function(r){D.saoLuu=r;toast(r.cuoi&&r.cuoi.hs&&r.cuoi.hs.loi?'Đã sao lưu Sổ công việc, chưa sao lưu được Sheet học sinh: '+r.cuoi.hs.loi:'Đã sao lưu lúc '+(r.cuoi&&r.cuoi.t||''));if(TRANG==='tongquan')ve()})}
+  goi('apiSaoLuuNgay',null,function(r){D.saoLuu=r;var c=r.cuoi||{},lo=[c.hs&&c.hs.loi?'Sheet học sinh: '+c.hs.loi:'',c.kpi&&c.kpi.loi?'Sheet KPI: '+c.kpi.loi:''].filter(Boolean);toast(lo.length?'Đã sao lưu Sổ công việc, chưa sao lưu được '+lo.join(' ; '):'Đã sao lưu lúc '+(r.cuoi&&r.cuoi.t||''));if(TRANG==='tongquan')ve()})}
 function veTongQuan(){
   if(!xemHet())return veTQBoPhan();
   var cv=D.congViec,dm=D.danhMuc,dem={};
@@ -3637,9 +3637,10 @@ var MUC={id:'dulieu',ic:SV('dulieu'),ten:'Dữ liệu gốc',ngan:'Dữ liệu'}
 var GHI={
  cv:['Sheet Sổ công việc','Văn bản đến, văn bản đi, công việc, lịch, thời khóa biểu, thu báo cáo, người dùng, nhật ký.','Có mã truy cập của từng người và văn bản Hạn chế, không nên chia sẻ file này.','Mở Sheet'],
  hs:['Sheet học sinh','Danh sách học sinh, đối chiếu sĩ số, sổ biến động, bản chốt tháng. App TK dùng chung Sheet này.','Có số định danh, điện thoại, thông tin cha mẹ, chỉ chia sẻ cho người phụ trách.','Mở Sheet'],
+ kpi:['Sheet KPI viên chức','Danh sách chấm, kỳ, phiếu tự chấm, điểm của người chấm và Hiệu trưởng, kiến nghị, nhật ký.','Có điểm của từng người, không chia sẻ file này. Đừng sửa tay, vì app đang đọc và ghi vào đây.','Mở Sheet'],
  vb:['Thư mục văn bản','Tệp văn bản đến, văn bản đi, xếp theo năm và theo loại.','Đừng đổi tên hay chuyển thư mục, app đang lưu tệp vào đây.','Mở thư mục'],
  kq:['Thư mục tệp của app','Tệp kết quả công việc thầy cô nộp và tệp tải lên của bản cũ.','','Mở thư mục'],
- sl:['Thư mục sao lưu','Bản sao Sheet Sổ công việc và Sheet học sinh, app tự tạo 6 giờ sáng Chủ nhật, mỗi Sheet giữ 8 bản gần nhất.','Có thông tin riêng của học sinh, không chia sẻ thư mục này. Đã chia sẻ thì app ngừng sao lưu Sheet học sinh.','Mở thư mục']};
+ sl:['Thư mục sao lưu','Bản sao Sheet Sổ công việc, Sheet học sinh và Sheet KPI, app tự tạo 6 giờ sáng Chủ nhật, mỗi Sheet giữ 8 bản gần nhất.','Có thông tin riêng của học sinh và điểm KPI, không chia sẻ thư mục này. Đã chia sẻ thì app ngừng sao lưu Sheet học sinh và Sheet KPI.','Mở thư mục']};
 function link(u,t,c){return /^https:\/\/(docs|drive)\.google\.com\//.test(u)?'<a class="'+c+'" target="_blank" rel="noopener" href="'+e(u)+'">'+e(t)+'</a>':''}
 function tai(){if(DANG)return;DANG=true;LOI='';google.script.run.withSuccessHandler(function(r){DANG=false;DS=r;if(TRANG==='dulieu')ve()}).withFailureHandler(function(x){DANG=false;LOI=String(x&&x.message||x);if(TRANG==='dulieu')ve()}).apiDuLieuGoc(K)}
 function veDL(){var m=$('main'),h='<div class="top"><h2>Dữ liệu gốc</h2></div>';
@@ -3968,7 +3969,7 @@ function bai(v,cn,lop){
   m(1,'Thông báo và cài lên điện thoại','ti_day',['Chuông ở đầu trang báo việc mới, trao đổi mới, văn bản và báo cáo.','Vào Tài khoản của tôi > Thông báo trên máy này, bấm "Bật thông báo" để máy báo cả khi đã đóng app.','Điện thoại: bấm Thêm > Cài ứng dụng để đưa app ra màn hình chính. iPhone phải làm bước này mới nhận được thông báo.']);
   m(qt,'Người dùng','nguoidung',['Vào Cài đặt > Người dùng để thêm người, chọn quyền, lấy link đăng nhập gửi cho thầy cô.','Lộ link hoặc mất máy: bấm Sửa > "Tạo mã mới", link cũ hết dùng được.','Người nghỉ công tác: đổi quyền thành Khóa.','Ô "Hạn dùng link" để trống là không hạn. Link sắp hết hạn thì Tổng quan báo trước 7 ngày.']);
   m(het,'Thời khóa biểu và giờ tiết','ti_tkb',['Vào Cài đặt > Nhập thời khóa biểu, chọn tệp TKB-GV.xlsx xuất từ Vietschool.','Đổi giờ vào học, giờ ra chơi ở Cài đặt > Giờ tiết.']);
-  m(qt,'Sao lưu, dữ liệu gốc, năm mới','dulieu',['App tự sao lưu Sheet Sổ công việc và Sheet học sinh lúc 6 giờ sáng Chủ nhật, mỗi Sheet giữ 8 bản. Cần sao lưu ngay thì bấm "Sao lưu ngay" ở Tổng quan.','Cài đặt > Dữ liệu gốc có link các Sheet và thư mục Drive.','Danh mục cán bộ, tổ, loại việc nằm ở trang Danh mục trên Sheet. Ô J2 là số ngày cảnh báo trước hạn, ô J3 là email nhận thư nhắc việc 7 giờ sáng.','Từ ngày 01/01, vào Người dùng, bấm "Khởi tạo năm" để lưu trữ sổ cũ và cho số chạy lại từ 01.']);
+  m(qt,'Sao lưu, dữ liệu gốc, năm mới','dulieu',['App tự sao lưu Sheet Sổ công việc, Sheet học sinh và Sheet KPI lúc 6 giờ sáng Chủ nhật, mỗi Sheet giữ 8 bản. Cần sao lưu ngay thì bấm "Sao lưu ngay" ở Tổng quan.','Cài đặt > Dữ liệu gốc có link các Sheet và thư mục Drive.','Danh mục cán bộ, tổ, loại việc nằm ở trang Danh mục trên Sheet. Ô J2 là số ngày cảnh báo trước hạn, ô J3 là email nhận thư nhắc việc 7 giờ sáng.','Từ ngày 01/01, vào Người dùng, bấm "Khởi tạo năm" để lưu trữ sổ cũ và cho số chạy lại từ 01.']);
   m(1,'Khi gặp trục trặc','',['Số liệu chưa mới: máy tính bấm nút ⟳ ở đầu trang, điện thoại đóng app rồi mở lại.','Không nhận được mã 6 số: xem thư mục Spam trong email.',qt?'Thầy cô báo không vào được: xem quyền có đang là Khóa hoặc link đã hết hạn không.':'Không vào được app, mất điện thoại hoặc nghi lộ link: báo ngay Văn thư.']);
   return o}
 function veND(o){var toi=vt(),duoc=toi==='Quản trị',v=duoc&&XEM||toi,thu=v!==toi,lop=thu?[]:lopCN(),cn=v===CN||lop.length>0,g=v===CN?'Giáo viên':v,t=tom(g)||tom('Giáo viên'),ds=bai(g,cn,lop);
